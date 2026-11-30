@@ -20,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 @RestController
-@RequestMapping("/infomessage")
+@RequestMapping("/info-message")
 public class InfoMessageController {
 
     private final InfoMessageService infoMessageService;

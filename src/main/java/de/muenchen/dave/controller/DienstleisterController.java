@@ -54,7 +54,7 @@ public class DienstleisterController {
      * @return Liste der gespeicherten Dienstleister als DTO
      */
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    @GetMapping(value = "/getAll", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/get-all", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<DienstleisterDTO>> getAllDienstleister() {
         log.debug("Alle Dienstleister laden.");
         try {
@@ -71,7 +71,7 @@ public class DienstleisterController {
      * @return Liste der gespeicherten Dienstleister als DTO
      */
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    @GetMapping(value = "/getAllActive", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/get-all-active", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<DienstleisterDTO>> getAllActiveDienstleister() {
         log.debug("Alle Dienstleister laden.");
         try {

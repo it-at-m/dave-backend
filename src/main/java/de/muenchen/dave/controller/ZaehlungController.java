@@ -49,7 +49,7 @@ public class ZaehlungController {
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
-    @GetMapping(value = "/loadAllOpenZaehlungen", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/load-all-open-zaehlungen", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     public ResponseEntity<List<OpenZaehlungDTO>> loadAllOpenZaehlungen() {
         log.debug("Lade alle offenen Zählungen");
@@ -97,7 +97,7 @@ public class ZaehlungController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name()," +
                 " T(de.muenchen.dave.security.AuthoritiesEnum).EXTERNAL.name())"
     )
-    @GetMapping(value = "/getZaehlungenForExternal", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/get-zaehlungen-for-external", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ExternalZaehlungDTO>> getZaehlungenForExternal() {
         log.debug("Lade Zaehlungen für Dienstleister");
         try {
@@ -113,7 +113,7 @@ public class ZaehlungController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name()," +
                 " T(de.muenchen.dave.security.AuthoritiesEnum).EXTERNAL.name())"
     )
-    @PostMapping(value = "/saveExternal", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/save-external", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BackendIdDTO> saveExternalZaehlung(@RequestBody @NotNull final ExternalZaehlungDTO zaehlung) {
         log.debug("Externe Zaehlung speichern: {}", zaehlung);
         try {
@@ -135,7 +135,7 @@ public class ZaehlungController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name()," +
                 " T(de.muenchen.dave.security.AuthoritiesEnum).EXTERNAL.name())"
     )
-    @PostMapping(value = "/updateStatus", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/update-status", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BackendIdDTO> updateStatus(@RequestBody @NotNull final UpdateStatusDTO updateZaehlung) {
         try {
             log.debug("Status aktualisieren: {}", updateZaehlung);
@@ -156,7 +156,7 @@ public class ZaehlungController {
         }
     }
 
-    @PostMapping(value = "/updateDienstleisterkennung", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/update-dienstleisterkennung", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     public ResponseEntity<BackendIdDTO> updateDienstleisterkennung(@RequestBody @NotNull final DienstleisterDTO dienstleisterDTO,
             @RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) @NotNull final String zaehlungId) {

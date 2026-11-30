@@ -44,7 +44,7 @@ public class ZaehlstelleController {
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
-    @GetMapping(value = "/byId", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/by-id", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<LeseZaehlstelleDTO> getZaehlstelleHeader(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
@@ -61,7 +61,7 @@ public class ZaehlstelleController {
         }
     }
 
-    @GetMapping(value = "/nextZaehlstellennummer", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/next-zaehlstellennummer", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     public ResponseEntity<NextZaehlstellennummerDTO> getNextCurrentNumber(@RequestParam(value = REQUEST_PARAMETER_ID) @NotNull final String partOfzaehlstelleId,
@@ -102,7 +102,7 @@ public class ZaehlstelleController {
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    @GetMapping(value = "/editZaehlstelle", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/edit-zaehlstelle", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BearbeiteZaehlstelleDTO> getEditZaehlstelle(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
             final BearbeiteZaehlstelleDTO dto = this.indexService.readEditZaehlstelleDTO(zaehlstelleId);

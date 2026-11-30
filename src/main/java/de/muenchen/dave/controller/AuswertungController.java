@@ -32,7 +32,7 @@ public class AuswertungController {
 
     private final AuswertungService auswertungService;
 
-    @GetMapping(value = "/messstelle/getAllVisibleMessstellen")
+    @GetMapping(value = "/messstelle/get-all-visible-messstellen")
     public ResponseEntity<List<MessstelleAuswertungDTO>> getAllVisibleMessstellen() {
         log.info("#getAllVisibleMessstellen");
         final List<MessstelleAuswertungDTO> dto = auswertungService.getAllVisibleMessstellen();

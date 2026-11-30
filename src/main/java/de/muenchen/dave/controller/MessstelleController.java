@@ -37,7 +37,7 @@ public class MessstelleController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).ANWENDER.name(), " +
                 "T(de.muenchen.dave.security.AuthoritiesEnum).POWERUSER.name())"
     )
-    @GetMapping(value = "/info/byId", params = REQUEST_PARAMETER_ID, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/info/by-id", params = REQUEST_PARAMETER_ID, produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<ReadMessstelleInfoDTO> readMessstelleInfoById(
             @RequestParam(value = REQUEST_PARAMETER_ID) final String messstelleId) {
@@ -58,7 +58,7 @@ public class MessstelleController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).ANWENDER.name(), " +
                 "T(de.muenchen.dave.security.AuthoritiesEnum).POWERUSER.name())"
     )
-    @GetMapping(value = "/info/ByMstId", params = REQUEST_PARAMETER_MSTID, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/info/by-mst-id", params = REQUEST_PARAMETER_MSTID, produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<ReadMessstelleInfoDTO> readMessstelleInfoByMstId(
             @RequestParam(value = REQUEST_PARAMETER_MSTID) final String mstId) {
@@ -109,7 +109,7 @@ public class MessstelleController {
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    @GetMapping(value = "/loadAllMessstellenForOverview", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/load-all-messstellen-for-overview", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<MessstelleOverviewDTO>> getAllMessstellenForOverview() {
         log.debug("#getAllMessstellenForOverview");
         try {
