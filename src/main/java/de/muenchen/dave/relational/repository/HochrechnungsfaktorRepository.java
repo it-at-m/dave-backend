@@ -12,6 +12,8 @@ public interface HochrechnungsfaktorRepository extends JpaRepository<Hochrechnun
     @Override
     Optional<Hochrechnungsfaktor> findById(UUID id);
 
+    Optional<Hochrechnungsfaktor> findByMatrix(String matrix);
+
     @Override
     <S extends Hochrechnungsfaktor> S save(S hochrechnungsfaktor);
 

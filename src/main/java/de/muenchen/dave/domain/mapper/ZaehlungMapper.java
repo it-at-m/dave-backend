@@ -44,6 +44,10 @@ public abstract class ZaehlungMapper {
     @Autowired
     public BewegungsbeziehungMapper bewegungsbeziehungMapper;
 
+    // Bewegungsbeziehungen werden beim Anlegen durch den Synchronisierungsservice erstellt.
+    @Mapping(target = "verkehrsbeziehungen", ignore = true)
+    @Mapping(target = "laengsverkehre", ignore = true)
+    @Mapping(target = "querungsverkehre", ignore = true)
     public abstract ZaehlungEntity bearbeiteDto2bean(BearbeiteZaehlungDTO dto);
 
     public abstract LadeZaehlungVisumDTO bean2ladeVisumDto(ZaehlungEntity bean);
@@ -102,7 +106,7 @@ public abstract class ZaehlungMapper {
         }
 
         if (StringUtils.isNotEmpty(dto.getZaehlart())) {
-            bean.setGeographie(Zaehlart.getBedeutungForZaehlart(dto.getZaehlart()));
+            bean.setGeographie(Zaehlart.valueOf(dto.getZaehlart()).getBedeutung());
         }
 
         bean.setKreuzungsname(IndexServiceUtils.createKreuzungsname(bean.getKreuzungsname(), bean));

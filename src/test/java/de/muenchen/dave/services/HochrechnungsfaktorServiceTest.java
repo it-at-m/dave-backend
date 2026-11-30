@@ -2,9 +2,15 @@ package de.muenchen.dave.services;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.Hochrechnungsfaktor;
 import de.muenchen.dave.domain.dtos.HochrechnungsfaktorDTO;
+import de.muenchen.dave.domain.mapper.HochrechnungsfaktorMapperImpl;
+import de.muenchen.dave.relational.repository.HochrechnungsfaktorRepository;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class HochrechnungsfaktorServiceTest {
@@ -31,6 +37,25 @@ class HochrechnungsfaktorServiceTest {
         final Hochrechnungsfaktor result = HochrechnungsfaktorService.setDtoDataToEntity(dto, entity);
 
         assertThat(result, is(expected));
+    }
+
+    @Test
+    void saveHochrechnungsfaktorOhneId() throws Exception {
+        final var repository = mock(HochrechnungsfaktorRepository.class);
+        final var id = UUID.randomUUID();
+        when(repository.saveAndFlush(any(Hochrechnungsfaktor.class))).thenAnswer(invocation -> {
+            final Hochrechnungsfaktor faktor = invocation.getArgument(0);
+            faktor.setId(id);
+            return faktor;
+        });
+        final var service = new HochrechnungsfaktorService(repository, new HochrechnungsfaktorMapperImpl());
+        final var dto = new HochrechnungsfaktorDTO();
+        dto.setMatrix("HA3");
+
+        final var saved = service.saveHochrechnungsfaktor(dto);
+
+        assertThat(saved.getId(), is(id));
+        assertThat(saved.getMatrix(), is("HA3"));
     }
 
 }

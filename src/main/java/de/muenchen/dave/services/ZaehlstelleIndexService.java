@@ -185,7 +185,7 @@ public class ZaehlstelleIndexService {
         this.knotenarmSynchronisierungsService.synchronisiere(
                 zdto,
                 zaehlung);
-        this.bewegungsbeziehungSynchronisierungsService.synchronize(
+        this.bewegungsbeziehungSynchronisierungsService.synchronizeNewZaehlung(
                 zdto,
                 zaehlung);
 

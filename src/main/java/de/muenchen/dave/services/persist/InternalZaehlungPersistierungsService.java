@@ -83,7 +83,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * In der Methode wird die ZaehlungEntity im Elasticsearch-Server gespeichert.
+     * In der Methode wird die ZaehlungEntity gespeichert.
      *
      * @param zaehlungDto die ZaehlungEntity zum speichern.
      * @param zaehlstelleId die Id der dazugehörigen Zählstelle
@@ -91,7 +91,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws BrokenInfrastructureException Beim Schreiben in den Index
      * @throws DataNotFoundException Beim Schreiben in den Index
      */
-    @Transactional
+    @Transactional(rollbackOn = DataNotFoundException.class)
     public BackendIdDTO saveZaehlung(final BearbeiteZaehlungDTO zaehlungDto, final UUID zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
 
