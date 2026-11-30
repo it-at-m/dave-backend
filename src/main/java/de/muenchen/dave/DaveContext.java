@@ -10,6 +10,6 @@ public class DaveContext {
 
     @Bean
     public PkwEinheit createSingletonPkwEinheit(PkwEinheitRepository pkwEinheitRepository) {
-        return pkwEinheitRepository.findAll().getFirst();  // There is only one
+        return pkwEinheitRepository.findAll().getFirst(); // There is only one
     }
 }

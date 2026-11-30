@@ -1,5 +1,9 @@
 package de.muenchen.dave.services;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
+
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
@@ -8,10 +12,6 @@ import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Test;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.is;
 
 @Slf4j
 public class ZaehlstelleIndexServiceUtilsTests {

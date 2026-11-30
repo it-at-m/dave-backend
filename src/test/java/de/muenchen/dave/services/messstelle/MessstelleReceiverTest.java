@@ -1,6 +1,5 @@
 package de.muenchen.dave.services.messstelle;
 
-
 import de.muenchen.dave.domain.elasticsearch.MessquerschnittRandomFactory;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
 import de.muenchen.dave.domain.mapper.FahrzeugklassenMapperImpl;

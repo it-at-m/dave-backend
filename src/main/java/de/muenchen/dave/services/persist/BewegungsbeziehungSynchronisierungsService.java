@@ -33,33 +33,30 @@ public class BewegungsbeziehungSynchronisierungsService {
 
     public void synchronize(
             BearbeiteZaehlungDTO dto,
-            ZaehlungEntity zaehlung
-    ) throws DataNotFoundException {
+            ZaehlungEntity zaehlung) throws DataNotFoundException {
         synchronize(dto, zaehlung, false);
     }
 
     /** Erstellt neue Beziehungen, auch wenn beim Kopieren IDs übermittelt wurden. */
     public void synchronizeNewZaehlung(
             BearbeiteZaehlungDTO dto,
-            ZaehlungEntity zaehlung
-    ) throws DataNotFoundException {
+            ZaehlungEntity zaehlung) throws DataNotFoundException {
         synchronize(dto, zaehlung, true);
     }
 
     private void synchronize(
             BearbeiteZaehlungDTO dto,
             ZaehlungEntity zaehlung,
-            boolean newZaehlung
-    ) throws DataNotFoundException {
+            boolean newZaehlung) throws DataNotFoundException {
 
         // Eine leere Liste entfernt alle Beziehungen; null lässt den Bestand unverändert.
         if (Zaehlart.FJS.name().equals(dto.getZaehlart())) {
             final var laengsverkehr = dto.getLaengsverkehr();
             if (laengsverkehr != null) {
 
-                 /*
-                  Initial condition : The service receives only a list of the active elements.
-                  Remove deleted items.
+                /*
+                 * Initial condition : The service receives only a list of the active elements.
+                 * Remove deleted items.
                  */
                 final Set<UUID> existingIds = laengsverkehr.stream()
                         .map(BearbeiteLaengsverkehrDTO::getId)
@@ -80,12 +77,14 @@ public class BewegungsbeziehungSynchronisierungsService {
                         final UUID id = UUID.fromString(lDto.getId());
                         var foundEntity = zaehlung.getLaengsverkehre().stream().filter(e -> id.equals(e.getId()))
                                 .findFirst();
-                        updateEntity = foundEntity.orElseThrow(() -> new DataNotFoundException("Die Laengsverkehr-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
+                        updateEntity = foundEntity.orElseThrow(
+                                () -> new DataNotFoundException("Die Laengsverkehr-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
                     updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(lDto.getHochrechnungsfaktor()));
+                            synchronizeHochrechnungsfaktor(
+                                    lDto.getHochrechnungsfaktor()));
                 }
             }
         } else if (Zaehlart.QU.name().equals(dto.getZaehlart())) {
@@ -93,8 +92,8 @@ public class BewegungsbeziehungSynchronisierungsService {
             final var querungsverkehr = dto.getQuerungsverkehr();
             if (querungsverkehr != null) {
                 /*
-                  Initial condition : The service receives only a list of the active elements.
-                  Remove deleted items.
+                 * Initial condition : The service receives only a list of the active elements.
+                 * Remove deleted items.
                  */
                 final Set<UUID> existingIds = querungsverkehr.stream()
                         .map(BearbeiteQuerungsverkehrDTO::getId)
@@ -115,21 +114,23 @@ public class BewegungsbeziehungSynchronisierungsService {
                         final UUID id = UUID.fromString(lDto.getId());
                         var foundEntity = zaehlung.getQuerungsverkehre().stream().filter(e -> id.equals(e.getId()))
                                 .findFirst();
-                        updateEntity = foundEntity.orElseThrow(() -> new DataNotFoundException("Die Querungsverkehr-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
+                        updateEntity = foundEntity.orElseThrow(
+                                () -> new DataNotFoundException("Die Querungsverkehr-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
                     updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(lDto.getHochrechnungsfaktor()));
+                            synchronizeHochrechnungsfaktor(
+                                    lDto.getHochrechnungsfaktor()));
                 }
             }
         } else {
 
             final var verkehrsbeziehungen = dto.getVerkehrsbeziehungen();
             if (verkehrsbeziehungen != null) {
-                 /*
-                    Initial condition : The service receives only a list of the active elements.
-                    Remove deleted items.
+                /*
+                 * Initial condition : The service receives only a list of the active elements.
+                 * Remove deleted items.
                  */
                 final Set<UUID> existingIds = verkehrsbeziehungen.stream()
                         .map(BearbeiteVerkehrsbeziehungDTO::getId)
@@ -150,18 +151,21 @@ public class BewegungsbeziehungSynchronisierungsService {
                         final UUID id = UUID.fromString(lDto.getId());
                         var foundEntity = zaehlung.getVerkehrsbeziehungen().stream().filter(e -> id.equals(e.getId()))
                                 .findFirst();
-                        updateEntity = foundEntity.orElseThrow(() -> new DataNotFoundException("Die Verkehrsbeziehung-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
+                        updateEntity = foundEntity.orElseThrow(
+                                () -> new DataNotFoundException("Die Verkehrsbeziehung-ID konnte in der Zaehlung nicht gefunden werden: " + lDto.getId()));
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
                     updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(lDto.getHochrechnungsfaktor()));
+                            synchronizeHochrechnungsfaktor(
+                                    lDto.getHochrechnungsfaktor()));
                 }
             }
         }
     }
 
-    private Hochrechnungsfaktor synchronizeHochrechnungsfaktor(final HochrechnungsfaktorDTO dto) throws DataNotFoundException {
+    private Hochrechnungsfaktor synchronizeHochrechnungsfaktor(
+            final HochrechnungsfaktorDTO dto) throws DataNotFoundException {
         if (dto == null) {
             return null;
         }

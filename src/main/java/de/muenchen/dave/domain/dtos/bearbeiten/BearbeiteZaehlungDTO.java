@@ -20,14 +20,14 @@ public class BearbeiteZaehlungDTO {
     LocalDate datum;
 
     /*
-        @TODO : Alle ENUMs vom Typ String in allen DTOs in ihren ENUM TYP konvertieren.
-                Bemerkung : In der DB werden die ENUMs weiterhin als String persistiert.
+     * @TODO : Alle ENUMs vom Typ String in allen DTOs in ihren ENUM TYP konvertieren.
+     * Bemerkung : In der DB werden die ENUMs weiterhin als String persistiert.
      */
     String zaehlart;
 
     /*
-      @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
-    */
+     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
+     */
     GeoPointDTOAdapter punkt = new GeoPointDTOAdapter();
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)

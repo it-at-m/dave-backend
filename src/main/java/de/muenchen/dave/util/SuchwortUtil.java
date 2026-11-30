@@ -1,7 +1,6 @@
 package de.muenchen.dave.util;
 
 import com.google.common.base.Splitter;
-
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;

@@ -3,7 +3,6 @@ package de.muenchen.dave.controller;
 import de.muenchen.dave.domain.dtos.ChatMessageDTO;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.ResourceNotFoundException;
-
 import de.muenchen.dave.services.ChatMessageService;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;

@@ -1,8 +1,8 @@
 package de.muenchen.dave.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;

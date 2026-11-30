@@ -20,8 +20,8 @@ public class ExternalZaehlungDTO {
     String zaehlart;
 
     /*
-      @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
-    */
+     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
+     */
     GeoPointDTOAdapter punkt;
 
     String projektNummer;
@@ -72,8 +72,8 @@ public class ExternalZaehlungDTO {
     String zaehlstelleStadtbezirk;
 
     /*
-     @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
-    */
+     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
+     */
     GeoPointDTOAdapter zaehlstellePunkt;
 
     String zaehlstelleKommentar;

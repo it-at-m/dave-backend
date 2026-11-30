@@ -164,7 +164,8 @@ public class ZaehlungController {
             @RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) @NotNull final String zaehlungId) {
         log.debug("Zaehlung {} Dienstleisterkennung aktualisieren: {}", zaehlungId, dienstleisterDTO);
         try {
-            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.updateDienstleisterkennung(UUID.fromString(zaehlungId), dienstleisterDTO);
+            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.updateDienstleisterkennung(UUID.fromString(zaehlungId),
+                    dienstleisterDTO);
             this.chatMessageService.saveUpdateMessageForZaehlungInternal(backendIdDto.getId());
             log.debug("Die Zaehlung wurde erfolgreich aktualisiert.");
             return ResponseEntity.ok(backendIdDto);

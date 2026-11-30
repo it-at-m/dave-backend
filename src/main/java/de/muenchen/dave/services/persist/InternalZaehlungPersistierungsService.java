@@ -107,7 +107,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
         zaehlungDto.setKategorien(getFahrzeugklassen(new HashSet<>(zaehlungDto.getKategorien())));
 
         final ZaehlungEntity zaehlung;
-        if (zaehlungDto.getId()== null) {
+        if (zaehlungDto.getId() == null) {
             // createZaehlung
             zaehlung = this.indexService.erstelleZaehlung(
                     zaehlungDto,
@@ -181,11 +181,14 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode gibt die {@link MappedBewegungsbeziehung} der {@link ZaehlungEntity} zurück, welche durch die
+     * Diese Methode gibt die {@link MappedBewegungsbeziehung} der {@link ZaehlungEntity} zurück, welche
+     * durch die
      * {@link BearbeiteVerkehrsbeziehungDTO} repräsentiert wird.
      *
-     * @param zaehlung aus der die {@link MappedBewegungsbeziehung} geholt und zurückgegeben werden soll.
-     * @param bearbeiteBewegungsbeziehung welche die Basis zum Suchen der {@link MappedBewegungsbeziehung}
+     * @param zaehlung aus der die {@link MappedBewegungsbeziehung} geholt und zurückgegeben werden
+     *            soll.
+     * @param bearbeiteBewegungsbeziehung welche die Basis zum Suchen der
+     *            {@link MappedBewegungsbeziehung}
      *            darstellt.
      * @return die gefundene {@link MappedBewegungsbeziehung}.
      */

@@ -17,8 +17,8 @@ import de.muenchen.dave.relational.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
-import de.muenchen.dave.util.SuchwortUtil;
 import de.muenchen.dave.util.DaveConstants;
+import de.muenchen.dave.util.SuchwortUtil;
 import de.muenchen.dave.util.ZaehldatenProcessingUtil;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -61,8 +61,7 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "querungsverkehre", ignore = true)
     public abstract void updateEntity(
             BearbeiteZaehlungDTO dto,
-            @MappingTarget ZaehlungEntity entity
-    );
+            @MappingTarget ZaehlungEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
@@ -70,8 +69,7 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
             BearbeiteVerkehrsbeziehungDTO dto,
-            @MappingTarget VerkehrsbeziehungEntity entity
-    );
+            @MappingTarget VerkehrsbeziehungEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
@@ -79,8 +77,7 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
             BearbeiteLaengsverkehrDTO dto,
-            @MappingTarget LaengsverkehrEntity entity
-    );
+            @MappingTarget LaengsverkehrEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
@@ -88,11 +85,10 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
             BearbeiteQuerungsverkehrDTO dto,
-            @MappingTarget QuerungsverkehrEntity entity
-    );
+            @MappingTarget QuerungsverkehrEntity entity);
 
-   @AfterMapping
-   public void toZaehlung(@MappingTarget ZaehlungEntity bean, BearbeiteZaehlungDTO dto) {
+    @AfterMapping
+    public void toZaehlung(@MappingTarget ZaehlungEntity bean, BearbeiteZaehlungDTO dto) {
         if (ObjectUtils.isNotEmpty(dto.getDatum())) {
             bean.setJahr(String.valueOf(dto.getDatum().getYear()));
             bean.setMonat(ZaehldatenProcessingUtil.getMonatTextuell(dto.getDatum()));

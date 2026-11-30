@@ -157,7 +157,7 @@ public class FillPdfBeanService {
     }
 
     protected static void fillBasicPdf(final BasicMessstellePdf basicPdf,
-                                       final MessstelleEntity messstelle, final String department, final MessstelleOptionsDTO optionsDTO, final String tagesTyp) {
+            final MessstelleEntity messstelle, final String department, final MessstelleOptionsDTO optionsDTO, final String tagesTyp) {
         fillPdfBeanWithData(basicPdf, department);
         basicPdf.setMessstelleninformationen(fillMessstelleninformationen(basicPdf.getMessstelleninformationen(), messstelle, optionsDTO, tagesTyp));
 
@@ -208,7 +208,8 @@ public class FillPdfBeanService {
             final MessstelleEntity messstelle, final MessstelleOptionsDTO optionsDTO, final String tagesTyp) {
         messstelleninformationen.setStandortNeeded(true);
         messstelleninformationen.setStandort(StringUtils.defaultIfEmpty(messstelle.getStandort(), StringUtils.EMPTY));
-        messstelleninformationen.setSelectedFahrzeuge(messstelle.getDetektierteVerkehrsart() != null? messstelle.getDetektierteVerkehrsart().name() : StringUtils.EMPTY);
+        messstelleninformationen
+                .setSelectedFahrzeuge(messstelle.getDetektierteVerkehrsart() != null ? messstelle.getDetektierteVerkehrsart().name() : StringUtils.EMPTY);
         messstelleninformationen.setVerkehrsartText(VERKEHRSART_TEXT);
         if (!optionsDTO.getZeitraum().getFirst().isEqual(optionsDTO.getZeitraum().getLast())) {
             optionsDTO.getZeitraum().sort(LocalDate::compareTo);

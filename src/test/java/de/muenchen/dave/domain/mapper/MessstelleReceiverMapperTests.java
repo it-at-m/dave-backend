@@ -1,5 +1,8 @@
 package de.muenchen.dave.domain.mapper;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
 import com.google.common.base.Splitter;
 import de.muenchen.dave.domain.elasticsearch.MessquerschnittRandomFactory;
 import de.muenchen.dave.domain.elasticsearch.MessstelleRandomFactory;
@@ -25,9 +28,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.elasticsearch.core.geo.GeoPoint;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 @Slf4j
 class MessstelleReceiverMapperTests {
@@ -76,7 +76,8 @@ class MessstelleReceiverMapperTests {
         expected.setMessquerschnitte(mapper.createMessquerschnitte(dto.getMessquerschnitte()));
         expected.setMessfaehigkeiten(mapper.createMessfaehigkeit(dto.getMessfaehigkeiten()));
 
-        final Set<Fahrzeugklasse> distinctFahrzeugklassenOfMessfaehigkeiten = expected.getMessfaehigkeiten().stream().map(MessfaehigkeitEntity::getFahrzeugklasse)
+        final Set<Fahrzeugklasse> distinctFahrzeugklassenOfMessfaehigkeiten = expected.getMessfaehigkeiten().stream()
+                .map(MessfaehigkeitEntity::getFahrzeugklasse)
                 .collect(Collectors.toSet());
         if (distinctFahrzeugklassenOfMessfaehigkeiten.contains(Fahrzeugklasse.ACHT_PLUS_EINS)) {
             expected.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
@@ -169,7 +170,8 @@ class MessstelleReceiverMapperTests {
         expected.setLongitude(bean.getLongitude());
         expected.setMessquerschnitte(bean.getMessquerschnitte());
 
-        final Set<Fahrzeugklasse> distinctFahrzeugklassenOfMessfaehigkeiten = expected.getMessfaehigkeiten().stream().map(MessfaehigkeitEntity::getFahrzeugklasse)
+        final Set<Fahrzeugklasse> distinctFahrzeugklassenOfMessfaehigkeiten = expected.getMessfaehigkeiten().stream()
+                .map(MessfaehigkeitEntity::getFahrzeugklasse)
                 .collect(Collectors.toSet());
         if (distinctFahrzeugklassenOfMessfaehigkeiten.contains(Fahrzeugklasse.ACHT_PLUS_EINS)) {
             expected.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);

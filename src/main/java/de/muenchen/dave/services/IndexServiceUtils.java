@@ -1,8 +1,8 @@
 package de.muenchen.dave.services;
 
+import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.domain.enums.Status;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -73,7 +73,7 @@ public final class IndexServiceUtils {
     public static ZaehlungEntity getLetzteAktiveZaehlung(final List<ZaehlungEntity> zaehlungen) {
         return CollectionUtils.emptyIfNull(zaehlungen)
                 .stream()
-                .filter(zaehlung -> Objects.equals(zaehlung.getStatus(),  Status.ACTIVE))
+                .filter(zaehlung -> Objects.equals(zaehlung.getStatus(), Status.ACTIVE))
                 .max(Comparator.comparing(ZaehlungEntity::getDatum))
                 .orElse(null);
     }
@@ -97,7 +97,8 @@ public final class IndexServiceUtils {
     }
 
     /**
-     * Diese Methode erstellt den Kreuzungsnamen konkateniert aus den Straßennamen der ZaehlungEntity falls
+     * Diese Methode erstellt den Kreuzungsnamen konkateniert aus den Straßennamen der ZaehlungEntity
+     * falls
      * kein expliziter Kreuzungsname gesetzt ist.
      *
      * @param kreuzungsname welcher gegebenenfalls durch die konkatenierten Straßennamen ersetzt wird.

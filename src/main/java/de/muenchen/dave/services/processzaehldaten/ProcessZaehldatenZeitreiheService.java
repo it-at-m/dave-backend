@@ -3,6 +3,7 @@ package de.muenchen.dave.services.processzaehldaten;
 import de.muenchen.dave.configuration.CachingConfiguration;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
+import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenZeitreiheDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
 import de.muenchen.dave.domain.enums.Fahrzeug;
@@ -12,7 +13,6 @@ import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitauswahl;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
@@ -369,7 +369,8 @@ public class ProcessZaehldatenZeitreiheService {
      *
      * @param zaehlung das erste {@link ZaehlungEntity}-Objekt zum Vergleich
      * @param currentZaehlung das zweite {@link ZaehlungEntity}-Objekt zum Vergleich
-     * @return true, wenn beide {@link ZaehlungEntity}-Objekte gleiche Verkehrsbeziehungen haben, andernfalls
+     * @return true, wenn beide {@link ZaehlungEntity}-Objekte gleiche Verkehrsbeziehungen haben,
+     *         andernfalls
      *         false
      */
     private static boolean hasEqualVerkehrsbeziehungen(final ZaehlungEntity zaehlung, final ZaehlungEntity currentZaehlung) {
@@ -468,7 +469,8 @@ public class ProcessZaehldatenZeitreiheService {
     }
 
     /**
-     * Filtert die Zaehlungen aus der ZaehlstelleEntity heraus, die in der Zeitreihe angezeigt werden sollen
+     * Filtert die Zaehlungen aus der ZaehlstelleEntity heraus, die in der Zeitreihe angezeigt werden
+     * sollen
      * und gibt diese als Stream zurück. Die Zaehlungen werden
      * anhand der aktuellen Zählung und der in den Optionen gewählten Vergleichszählung gefiltert.
      * Gewählte Zählungen müssen alle der folgenden Kriterien

@@ -120,7 +120,8 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setFussgaenger(45);
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
-        final Set<String> kategorien = new HashSet(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.GV.getName(), Fahrzeug.RAD.getName(), Fahrzeug.SV.getName(),
+        final Set<String> kategorien = new HashSet(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
+                Fahrzeug.GV.getName(), Fahrzeug.RAD.getName(), Fahrzeug.SV.getName(),
                 Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName()));
 
         final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreiheDTO1 = new LadeZaehldatenZeitreiheDTO();
@@ -177,7 +178,7 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
         // Kategorien ohne RAD und ohne SV_P (Schwerverkehrsanteil in Prozent fehlt)
-        final Set<String> kategorien = new HashSet<>( List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.GV.getName(),
+        final Set<String> kategorien = new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.GV.getName(),
                 Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName()));
 
         final LadeZaehldatenZeitreiheDTO result = new LadeZaehldatenZeitreiheDTO();
