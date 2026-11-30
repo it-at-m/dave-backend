@@ -22,13 +22,12 @@ public class KnotenarmSynchronisierungsService {
 
     public void synchronisiere(
             final BearbeiteZaehlungDTO dto,
-            final ZaehlungEntity zaehlung
-    ) {
+            final ZaehlungEntity zaehlung) {
         final List<BearbeiteKnotenarmDTO> knotenarmDtos = ListUtils.emptyIfNull(dto.getKnotenarme());
 
         /*
-         Initial condition : The service receives only a list of the active elements.
-         Remove deleted items.
+         * Initial condition : The service receives only a list of the active elements.
+         * Remove deleted items.
          */
         final List<BearbeiteKnotenarmDTO> dtos = ListUtils.emptyIfNull(dto.getKnotenarme());
 
@@ -38,7 +37,6 @@ public class KnotenarmSynchronisierungsService {
 
         zaehlung.getKnotenarme().removeIf(
                 entity -> !vorhandeneNummern.contains(entity.getNummer()));
-
 
         // Process remaining and new items.
         for (final BearbeiteKnotenarmDTO knotenarmDto : knotenarmDtos) {
@@ -55,9 +53,7 @@ public class KnotenarmSynchronisierungsService {
             this.knotenarmMapper.updateEntity(knotenarmDto, knotenarm);
         }
 
-        zaehlung.getKnotenarme().removeIf(entity ->
-                knotenarmDtos.stream()
-                        .noneMatch(dtoKnotenarm ->
-                                entity.getNummer().equals(dtoKnotenarm.getNummer())));
+        zaehlung.getKnotenarme().removeIf(entity -> knotenarmDtos.stream()
+                .noneMatch(dtoKnotenarm -> entity.getNummer().equals(dtoKnotenarm.getNummer())));
     }
 }

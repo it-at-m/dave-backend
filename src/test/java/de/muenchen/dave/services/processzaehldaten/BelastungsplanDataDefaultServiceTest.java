@@ -1,5 +1,8 @@
 package de.muenchen.dave.services.processzaehldaten;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+
 import de.muenchen.dave.TestUtils;
 import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.dtos.laden.AbstractBelastungsplanDataDTO;
@@ -16,9 +19,6 @@ import java.util.HashSet;
 import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.Test;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
 
 public class BelastungsplanDataDefaultServiceTest {
 
@@ -58,7 +58,8 @@ public class BelastungsplanDataDefaultServiceTest {
         zaehldatenJeVerkehrsbeziehung.put(verkehrsbeziehung, new ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum(false, ladeZaehldatum));
 
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
+                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 

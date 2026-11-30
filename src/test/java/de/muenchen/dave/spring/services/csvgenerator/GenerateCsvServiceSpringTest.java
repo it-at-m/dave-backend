@@ -80,7 +80,7 @@ public class GenerateCsvServiceSpringTest {
         zaehlung.setMonat("November");
         zaehlung.setJahreszeit("Herbst");
         zaehlung.setZaehlart(Zaehlart.N);
-                zaehlung.setTagesTyp(null);
+        zaehlung.setTagesTyp(null);
         zaehlung.setProjektNummer("M3213");
         zaehlung.setProjektName("VZ Testinger");
         zaehlung.setSonderzaehlung(false);

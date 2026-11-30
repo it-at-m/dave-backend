@@ -25,12 +25,12 @@ import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.relational.repository.ZeitintervallRepository;
 import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.relational.repository.ZeitintervallRepository;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenBelastungsplanService;
 import de.muenchen.dave.util.DaveConstants;
@@ -342,7 +342,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(new HashSet<String>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<String>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
+                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 

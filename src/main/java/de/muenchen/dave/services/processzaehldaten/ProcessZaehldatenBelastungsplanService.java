@@ -13,10 +13,10 @@ import de.muenchen.dave.domain.enums.TypeZeitintervall;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import de.muenchen.dave.relational.repository.ZeitintervallRepository;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.BelastungsplanCalculator;
 import de.muenchen.dave.util.dataimport.ZeitintervallGleitendeSpitzenstundeUtil;
@@ -166,7 +166,8 @@ public class ProcessZaehldatenBelastungsplanService {
      * @param zaehlungId Die Zaehlungs-ID für die {@link ZaehlungEntity} und {@link Zeitintervall}e.
      * @param options Die durch den User im Frontend gewählten Optionen.
      * @return Die aufbreiteten Daten für das Belastungsplan.
-     * @throws DataNotFoundException falls die {@link ZaehlstelleEntity} oder die {@link ZaehlungEntity} nicht aus
+     * @throws DataNotFoundException falls die {@link ZaehlstelleEntity} oder die {@link ZaehlungEntity}
+     *             nicht aus
      *             den DBs extrahiert werden kann.
      */
     public AbstractLadeBelastungsplanDTO<?> ladeProcessedZaehldatenBelastungsplan(final UUID zaehlungId,
@@ -324,7 +325,8 @@ public class ProcessZaehldatenBelastungsplanService {
      *
      * @param zaehlungId Die Zaehlungs-ID für die {@link ZaehlungEntity}.
      * @return die {@link ZaehlungEntity} zur Zaehlungs-ID.
-     * @throws DataNotFoundException falls die {@link ZaehlstelleEntity} oder die {@link ZaehlungEntity} nicht aus
+     * @throws DataNotFoundException falls die {@link ZaehlstelleEntity} oder die {@link ZaehlungEntity}
+     *             nicht aus
      *             den DBs extrahiert werden kann.
      */
     public ZaehlungEntity findByZaehlungenId(final UUID zaehlungId) throws DataNotFoundException {

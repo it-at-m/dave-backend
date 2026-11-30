@@ -13,20 +13,20 @@ import org.springframework.data.repository.query.Param;
 public interface MessstellenIndexRepository extends JpaRepository<MessstelleEntity, UUID> {
 
     List<MessstelleEntity> findAllBySichtbarDatenportalIsTrue();
-    Optional<MessstelleEntity> findByMstId(String mstId);
 
+    Optional<MessstelleEntity> findByMstId(String mstId);
 
     @Query(
             value = """
-        SELECT ms.*
-        FROM {h-schema}messstelle ms
-        WHERE array_to_string(ms.suchwoerter, ' ') ILIKE '%' || :query || '%'
-        """,
+                    SELECT ms.*
+                    FROM {h-schema}messstelle ms
+                    WHERE array_to_string(ms.suchwoerter, ' ') ILIKE '%' || :query || '%'
+                    """,
             countQuery = """
-        SELECT count(*)
-        FROM {h-schema}messstelle ms
-        WHERE array_to_string(ms.suchwoerter, ' ') ILIKE '%' || :query || '%'
-        """,
+                    SELECT count(*)
+                    FROM {h-schema}messstelle ms
+                    WHERE array_to_string(ms.suchwoerter, ' ') ILIKE '%' || :query || '%'
+                    """,
             nativeQuery = true
     )
     Page<MessstelleEntity> suggestSearch(@Param("query") String query, Pageable pageable);

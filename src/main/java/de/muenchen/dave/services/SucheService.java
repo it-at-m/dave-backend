@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import de.muenchen.dave.configuration.CachingConfiguration;
 import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
+import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
@@ -14,16 +15,15 @@ import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
-import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.mapper.SucheMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
 import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.util.DaveConstants;
 import java.time.LocalDate;
@@ -508,70 +508,70 @@ public class SucheService {
 
         return List.of(new SucheWordSuggestDTO("Postgres search not implemented yet"));
 
-//        final String[] splittedWords = q.split(StringUtils.SPACE);
-//        final String query = splittedWords[splittedWords.length - 1];
-//        final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
-//        final String prefix = Stream.of(wordsForPrefix)
-//                /*
-//                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-//                 * und dann entsprechend aufbereitet, dass damit
-//                 * gesucht werden kann.
-//                 */
-//                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-//                .collect(Collectors.joining(StringUtils.SPACE))
-//                .concat(StringUtils.SPACE);
-//
-//        /*
-//         * Erstellen der Query:
-//         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-//         */
-//        final var completionSuggester = new CompletionSuggester.Builder()
-//                .field("suggest")
-//                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
-//                .skipDuplicates(true)
-//                .size(3)
-//                .build();
-//        final var fieldSuggester = new FieldSuggester.Builder()
-//                .prefix(query)
-//                .completion(completionSuggester)
-//                .build();
-//        final var suggester = new Suggester.Builder()
-//                .suggesters("zaehlstelle-suggest", fieldSuggester)
-//                .build();
-//        final var searchRequest = new SearchRequest.Builder()
-//                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
-//                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
-//                .suggest(suggester)
-//                .build();
-//
-//        /*
-//         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
-//         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-//         *
-//         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
-//         * Completion-Suggester ab.
-//         */
-//        return elasticsearchClient
-//                .search(searchRequest, CustomSuggest.class)
-//                .suggest()
-//                .values()
-//                .stream()
-//                .filter(CollectionUtils::isNotEmpty)
-//                .flatMap(Collection::stream)
-//                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
-//                .map(CompletionSuggestOption::text)
-//                .filter(StringUtils::isNotEmpty)
-//                .filter(suggestedText -> {
-//                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
-//                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
-//                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
-//                        return suggestedDate.isAfter(prefixDate);
-//                    }
-//                    return true;
-//                })
-//                .map(suggestedText -> prefix + suggestedText)
-//                .map(SucheWordSuggestDTO::new)
-//                .toList();
+        //        final String[] splittedWords = q.split(StringUtils.SPACE);
+        //        final String query = splittedWords[splittedWords.length - 1];
+        //        final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
+        //        final String prefix = Stream.of(wordsForPrefix)
+        //                /*
+        //                 * Es wird jedes Wort geprüft, ob es ein Datum ist
+        //                 * und dann entsprechend aufbereitet, dass damit
+        //                 * gesucht werden kann.
+        //                 */
+        //                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
+        //                .collect(Collectors.joining(StringUtils.SPACE))
+        //                .concat(StringUtils.SPACE);
+        //
+        //        /*
+        //         * Erstellen der Query:
+        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
+        //         */
+        //        final var completionSuggester = new CompletionSuggester.Builder()
+        //                .field("suggest")
+        //                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
+        //                .skipDuplicates(true)
+        //                .size(3)
+        //                .build();
+        //        final var fieldSuggester = new FieldSuggester.Builder()
+        //                .prefix(query)
+        //                .completion(completionSuggester)
+        //                .build();
+        //        final var suggester = new Suggester.Builder()
+        //                .suggesters("zaehlstelle-suggest", fieldSuggester)
+        //                .build();
+        //        final var searchRequest = new SearchRequest.Builder()
+        //                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
+        //                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
+        //                .suggest(suggester)
+        //                .build();
+        //
+        //        /*
+        //         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
+        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
+        //         *
+        //         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
+        //         * Completion-Suggester ab.
+        //         */
+        //        return elasticsearchClient
+        //                .search(searchRequest, CustomSuggest.class)
+        //                .suggest()
+        //                .values()
+        //                .stream()
+        //                .filter(CollectionUtils::isNotEmpty)
+        //                .flatMap(Collection::stream)
+        //                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
+        //                .map(CompletionSuggestOption::text)
+        //                .filter(StringUtils::isNotEmpty)
+        //                .filter(suggestedText -> {
+        //                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
+        //                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
+        //                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
+        //                        return suggestedDate.isAfter(prefixDate);
+        //                    }
+        //                    return true;
+        //                })
+        //                .map(suggestedText -> prefix + suggestedText)
+        //                .map(SucheWordSuggestDTO::new)
+        //                .toList();
 
     }
 

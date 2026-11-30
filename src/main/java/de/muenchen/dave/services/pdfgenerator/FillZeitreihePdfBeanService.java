@@ -3,14 +3,14 @@ package de.muenchen.dave.services.pdfgenerator;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenZeitreiheDTO;
 import de.muenchen.dave.domain.mapper.ZeitreiheTableOptionsMapper;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.domain.pdf.components.ZusatzinformationenZeitreihePdfComponent;
 import de.muenchen.dave.domain.pdf.helper.ZeitreiheTable;
 import de.muenchen.dave.domain.pdf.helper.ZeitreiheTableRow;
 import de.muenchen.dave.domain.pdf.templates.ZeitreihePdf;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.ZeitauswahlService;
 import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenZeitreiheService;
@@ -86,10 +86,11 @@ public class FillZeitreihePdfBeanService {
      * @param options Optionen aus dem Frontend
      * @param department OU des Benutzers
      * @return Die befüllte ZeitreihePdf
-     * @throws DataNotFoundException wenn keine ZaehlstelleEntity/ZaehlungEntity/Zaehldaten gefunden wurden
+     * @throws DataNotFoundException wenn keine ZaehlstelleEntity/ZaehlungEntity/Zaehldaten gefunden
+     *             wurden
      */
     public ZeitreihePdf fillZeitreihePdf(final ZeitreihePdf zeitreihePdf, final UUID zaehlungId, final String chartAsBase64Png,
-                                         final String schematischeUebersichtAsBase64Png, final OptionsDTO options, final String department) throws DataNotFoundException {
+            final String schematischeUebersichtAsBase64Png, final OptionsDTO options, final String department) throws DataNotFoundException {
         final ZaehlstelleEntity zaehlstelle = indexService.getZaehlstelleByZaehlungId(zaehlungId);
         final ZaehlungEntity zaehlung = indexService.getZaehlung(zaehlungId);
 

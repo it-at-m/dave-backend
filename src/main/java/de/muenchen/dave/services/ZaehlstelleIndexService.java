@@ -39,7 +39,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -63,16 +62,16 @@ public class ZaehlstelleIndexService {
     private final EntityManager entityManager;
 
     public ZaehlstelleIndexService(final ZeitauswahlService zeitauswahlService,
-                                   final ZaehlstelleMapper zaehlstelleMapper,
-                                   final CustomSuggestIndexService customSuggestIndexService,
-                                   final ZaehlungMapper zaehlungMapper,
-                                   final ZaehlstellenIndexRepository zaehlstelleIndex,
-                                   // @Lazy prevents circular dependency
-                                   @Lazy final ChatMessageService messageService,
-                                   final StadtbezirkMapper stadtbezirkMapper,
-                                   final SanitizationService sanitizationService,
-                                   final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
-                                   final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService, EntityManager entityManager) {
+            final ZaehlstelleMapper zaehlstelleMapper,
+            final CustomSuggestIndexService customSuggestIndexService,
+            final ZaehlungMapper zaehlungMapper,
+            final ZaehlstellenIndexRepository zaehlstelleIndex,
+            // @Lazy prevents circular dependency
+            @Lazy final ChatMessageService messageService,
+            final StadtbezirkMapper stadtbezirkMapper,
+            final SanitizationService sanitizationService,
+            final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
+            final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService, EntityManager entityManager) {
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;
         this.customSuggestIndexService = customSuggestIndexService;
@@ -178,7 +177,8 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Bei Ladefehlern
      */
-    public ZaehlungEntity erstelleZaehlung(final BearbeiteZaehlungDTO zdto, final UUID zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
+    public ZaehlungEntity erstelleZaehlung(final BearbeiteZaehlungDTO zdto, final UUID zaehlstelleId)
+            throws BrokenInfrastructureException, DataNotFoundException {
 
         final ZaehlungEntity zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
         zaehlung.getKnotenarme().forEach(knotenarm -> knotenarm.setZaehlung(zaehlung));
@@ -216,8 +216,7 @@ public class ZaehlstelleIndexService {
      */
     public ZaehlungEntity erneuereZaehlung(
             final BearbeiteZaehlungDTO zdto,
-            final UUID zaehlstelleId
-    ) throws BrokenInfrastructureException, DataNotFoundException {
+            final UUID zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
 
         final ZaehlstelleEntity zst = this.zaehlstelleIndex.findById(zaehlstelleId)
                 .orElseThrow(() -> {
@@ -385,9 +384,8 @@ public class ZaehlstelleIndexService {
     }
 
     private ZaehlungEntity ladeZaehlung(final UUID gesuchteZaehlungId) throws DataNotFoundException {
-     final ZaehlstelleEntity zaehlstelle =
-                this.zaehlstelleIndex.findByZaehlungenId(gesuchteZaehlungId)
-                        .orElseThrow(() -> new DataNotFoundException("ZaehlstelleEntity not found"));
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleIndex.findByZaehlungenId(gesuchteZaehlungId)
+                .orElseThrow(() -> new DataNotFoundException("ZaehlstelleEntity not found"));
 
         return zaehlstelle.getZaehlungen().stream()
                 .filter(zaehlungToCheck -> zaehlungToCheck.getId().equals(gesuchteZaehlungId))
@@ -459,7 +457,8 @@ public class ZaehlstelleIndexService {
      * @return naechste Zaehlstellennummer
      */
     public NextZaehlstellennummerDTO getNextZaehlstellennummer(final String partOfzaehlstelleId, final Integer stadtbezirksnummer) {
-        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer(partOfzaehlstelleId, stadtbezirksnummer);
+        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer(partOfzaehlstelleId,
+                stadtbezirksnummer);
         final NextZaehlstellennummerDTO dto = new NextZaehlstellennummerDTO();
         if (CollectionUtils.isNotEmpty(zaehlstellen)) {
             final AtomicInteger lastZaehlstellennummer = new AtomicInteger(0);
@@ -641,7 +640,8 @@ public class ZaehlstelleIndexService {
         }
     }
 
-    private void updateStatusOfZaehlung(final ZaehlungEntity zaehlung, final Status newStatus, final ZaehlstelleEntity zaehlstelle) throws BrokenInfrastructureException {
+    private void updateStatusOfZaehlung(final ZaehlungEntity zaehlung, final Status newStatus, final ZaehlstelleEntity zaehlstelle)
+            throws BrokenInfrastructureException {
         zaehlung.setStatus(newStatus);
         this.erneuereZaehlung(zaehlung, zaehlstelle.getId());
         final UpdateStatusDTO updateStatusDTO = new UpdateStatusDTO();

@@ -88,11 +88,13 @@ public class GeneratePdfController {
             if (TYPE_BELASTUNGSPLAN.equalsIgnoreCase(charttype)) {
                 pdf = generatePdfService.generateBelastungsplanPdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, department);
             } else if (TYPE_GANGLINIE.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateGangliniePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png, department);
+                pdf = generatePdfService.generateGangliniePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png,
+                        department);
             } else if (TYPE_DATENTABELLE.equalsIgnoreCase(charttype)) {
                 pdf = generatePdfService.generateDatentabellePdf(UUID.fromString(zaehlungId), options, schematischeUebersichtAsBase64Png, department);
             } else if (TYPE_ZEITREIHE.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateZeitreihePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png, department);
+                pdf = generatePdfService.generateZeitreihePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png,
+                        department);
             } else {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, charttype + " nicht implementiert.");
             }

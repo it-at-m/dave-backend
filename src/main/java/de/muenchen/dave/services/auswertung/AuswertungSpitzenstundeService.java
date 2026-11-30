@@ -11,12 +11,12 @@ import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.mapper.LadeZaehldatumMapper;
+import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.IncorrectZeitauswahlException;
-import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.relational.repository.ZeitintervallRepository;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.relational.repository.ZeitintervallRepository;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.dataimport.ZeitintervallGleitendeSpitzenstundeUtil;
@@ -63,7 +63,8 @@ public class AuswertungSpitzenstundeService {
      *            {@link LadeZaehldatenService#ZEITAUSWAHL_SPITZENSTUNDE_FUSS}
      *            haben darf.
      * @return die Spitzentundenauswertung
-     * @throws DataNotFoundException sobald im {@link ZaehlstelleIndexService} keine {@link ZaehlungEntity}
+     * @throws DataNotFoundException sobald im {@link ZaehlstelleIndexService} keine
+     *             {@link ZaehlungEntity}
      *             oder {@link ZaehlstelleEntity} vorhanden ist.
      * @throws IncorrectZeitauswahlException sobald die Zeitauswahl nicht vom Typ
      *             {@link LadeZaehldatenService#ZEITAUSWAHL_SPITZENSTUNDE_KFZ},
@@ -163,7 +164,6 @@ public class AuswertungSpitzenstundeService {
         options.setZeitblock(zeitblock);
         options.setZeitauswahl(zeitauswahl);
         options.setIntervall(zaehldatenIntervall);
-
 
         // Extrahieren der Spitzenstunde der Zählung über alle Verkehrsbeziehungen.
         final var extractedSpitzenstunde = ladeZaehldatenService.extractZeitintervalleSpitzenstundeFor15MinuteIntervals(

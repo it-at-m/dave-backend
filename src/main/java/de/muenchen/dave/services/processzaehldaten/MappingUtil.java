@@ -36,7 +36,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      * @return Eine Map von {@link Verkehrsbeziehung} auf
      *         {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}. Nur
@@ -66,7 +67,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
      * @return Eine Map von {@link LaengsverkehrEntity} auf
@@ -98,7 +100,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param pkwEinheit Die PkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die PkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
      * @return Eine Map von {@link QuerungsverkehrEntity} auf
@@ -133,7 +136,8 @@ public final class MappingUtil {
      *
      * @param zi Das zu verarbeitende {@link Zeitintervall}.
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param pkwEinheit Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param ladeZaehldatumBelastungsplan Die zu befüllende Map von {@link Bewegungsbeziehung} auf
      *            {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}.
      * @param keyExtractor Funktion zur Ermittlung der Bewegungsbeziehung aus dem Zeitintervall.

@@ -1,5 +1,11 @@
 package de.muenchen.dave.services.processzaehldaten;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Querungsverkehr;
 import de.muenchen.dave.domain.Zeitintervall;
@@ -27,12 +33,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -94,7 +94,7 @@ public class BelastungsplanDataQuServiceTest {
         options.setRadverkehr(false);
         options.setRounding(Rounding.NONE);
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien( new HashSet<>(List.of(Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.FUSS.getName())));
         var kn1 = new KnotenarmEntity();
         kn1.setNummer(1);
         kn1.setStrassenname("Eins");
@@ -113,7 +113,8 @@ public class BelastungsplanDataQuServiceTest {
         zi1.setEndeUhrzeit(LocalDateTime.now());
         zeitintervalle.add(zi1);
 
-        AbstractLadeBelastungsplanDTO<?> data = new BelastungsplanDataQuService().buildLadeBelastungsplanDTO(options, zaehlung, new PkwEinheit(),zeitintervalle);
+        AbstractLadeBelastungsplanDTO<?> data = new BelastungsplanDataQuService().buildLadeBelastungsplanDTO(options, zaehlung, new PkwEinheit(),
+                zeitintervalle);
         assertNotNull(data);
         assertEquals("Eins", data.getStreets()[0]);
         assertNull(data.getStreets()[1]);

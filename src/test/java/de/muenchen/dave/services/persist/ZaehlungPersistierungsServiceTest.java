@@ -1,5 +1,20 @@
 package de.muenchen.dave.services.persist;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+
 import de.muenchen.dave.domain.Hochrechnung;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Verkehrsbeziehung;
@@ -52,21 +67,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.security.access.AccessDeniedException;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyInt;
-import static org.mockito.Mockito.anyString;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
 
 class ZaehlungPersistierungsServiceTest {
 
@@ -566,14 +566,16 @@ class ZaehlungPersistierungsServiceTest {
         zeitintervall.setPkw(1);
         zeitintervall.setLkw(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.PKW_EINHEIT.getName()));
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
 
         zeitintervall.setPkw(1);
         zeitintervall.setLkw(1);
         zeitintervall.setLastzuege(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
                 Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
 
@@ -582,7 +584,8 @@ class ZaehlungPersistierungsServiceTest {
         zeitintervall.setLastzuege(1);
         zeitintervall.setBusse(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
                 Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
 
@@ -592,7 +595,8 @@ class ZaehlungPersistierungsServiceTest {
         zeitintervall.setBusse(1);
         zeitintervall.setKraftraeder(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.GV_P.getName(),
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.GV_P.getName(),
                 Fahrzeug.SV_P.getName(), Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
 
@@ -603,7 +607,8 @@ class ZaehlungPersistierungsServiceTest {
         zeitintervall.setKraftraeder(1);
         zeitintervall.setFahrradfahrer(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.RAD.getName(),
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.RAD.getName(),
                 Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
 
@@ -615,7 +620,8 @@ class ZaehlungPersistierungsServiceTest {
         zeitintervall.setFahrradfahrer(1);
         zeitintervall.setFussgaenger(1);
         result = externalZaehlungPersistierungsService.getFahrzeugKategorienAndFahrzeugklassen(Collections.singletonList(zeitintervall));
-        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.RAD.getName(),
+        expected = new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.GV.getName(),
+                Fahrzeug.SV.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName(), Fahrzeug.RAD.getName(),
                 Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(), Fahrzeug.PKW_EINHEIT.getName()));
         assertThat(new HashSet<>(result), is(new HashSet<>(expected)));
     }

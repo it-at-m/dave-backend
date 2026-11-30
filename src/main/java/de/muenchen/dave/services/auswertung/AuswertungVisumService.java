@@ -10,12 +10,12 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.ZaehldatenProcessingUtil;
-import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -65,7 +65,8 @@ public class AuswertungVisumService {
     /**
      * Diese Methode erstellt für eine Verkehrsbeziehung folgende Visum-relevanten Objekte.
      * <p>
-     * Für eine Kreuzung wird eine VerkehrsbeziehungVisum für den Von-KnotenarmEntity nach alle Knotenarme und
+     * Für eine Kreuzung wird eine VerkehrsbeziehungVisum für den Von-KnotenarmEntity nach alle
+     * Knotenarme und
      * ein
      * zweite VerkehrsbeziehungVisum für alle Knotenarme zum nach-KnotenarmEntity erstellt.
      * <p>
@@ -187,7 +188,8 @@ public class AuswertungVisumService {
      * @param verkehrsbeziehungVisum die für die Datenextraktion relevanten Knotenarme welche die
      *            Verkehrsbeziehung definieren.
      * @param zaehlung für welche die Daten extrahiert werden sollen.
-     * @return die VerkehrsbeziehungVisum mit den Zaehldaten für die ZaehlungEntity der Verkehrsbeziehung.
+     * @return die VerkehrsbeziehungVisum mit den Zaehldaten für die ZaehlungEntity der
+     *         Verkehrsbeziehung.
      */
     public VerkehrsbeziehungVisumDTO ladeZaehldaten(final VerkehrsbeziehungVisumDTO verkehrsbeziehungVisum,
             final ZaehlungEntity zaehlung) {
