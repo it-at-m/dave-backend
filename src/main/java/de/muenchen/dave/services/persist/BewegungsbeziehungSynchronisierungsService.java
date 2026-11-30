@@ -21,7 +21,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -40,9 +39,10 @@ public class BewegungsbeziehungSynchronisierungsService {
             ZaehlungEntity zaehlung
     ) throws DataNotFoundException {
 
+        // Eine leere Liste entfernt alle Beziehungen; null lässt den Bestand unverändert.
         if (Zaehlart.FJS.name().equals(dto.getZaehlart())) {
             final var laengsverkehr = dto.getLaengsverkehr();
-            if (CollectionUtils.isNotEmpty(laengsverkehr)) {
+            if (laengsverkehr != null) {
 
                  /*
                   Initial condition : The service receives only a list of the active elements.
@@ -78,7 +78,7 @@ public class BewegungsbeziehungSynchronisierungsService {
         } else if (Zaehlart.QU.name().equals(dto.getZaehlart())) {
 
             final var querungsverkehr = dto.getQuerungsverkehr();
-            if (CollectionUtils.isNotEmpty(querungsverkehr)) {
+            if (querungsverkehr != null) {
                 /*
                   Initial condition : The service receives only a list of the active elements.
                   Remove deleted items.
@@ -113,7 +113,7 @@ public class BewegungsbeziehungSynchronisierungsService {
         } else {
 
             final var verkehrsbeziehungen = dto.getVerkehrsbeziehungen();
-            if (CollectionUtils.isNotEmpty(verkehrsbeziehungen)) {
+            if (verkehrsbeziehungen != null) {
                  /*
                     Initial condition : The service receives only a list of the active elements.
                     Remove deleted items.
