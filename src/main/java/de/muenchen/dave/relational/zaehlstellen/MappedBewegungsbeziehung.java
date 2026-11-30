@@ -26,7 +26,8 @@ import lombok.ToString;
 @EqualsAndHashCode
 public abstract class MappedBewegungsbeziehung extends BaseEntity {
 
-    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // Faktoren können von mehreren Bewegungsbeziehungen gemeinsam genutzt werden.
+    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinColumn(name = "hochrechnungsfaktor_id")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
