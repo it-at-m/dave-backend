@@ -6,7 +6,6 @@ import com.github.javafaker.service.RandomService;
 import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Ints;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.GeoPointDTOAdapter;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;

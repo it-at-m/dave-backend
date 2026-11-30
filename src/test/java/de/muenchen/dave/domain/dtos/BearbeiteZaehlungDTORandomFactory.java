@@ -3,7 +3,6 @@ package de.muenchen.dave.domain.dtos;
 import com.github.javafaker.Faker;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import java.time.LocalDate;
 import java.util.Arrays;

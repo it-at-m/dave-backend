@@ -2,6 +2,7 @@ package de.muenchen.dave.domain.mapper;
 
 import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
 import de.muenchen.dave.domain.dtos.LeseZaehlungDTO;
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleVisumDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDTO;
@@ -11,6 +12,7 @@ import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalZaehlstelleDTO;
+import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.util.SuchwortUtil;
@@ -98,7 +100,15 @@ public interface ZaehlstelleMapper {
         dto.setLng(bean.getLongitude());
     }
 
+    @Mapping(target = "punkt", expression = "java(toGeoPoint(bean.getLatitude(), bean.getLongitude()))")
     ExternalZaehlstelleDTO bean2ExternalDto(ZaehlstelleEntity bean);
+
+    @Mapping(target = "punkt", expression = "java(toGeoPoint(bean.getLatitude(), bean.getLongitude()))")
+    ExternalZaehlungDTO bean2ExternalDto(ZaehlungEntity bean);
+
+    default GeoPointDTOAdapter toGeoPoint(final Double latitude, final Double longitude) {
+        return latitude == null || longitude == null ? null : new GeoPointDTOAdapter(latitude, longitude);
+    }
 
     LadeAuswertungZaehlstelleKoordinateDTO bean2LadeAuswertungZaehlstelleKoordinateDto(ZaehlstelleEntity bean);
 

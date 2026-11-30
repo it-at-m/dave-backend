@@ -1,4 +1,4 @@
-package de.muenchen.dave.domain.dtos.bearbeiten;
+package de.muenchen.dave.domain.dtos;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,5 +11,7 @@ public class GeoPointDTOAdapter {
     private double lon;
 
     public GeoPointDTOAdapter(double lat, double lng) {
+        this.lat = lat;
+        this.lon = lng;
     }
 }

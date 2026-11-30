@@ -481,14 +481,14 @@ public class ZaehlstelleIndexService {
      * einen der folgenden Status: Status.COUNTING,
      * Status.CORRECTION, Status.INSTRUCTED
      *
-     * @param diensleisterkennung Kennung des Dienstleisters
+     * @param dienstleisterkennung Kennung des Dienstleisters
      * @param isFachadmin Ist der User ein Fachadmin?
      * @return Liste mit allen für Extern relevanten Zählungen
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
-    public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String diensleisterkennung, final boolean isFachadmin)
+    public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String dienstleisterkennung, final boolean isFachadmin)
             throws BrokenInfrastructureException {
-        log.debug(String.format("getZaehlungenForExternal(|%s|, |%s|)", diensleisterkennung, isFachadmin));
+        log.debug(String.format("getZaehlungenForExternal(|%s|, |%s|)", dienstleisterkennung, isFachadmin));
         final List<ExternalZaehlungDTO> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
@@ -519,10 +519,11 @@ public class ZaehlstelleIndexService {
             // benötigten Daten aus der Zählstelle in das Objekt kopiert.
             final List<ZaehlstelleEntity> allByExternalStatus = this.zaehlstelleIndex.findAllByStatus(new String(query), pageable).toList();
             allByExternalStatus.forEach(zaehlstelle -> {
-                this.zaehlstelleMapper.bean2ExternalDto(zaehlstelle).getZaehlungen().forEach(zaehlung -> {
+                final var externalZaehlstelle = this.zaehlstelleMapper.bean2ExternalDto(zaehlstelle);
+                externalZaehlstelle.getZaehlungen().forEach(zaehlung -> {
                     // Wenn Fachadmin, dann anzeigen, sonst anhand der Dienstleisterkennung filtern
                     if (statusAsList.contains(zaehlung.getStatus())
-                            && (StringUtils.equalsIgnoreCase(diensleisterkennung, zaehlung.getDienstleisterkennung()) || isFachadmin)) {
+                            && (StringUtils.equalsIgnoreCase(dienstleisterkennung, zaehlung.getDienstleisterkennung()) || isFachadmin)) {
                         if (StringUtils.isNotEmpty(zaehlstelle.getKommentar())) {
                             zaehlung.setZaehlstelleKommentar(zaehlstelle.getKommentar());
                         }
@@ -532,6 +533,7 @@ public class ZaehlstelleIndexService {
                         if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
                             zaehlung.setZaehlstelleStadtbezirk(zaehlstelle.getStadtbezirk());
                         }
+                        zaehlung.setZaehlstellePunkt(externalZaehlstelle.getPunkt());
                         zaehlungen.add(zaehlung);
                     }
                 });

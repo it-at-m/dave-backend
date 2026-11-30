@@ -1,5 +1,6 @@
 package de.muenchen.dave.domain.dtos.bearbeiten;
 
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Data;
