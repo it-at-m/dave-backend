@@ -32,11 +32,11 @@ public class ProcessZaehldatenZeitreiheTest {
     private static final LocalDate DATE3 = LocalDate.of(2020, 4, 3);
     private static final LocalDate DATE4 = LocalDate.of(2024, 1, 11);
     private static final LocalDate DATE5 = LocalDate.of(2024, 1, 11);
-    private static final UUID ID1 = UUID.fromString("1234");
-    private static final UUID ID2 = UUID.fromString("5678");
-    private static final UUID ID3 = UUID.fromString("90ab");
-    private static final UUID ID4 = UUID.fromString("42cd");
-    private static final UUID ID5 = UUID.fromString("51fa");
+    private static final UUID ID1 = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final UUID ID2 = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    private static final UUID ID3 = UUID.fromString("00000000-0000-4000-8000-000000000003");
+    private static final UUID ID4 = UUID.fromString("00000000-0000-4000-8000-000000000004");
+    private static final UUID ID5 = UUID.fromString("00000000-0000-4000-8000-000000000005");
 
     private static ZaehlstelleEntity getZaehlstelleWithZaehlungen() {
 

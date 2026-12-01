@@ -369,6 +369,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     @Test
     void testGetBelastungsplanDTOWhenDifferenzFalse() throws Exception {
         ProcessZaehldatenBelastungsplanService serviceSpy = Mockito.spy(service);
+        final UUID zaehlungId = UUID.randomUUID();
         final OptionsDTO options = new OptionsDTO();
         options.setDifferenzdatenDarstellen(false);
 
@@ -377,15 +378,15 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         doReturn(expected).when(serviceSpy).ladeProcessedZaehldatenBelastungsplan(any(UUID.class), any(OptionsDTO.class));
         ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         ZaehlungEntity zaehlung1 = new ZaehlungEntity();
-        zaehlung1.setId(UUID.fromString("zaehlung-1"));
+        zaehlung1.setId(zaehlungId);
         zaehlung1.setZaehlart(Zaehlart.N);
         zaehlstelle.getZaehlungen().add(zaehlung1);
-        when(zaehlstelleIndex.findByZaehlungenId(UUID.fromString("zaehlung-1"))).thenReturn(Optional.of((zaehlstelle)));
+        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId)).thenReturn(Optional.of((zaehlstelle)));
 
-        final var result = serviceSpy.getBelastungsplanDTO(UUID.fromString("zaehlung-1"), options);
+        final var result = serviceSpy.getBelastungsplanDTO(zaehlungId, options);
 
         assertSame(expected, result);
-        verify(serviceSpy, times(1)).ladeProcessedZaehldatenBelastungsplan(eq(UUID.fromString("zaehlung-1")), eq(options));
+        verify(serviceSpy, times(1)).ladeProcessedZaehldatenBelastungsplan(eq(zaehlungId), eq(options));
         verify(serviceSpy, never()).getDifferenzdatenBelastungsplanDTO(any(UUID.class), any(OptionsDTO.class));
     }
 
@@ -395,28 +396,30 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     @Test
     void testGetBelastungsplanDTOWhenDifferenzTrue() throws Exception {
         ProcessZaehldatenBelastungsplanService serviceSpy = Mockito.spy(service);
+        final UUID zaehlungId = UUID.randomUUID();
+        final UUID vergleichId = UUID.randomUUID();
         final OptionsDTO options = new OptionsDTO();
         options.setDifferenzdatenDarstellen(true);
-        options.setVergleichszaehlungsId(UUID.fromString("vergleich-1"));
+        options.setVergleichszaehlungsId(vergleichId);
 
         final LadeBelastungsplanDTO expected = new LadeBelastungsplanDTO();
 
         doReturn(expected).when(serviceSpy).getDifferenzdatenBelastungsplanDTO(any(UUID.class), any(OptionsDTO.class));
         ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         ZaehlungEntity zaehlung1 = new ZaehlungEntity();
-        zaehlung1.setId(UUID.fromString("zaehlung-1"));
+        zaehlung1.setId(zaehlungId);
         zaehlung1.setZaehlart(Zaehlart.N);
         zaehlstelle.getZaehlungen().add(zaehlung1);
         ZaehlungEntity zaehlung2 = new ZaehlungEntity();
-        zaehlung2.setId(UUID.fromString("vergleich-1"));
+        zaehlung2.setId(vergleichId);
         zaehlstelle.getZaehlungen().add(zaehlung2);
-        when(zaehlstelleIndex.findByZaehlungenId(UUID.fromString("zaehlung-1"))).thenReturn(Optional.of((zaehlstelle)));
-        when(zaehlstelleIndex.findByZaehlungenId(UUID.fromString("vergleich-1"))).thenReturn(Optional.of((zaehlstelle)));
+        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId)).thenReturn(Optional.of((zaehlstelle)));
+        when(zaehlstelleIndex.findByZaehlungenId(vergleichId)).thenReturn(Optional.of((zaehlstelle)));
 
-        final var result = serviceSpy.getBelastungsplanDTO(UUID.fromString("zaehlung-1"), options);
+        final var result = serviceSpy.getBelastungsplanDTO(zaehlungId, options);
 
         assertSame(expected, result);
-        verify(serviceSpy, times(1)).getDifferenzdatenBelastungsplanDTO(eq(UUID.fromString("zaehlung-1")), eq(options));
+        verify(serviceSpy, times(1)).getDifferenzdatenBelastungsplanDTO(eq(zaehlungId), eq(options));
         verify(serviceSpy, never()).ladeProcessedZaehldatenBelastungsplan(any(UUID.class), any(OptionsDTO.class));
     }
 

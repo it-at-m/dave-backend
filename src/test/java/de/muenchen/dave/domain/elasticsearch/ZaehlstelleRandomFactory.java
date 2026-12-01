@@ -32,7 +32,7 @@ public class ZaehlstelleRandomFactory {
     public static ZaehlstelleEntity getOne() {
         Map<String, String> x = (Map<String, String>) service.fetch("zaehlstelle.stellen");
         ZaehlstelleEntity z = new ZaehlstelleEntity();
-        z.setId(UUID.fromString(Faker.instance().crypto().md5()));
+        z.setId(UUID.randomUUID());
         z.setNummer(Faker.instance().number().digits(10));
         z.setStadtbezirk(x.get(BEZIRK));
         z.setStadtbezirkNummer(Ints.tryParse(x.get(BEZIRKNUMMER)));

@@ -122,6 +122,7 @@ public class MessstelleReceiverTest {
 
     @Test
     void createMessstelle() {
+        final UUID id = UUID.randomUUID();
         final var messstelleDto1 = new MessstelleDto();
         messstelleDto1.setMstId("1");
 
@@ -134,7 +135,7 @@ public class MessstelleReceiverTest {
         Mockito.when(messstelleReceiverMapperSpy.createMessstelle(messstelleDto1, stadtbezirkMapper)).thenReturn(messstelle1);
 
         final var messstelle1Saved = new MessstelleEntity();
-        messstelle1Saved.setId(UUID.fromString("1234"));
+        messstelle1Saved.setId(id);
         messstelle1Saved.setMstId("1");
         messstelle1Saved.setStatus(MessstelleStatus.IN_BESTAND);
         Mockito.when(messstelleIndexService.saveMessstelleWithDetectors(Mockito.any(MessstelleEntity.class))).thenReturn(messstelle1Saved);
@@ -156,20 +157,21 @@ public class MessstelleReceiverTest {
 
     @Test
     void updateMessstelleOldStatusAndNewStatusUnequal() {
+        final UUID id = UUID.randomUUID();
         final var messstelleDto = new MessstelleDto();
         messstelleDto.setMstId("1");
         messstelleDto.setStatus(MessstelleDto.StatusEnum.IN_BESTAND);
         messstelleDto.setMessquerschnitte(List.of());
 
         final var existingMessstelle = new MessstelleEntity();
-        existingMessstelle.setId(UUID.fromString("1234"));
+        existingMessstelle.setId(id);
         existingMessstelle.setMstId("1");
         existingMessstelle.setStatus(MessstelleStatus.IN_PLANUNG);
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
 
         final var updatedMessstelle = new MessstelleEntity();
-        updatedMessstelle.setId(UUID.fromString("1234"));
+        updatedMessstelle.setId(id);
         updatedMessstelle.setMstId("1");
         updatedMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
         updatedMessstelle.setMessquerschnitte(List.of());
@@ -178,7 +180,7 @@ public class MessstelleReceiverTest {
         updatedMessstelle.setLageplanVorhanden(true);
 
         final var savedMessstelle = new MessstelleEntity();
-        savedMessstelle.setId(UUID.fromString("1234"));
+        savedMessstelle.setId(id);
         savedMessstelle.setMstId("1");
         savedMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
         savedMessstelle.setMessquerschnitte(List.of());
@@ -212,20 +214,21 @@ public class MessstelleReceiverTest {
 
     @Test
     void updateMessstelleOldStatusAndNewStatusEqual() {
+        final UUID id = UUID.randomUUID();
         final var messstelleDto = new MessstelleDto();
         messstelleDto.setMstId("1");
         messstelleDto.setStatus(MessstelleDto.StatusEnum.IN_BESTAND);
         messstelleDto.setMessquerschnitte(List.of());
 
         final var existingMessstelle = new MessstelleEntity();
-        existingMessstelle.setId(UUID.fromString("1234"));
+        existingMessstelle.setId(id);
         existingMessstelle.setMstId("1");
         existingMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
 
         final var updatedMessstelle = new MessstelleEntity();
-        updatedMessstelle.setId(UUID.fromString("1234"));
+        updatedMessstelle.setId(id);
         updatedMessstelle.setMstId("1");
         updatedMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
         updatedMessstelle.setMessquerschnitte(List.of());
@@ -234,7 +237,7 @@ public class MessstelleReceiverTest {
         updatedMessstelle.setLageplanVorhanden(true);
 
         final var savedMessstelle = new MessstelleEntity();
-        savedMessstelle.setId(UUID.fromString("1234"));
+        savedMessstelle.setId(id);
         savedMessstelle.setMstId("1");
         savedMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
         savedMessstelle.setMessquerschnitte(List.of());

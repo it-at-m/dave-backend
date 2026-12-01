@@ -732,10 +732,11 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatus_setToInstructed() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: Mock ZaehlstelleEntity und ZaehlungEntity mit passender ID
+        final UUID zaehlungId = UUID.randomUUID();
         final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
-        zaehlstelle.setId(UUID.fromString("zs1"));
+        zaehlstelle.setId(UUID.randomUUID());
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setId(UUID.fromString("z1"));
+        zaehlung.setId(zaehlungId);
         zaehlung.setStatus(Status.CREATED);
         zaehlung.setDienstleisterkennung("");
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
@@ -745,7 +746,7 @@ class ZaehlungPersistierungsServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        when(mockIndexService.getZaehlstelleByZaehlungId(UUID.fromString("z1"))).thenReturn(zaehlstelle);
+        when(mockIndexService.getZaehlstelleByZaehlungId(zaehlungId)).thenReturn(zaehlstelle);
         when(mockSecService.isFachadmin()).thenReturn(true);
 
         final InternalZaehlungPersistierungsService svc = new InternalZaehlungPersistierungsService(
@@ -758,7 +759,7 @@ class ZaehlungPersistierungsServiceTest {
                 authorizationService);
 
         final UpdateStatusDTO dto = new UpdateStatusDTO();
-        dto.setZaehlungId(UUID.fromString("z1"));
+        dto.setZaehlungId(zaehlungId);
         dto.setStatus(Status.INSTRUCTED);
         dto.setDienstleisterkennung("DLK");
 
@@ -766,12 +767,12 @@ class ZaehlungPersistierungsServiceTest {
         final BackendIdDTO result = svc.updateStatus(dto);
 
         // Assert
-        assertThat(result.getId(), is("z1"));
-        assertThat(zaehlung.getStatus(), is(Status.INSTRUCTED.name()));
+        assertThat(result.getId(), is(zaehlungId));
+        assertThat(zaehlung.getStatus(), is(Status.INSTRUCTED));
         assertThat(zaehlung.getDienstleisterkennung(), is("DLK"));
 
         // Verifikation der Mockaufrufe
-        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(UUID.fromString("z1"));
+        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(zaehlungId);
         verify(mockIndexService, times(1)).erneuereZaehlstelle(zaehlstelle);
         verify(mockZeitService, never()).aufbereitenUndPersistierenZeitintervalleWhenNumberOfZeitintervalleIsPlausible(any(), anyInt());
         verify(mockZeitService, never()).deleteZeitintervalleForCorrection(anyString());
@@ -780,10 +781,11 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatus_setToAccomplished() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: ZaehlungEntity mit Zaehldauer und ohne Verkehrsbeziehungen
+        final UUID zaehlungId = UUID.randomUUID();
         final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
-        zaehlstelle.setId(UUID.fromString("zs2"));
+        zaehlstelle.setId(UUID.randomUUID());
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setId(UUID.fromString("z2"));
+        zaehlung.setId(zaehlungId);
         zaehlung.setStatus(Status.CREATED);
         zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
@@ -794,7 +796,7 @@ class ZaehlungPersistierungsServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        when(mockIndexService.getZaehlstelleByZaehlungId(UUID.fromString("z2"))).thenReturn(zaehlstelle);
+        when(mockIndexService.getZaehlstelleByZaehlungId(zaehlungId)).thenReturn(zaehlstelle);
         when(mockSecService.isFachadmin()).thenReturn(true);
 
         final InternalZaehlungPersistierungsService svc = new InternalZaehlungPersistierungsService(
@@ -807,29 +809,30 @@ class ZaehlungPersistierungsServiceTest {
                 authorizationService);
 
         final UpdateStatusDTO dto = new UpdateStatusDTO();
-        dto.setZaehlungId(UUID.fromString("z2"));
+        dto.setZaehlungId(zaehlungId);
         dto.setStatus(Status.ACCOMPLISHED);
 
         // Act
         final BackendIdDTO result = svc.updateStatus(dto);
 
         // Assert
-        assertThat(result.getId(), is("z2"));
-        assertThat(zaehlung.getStatus(), is(Status.ACCOMPLISHED.name()));
+        assertThat(result.getId(), is(zaehlungId));
+        assertThat(zaehlung.getStatus(), is(Status.ACCOMPLISHED));
 
         // checkZeitintervalleIfPlausible muss aufgerufen werden
         verify(mockZeitService, times(1)).aufbereitenUndPersistierenZeitintervalleWhenNumberOfZeitintervalleIsPlausible(eq(zaehlung), anyInt());
         verify(mockIndexService, times(1)).erneuereZaehlstelle(zaehlstelle);
-        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(UUID.fromString("z2"));
+        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(zaehlungId);
     }
 
     @Test
     public void updateStatus_setToCorrection() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: ZaehlungEntity mit Knotenarmen die Filenames besitzen
+        final UUID zaehlungId = UUID.randomUUID();
         final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
-        zaehlstelle.setId(UUID.fromString("zs3"));
+        zaehlstelle.setId(UUID.randomUUID());
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setId(UUID.fromString("z3"));
+        zaehlung.setId(zaehlungId);
         zaehlung.setStatus(Status.CREATED);
         final KnotenarmEntity arm1 = new KnotenarmEntity();
         arm1.setFilename("file1.jpg");
@@ -844,7 +847,7 @@ class ZaehlungPersistierungsServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        when(mockIndexService.getZaehlstelleByZaehlungId(UUID.fromString("z3"))).thenReturn(zaehlstelle);
+        when(mockIndexService.getZaehlstelleByZaehlungId(zaehlungId)).thenReturn(zaehlstelle);
         when(mockSecService.isFachadmin()).thenReturn(true);
 
         final InternalZaehlungPersistierungsService svc = new InternalZaehlungPersistierungsService(
@@ -857,20 +860,20 @@ class ZaehlungPersistierungsServiceTest {
                 authorizationService);
 
         final UpdateStatusDTO dto = new UpdateStatusDTO();
-        dto.setZaehlungId(UUID.fromString("z3"));
+        dto.setZaehlungId(zaehlungId);
         dto.setStatus(Status.CORRECTION);
 
         // Act
         final BackendIdDTO result = svc.updateStatus(dto);
 
         // Assert
-        assertThat(result.getId(), is("z3"));
-        assertThat(zaehlung.getStatus(), is(Status.CORRECTION.name()));
+        assertThat(result.getId(), is(zaehlungId));
+        assertThat(zaehlung.getStatus(), is(Status.CORRECTION));
         // Filenames wurden geleert
         zaehlung.getKnotenarme().forEach(a -> assertThat(a.getFilename(), is("")));
 
-        verify(mockZeitService, times(1)).deleteZeitintervalleForCorrection("z3");
-        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(UUID.fromString("z3"));
+        verify(mockZeitService, times(1)).deleteZeitintervalleForCorrection(zaehlungId.toString());
+        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(zaehlungId);
         verify(mockIndexService, times(1)).erneuereZaehlstelle(zaehlstelle);
 
         // Weiterer Testfall: Keine passende ZaehlungEntity vorhanden -> es wird nichts verändert
@@ -879,10 +882,11 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatus_noMatchingZaehlung() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: ZaehlstelleEntity ohne passende ZaehlungEntity
+        final UUID missingId = UUID.randomUUID();
         final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
-        zaehlstelle.setId(UUID.fromString("zs4"));
+        zaehlstelle.setId(UUID.randomUUID());
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setId(UUID.fromString("z4"));
+        zaehlung.setId(UUID.randomUUID());
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
 
         final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
@@ -891,7 +895,7 @@ class ZaehlungPersistierungsServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        when(mockIndexService.getZaehlstelleByZaehlungId(UUID.fromString("not-existing"))).thenReturn(zaehlstelle);
+        when(mockIndexService.getZaehlstelleByZaehlungId(missingId)).thenReturn(zaehlstelle);
         when(mockSecService.isFachadmin()).thenReturn(true);
 
         final InternalZaehlungPersistierungsService svc = new InternalZaehlungPersistierungsService(
@@ -904,17 +908,17 @@ class ZaehlungPersistierungsServiceTest {
                 authorizationService);
 
         final UpdateStatusDTO dto = new UpdateStatusDTO();
-        dto.setZaehlungId(UUID.fromString("not-existing"));
+        dto.setZaehlungId(missingId);
         dto.setStatus(Status.ACTIVE);
 
         // Act
         final BackendIdDTO result = svc.updateStatus(dto);
 
         // Assert: Keine Änderung an vorhandener ZaehlungEntity
-        assertThat(result.getId(), is("not-existing"));
-        assertThat(zaehlung.getStatus(), is((String) null));
+        assertThat(result.getId(), is(missingId));
+        assertThat(zaehlung.getStatus(), is((Status) null));
 
-        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(UUID.fromString("not-existing"));
+        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(missingId);
         verify(mockIndexService, times(1)).erneuereZaehlstelle(zaehlstelle);
         verifyNoMoreInteractions(mockZeitService);
     }
@@ -922,13 +926,14 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatus_indexServiceThrows() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: IndexService wirft DataNotFoundException
+        final UUID missingId = UUID.randomUUID();
         final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        when(mockIndexService.getZaehlstelleByZaehlungId(UUID.fromString("missing"))).thenThrow(new DataNotFoundException("not found"));
+        when(mockIndexService.getZaehlstelleByZaehlungId(missingId)).thenThrow(new DataNotFoundException("not found"));
 
         final InternalZaehlungPersistierungsService svc = new InternalZaehlungPersistierungsService(
                 mockIndexService,
@@ -940,13 +945,13 @@ class ZaehlungPersistierungsServiceTest {
                 authorizationService);
 
         final UpdateStatusDTO dto = new UpdateStatusDTO();
-        dto.setZaehlungId(UUID.fromString("missing"));
+        dto.setZaehlungId(missingId);
         dto.setStatus(Status.ACTIVE);
 
         // Act / Assert: Exception wird durchgereicht
         assertThrows(DataNotFoundException.class, () -> svc.updateStatus(dto));
 
-        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(UUID.fromString("missing"));
+        verify(mockIndexService, times(1)).getZaehlstelleByZaehlungId(missingId);
         verifyNoMoreInteractions(mockIndexService);
         verifyNoInteractions(mockZeitService);
     }
@@ -1183,7 +1188,7 @@ class ZaehlungPersistierungsServiceTest {
                 mockSanitizationService,
                 authorizationService);
 
-        final UUID id = UUID.fromString("zp1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().minusDays(1));
@@ -1219,7 +1224,7 @@ class ZaehlungPersistierungsServiceTest {
                 mockSanitizationService,
                 authorizationService);
 
-        final UUID id = UUID.fromString("zt1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now());
@@ -1255,7 +1260,7 @@ class ZaehlungPersistierungsServiceTest {
                 mockSanitizationService,
                 authorizationService);
 
-        final UUID id = UUID.fromString("zf1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().plusDays(2));

@@ -24,7 +24,7 @@ class AuthorizationServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        final UUID id = UUID.fromString("zf1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().plusDays(2));
@@ -46,7 +46,7 @@ class AuthorizationServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        final UUID id = UUID.fromString("zf1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().plusDays(2));
@@ -69,7 +69,7 @@ class AuthorizationServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        final UUID id = UUID.fromString("zf1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().plusDays(2));
@@ -93,7 +93,7 @@ class AuthorizationServiceTest {
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
 
-        final UUID id = UUID.fromString("zf1");
+        final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
         zaehlung.setDatum(LocalDate.now().plusDays(2));

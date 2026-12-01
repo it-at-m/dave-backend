@@ -85,7 +85,7 @@ public class ZaehlstelleMapperTests {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
         SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
         assertThat(dto, hasProperty("text", equalTo(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk())));
     }
 
@@ -95,7 +95,7 @@ public class ZaehlstelleMapperTests {
         LeseZaehlstelleDTO dto = this.mapper.bean2LeseZaehlstelleDto(bean);
 
         // Check Zählstelle
-        assertThat(dto.getId(), is(equalTo(bean.getId())));
+        assertThat(dto.getId(), is(equalTo(bean.getId().toString())));
         assertThat(dto.getNummer(), is(equalTo(bean.getNummer())));
         assertThat(dto.getStadtbezirk(), is(equalTo(bean.getStadtbezirk())));
         assertThat(dto.getStadtbezirkNummer(), is(equalTo(bean.getStadtbezirkNummer())));

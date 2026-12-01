@@ -47,8 +47,8 @@ class FillZeitreihePdfBeanServiceSpringTest {
         final ZaehlungEntity zaehlung1 = FillPdfBeanServiceSpringTest.getZaehlung();
         final ZaehlungEntity zaehlung2 = FillPdfBeanServiceSpringTest.getZaehlung();
         final ZaehlungEntity zaehlung3 = FillPdfBeanServiceSpringTest.getZaehlung();
-        zaehlung2.setId(UUID.fromString("huhu"));
-        zaehlung3.setId(UUID.fromString("abcdefghijklmnop"));
+        zaehlung2.setId(UUID.randomUUID());
+        zaehlung3.setId(UUID.randomUUID());
         zaehlung1.setKommentar("Krasser Kommentar");
         zaehlung3.setKommentar("Beste Zählung");
 
