@@ -7,6 +7,7 @@ import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalBewegungsbeziehungDTO;
+import de.muenchen.dave.domain.dtos.external.ExternalKnotenarmDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalVerkehrsbeziehungDTO;
@@ -14,11 +15,13 @@ import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.mapper.KnotenarmMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
+import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.relational.zaehlstellen.LaengsverkehrEntity;
+import de.muenchen.dave.relational.zaehlstellen.MappedBewegungsbeziehung;
 import de.muenchen.dave.relational.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
@@ -26,30 +29,33 @@ import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
 public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierungsService {
 
-    private final KnotenarmMapper knotenarmMapper;
-
     public ExternalZaehlungPersistierungsService(
             final ZaehlstelleIndexService indexService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final ZeitintervallMapper zeitintervallMapper,
-            final KnotenarmMapper knotenarmMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
         super(indexService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
-        this.knotenarmMapper = knotenarmMapper;
     }
 
     /**
@@ -61,6 +67,7 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws DataNotFoundException beim Laden der Zaehlstelle im Index
      * @throws AccessDeniedException Wenn der Nutzer nicht berechtigt ist, die Zählung zu bearbeiten
      */
+    @Transactional(rollbackFor = { DataNotFoundException.class, BrokenInfrastructureException.class })
     public BackendIdDTO saveZaehlung(final ExternalZaehlungDTO zaehlungDto) throws DataNotFoundException, BrokenInfrastructureException, AccessDeniedException {
         log.debug("saveZaehlung");
 
@@ -70,16 +77,15 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         final ZaehlstelleEntity zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(zaehlungDto.getId());
         for (final ZaehlungEntity zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
             if (zaehlung.getId().equals(zaehlungDto.getId())) {
+                final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen = getAllBewegungsbeziehungenFromZaehlung(zaehlungDto);
+                validateBewegungsbeziehungen(zaehlung, bewegungsbeziehungen);
+                aktualisiereKnotenarmDateinamen(zaehlung, zaehlungDto.getKnotenarme());
                 // Datum, Zählart, Wetter, Zaehlsituation und ZaehlsituationErweitert koennen vom Dienstleister berarbeitet werden.
                 zaehlung.setDatum(zaehlungDto.getDatum());
                 zaehlung.setZaehlart(Zaehlart.valueOf(zaehlungDto.getZaehlart()));
                 zaehlung.setWetter(Wetter.valueOf(zaehlungDto.getWetter()));
                 zaehlung.setZaehlsituation(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituation()));
                 zaehlung.setZaehlsituationErweitert(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituationErweitert()));
-
-                // Aktualisieren der Knotenarme mit den Filenames
-                zaehlung.setKnotenarme(this.knotenarmMapper.externalDtoList2beanList(zaehlungDto.getKnotenarme()));
-                final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen = getAllBewegungsbeziehungenFromZaehlung(zaehlungDto);
 
                 // Verkehrsbeziehungen werden nach Zeitintervallen durchsucht
                 if (CollectionUtils.isNotEmpty(bewegungsbeziehungen)) {
@@ -117,6 +123,38 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         final var backendIdDto = new BackendIdDTO();
         backendIdDto.setId(zaehlungDto.getId());
         return backendIdDto;
+    }
+
+    private void aktualisiereKnotenarmDateinamen(final ZaehlungEntity zaehlung, final List<ExternalKnotenarmDTO> knotenarmDtos) {
+        final Map<Integer, KnotenarmEntity> knotenarme = zaehlung.getKnotenarme().stream()
+                .collect(Collectors.toMap(KnotenarmEntity::getNummer, Function.identity()));
+        final Set<Integer> nummern = new HashSet<>();
+        for (final ExternalKnotenarmDTO dto : CollectionUtils.emptyIfNull(knotenarmDtos)) {
+            if (dto == null || !nummern.add(dto.getNummer()) || !knotenarme.containsKey(dto.getNummer())) {
+                throw new InvalidExternalZaehlungException("Unbekannter oder mehrfach übermittelter Knotenarm.");
+            }
+        }
+        for (final ExternalKnotenarmDTO dto : CollectionUtils.emptyIfNull(knotenarmDtos)) {
+            knotenarme.get(dto.getNummer()).setFilename(dto.getFilename());
+        }
+    }
+
+    private void validateBewegungsbeziehungen(final ZaehlungEntity zaehlung, final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen) {
+        final Set<UUID> ids = getAllBewegungsbeziehungenFromZaehlung(zaehlung).stream()
+                .map(MappedBewegungsbeziehung::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        for (final ExternalBewegungsbeziehungDTO beziehung : bewegungsbeziehungen) {
+            final UUID id;
+            try {
+                id = UUID.fromString(beziehung.getId());
+            } catch (final IllegalArgumentException | NullPointerException exception) {
+                throw new InvalidExternalZaehlungException("Ungültige Bewegungsbeziehungs-ID.", exception);
+            }
+            if (!ids.contains(id)) {
+                throw new InvalidExternalZaehlungException("Die Bewegungsbeziehung gehört nicht zur Zählung: " + id);
+            }
+        }
     }
 
     public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String dienstleisterKennung, final boolean isFachadmin)
