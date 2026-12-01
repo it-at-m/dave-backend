@@ -191,7 +191,8 @@ public class ProcessZaehldatenZeitreiheService {
 
         if (options.getIdVergleichszaehlungZeitreihe() != null) {
             final ZaehlungEntity oldestZaehlung = zaehlstelle.getZaehlungen().stream()
-                    .filter(zaehlung -> options.getIdVergleichszaehlungZeitreihe().equals(zaehlung.getId()))
+                    .filter(zaehlung -> zaehlung.getId() != null
+                            && options.getIdVergleichszaehlungZeitreihe().equalsIgnoreCase(zaehlung.getId().toString()))
                     .findFirst()
                     .get();
             oldestDate = oldestZaehlung.getDatum();
