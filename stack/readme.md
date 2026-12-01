@@ -24,18 +24,19 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 # Backup in Postgre einspielen
 1. Im Browser http://localhost:5050/ aufrufen (PG4Admin)
 2. Mit der Datenbank dave-db verbinden, Login mit Nutzer **dave**. Passwort **1234**
-3. Unter Schemas die beiden Schemata **dave** und **dave_ng** anlegen
-4. Rechte Maustaste auf eines der neuen Schemata und **Restore** auswählen
+3. Unter Schemas das Schema **dave** anlegen
+4. Rechte Maustaste auf das  eue Schema und **Restore** auswählen
 5. Unter Filename das Icon rechts anklicken, dann auf die 3 Pünktchen gehen und Upload auswählen. 
-6. Hier die beiden Backup-Files **dave-schema und **dave-ng-schema** hochladen. 
-7. Zuletzt nun im jeweiligen Schema das passende Backup auswählen uns einspielen.
+6. Hier das Backup-File **backup-prod-25112026** hochladen. 
+7. Nun das Backup auswählen und im Tab **Data Options** im Abschnitt **Do not save** die Slider für **Owner** und **Privileges** aktivieren.
+8. **Restore** ausführen.
 
 # Backup mittels Kibana einspielen
-## Backup vorberieten (WSL)
+## Backup vorbereiten (WSL)
 1. WSL als podman-machine-default starten
 2. Verzeichnis wechseln ins Volume vom Backup: cd /home/user/.local/share/containers/storage/volumes/dave-stack_elastic-backup
 3. Rechte des Ordners _data anpassen: sudo chmod 777 _data
-4. Alle Files des Backups nach _data kopieren: cp -r /mnt/c/path/to/backup/backup_es/* _data
+4. Alle Files des Backups nach _data kopieren: cp -r /mnt/c/path/to/backup/* _data
 
 ## Snapshot mittels Kibana einspielen
 1. Im Browser http://localhost:5601 aufrufen
