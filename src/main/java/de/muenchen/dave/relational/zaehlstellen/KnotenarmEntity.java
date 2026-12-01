@@ -3,8 +3,6 @@ package de.muenchen.dave.relational.zaehlstellen;
 import de.muenchen.dave.domain.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -23,12 +21,6 @@ import lombok.ToString;
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 public class KnotenarmEntity extends BaseEntity {
-
-    @ManyToOne
-    @JoinColumn(name = "zaehlung_id", nullable = false)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private ZaehlungEntity zaehlung;
 
     @Column(name = "nummer", nullable = false)
     private Integer nummer;

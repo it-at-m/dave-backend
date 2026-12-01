@@ -181,7 +181,6 @@ public class ZaehlstelleIndexService {
             throws BrokenInfrastructureException, DataNotFoundException {
 
         final ZaehlungEntity zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
-        zaehlung.getKnotenarme().forEach(knotenarm -> knotenarm.setZaehlung(zaehlung));
         this.knotenarmSynchronisierungsService.synchronisiere(
                 zdto,
                 zaehlung);

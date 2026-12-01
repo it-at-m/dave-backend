@@ -555,7 +555,6 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var knotenarm = new KnotenarmEntity();
         knotenarm.setNummer(1);
         knotenarm.setStrassenname("Alt");
-        knotenarm.setZaehlung(zaehlung);
         zaehlung.getKnotenarme().add(knotenarm);
         final var collection = zaehlung.getKnotenarme();
         final var zaehlstelle = new ZaehlstelleEntity();
@@ -576,7 +575,6 @@ class ExternalZaehlungPersistierungsServiceTest {
 
         assertSame(collection, zaehlung.getKnotenarme());
         assertSame(knotenarm, collection.getFirst());
-        assertSame(zaehlung, knotenarm.getZaehlung());
         assertEquals("Alt", knotenarm.getStrassenname());
         assertEquals("neu.csv", knotenarm.getFilename());
     }

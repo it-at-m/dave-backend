@@ -21,7 +21,6 @@ public interface KnotenarmMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdTime", ignore = true)
-    @Mapping(target = "zaehlung", ignore = true)
     @Mapping(target = "filename", ignore = true)
     void updateEntity(BearbeiteKnotenarmDTO dto, @MappingTarget KnotenarmEntity entity);
 }

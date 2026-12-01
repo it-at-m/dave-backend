@@ -12,13 +12,18 @@ import static org.mockito.Mockito.when;
 import de.muenchen.dave.domain.Hochrechnungsfaktor;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.ZeitintervallDTO;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteKnotenarmDTO;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalKnotenarmDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.mapper.KnotenarmMapperImpl;
+import de.muenchen.dave.domain.mapper.ZaehlungMapperImpl;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
+import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import de.muenchen.dave.relational.repository.ZeitintervallRepository;
 import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.relational.zaehlstellen.LaengsverkehrEntity;
@@ -26,15 +31,18 @@ import de.muenchen.dave.relational.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.services.CustomSuggestIndexService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.hochrechnung.HochrechnungsService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -87,7 +96,8 @@ class ExternalZaehlungPersistierungIntegrationTest {
             assertThat(zaehlung.getKnotenarme()).hasSize(1);
             final KnotenarmEntity arm = zaehlung.getKnotenarme().getFirst();
             assertThat(arm.getId()).isEqualTo(fixture.knotenarmId());
-            assertThat(arm.getZaehlung().getId()).isEqualTo(fixture.zaehlungId());
+            assertThat(em.createNativeQuery("select zaehlung_id from knotenarm where id = :id", String.class)
+                    .setParameter("id", fixture.knotenarmId().toString()).getSingleResult()).isEqualTo(fixture.zaehlungId().toString());
             assertThat(arm.getStrassenname()).isEqualTo("Bestehende Straße");
             assertThat(arm.getFilename()).isEqualTo("neu.csv");
             assertThat(em.find(Zeitintervall.class, fixture.zeitintervallId())).isNull();
@@ -156,6 +166,108 @@ class ExternalZaehlungPersistierungIntegrationTest {
         });
     }
 
+    @Test
+    void synchronisierungFuegtKnotenarmHinzuUndEntferntVerwaistenKnotenarm() {
+        final Fixture fixture = createFixture();
+        final var synchronisierung = new KnotenarmSynchronisierungsService(new KnotenarmMapperImpl());
+        final var dto = new BearbeiteZaehlungDTO();
+        dto.setKnotenarme(List.of(knotenarmDto(1, "Geänderte Straße"), knotenarmDto(2, "Neue Straße")));
+
+        final UUID neueArmId = new TransactionTemplate(transactionManager).execute(status -> {
+            assertThat(em.createNativeQuery("select is_nullable from information_schema.columns "
+                    + "where table_name = 'KNOTENARM' and column_name = 'ZAEHLUNG_ID'", String.class).getSingleResult()).isEqualTo("NO");
+            final var zaehlung = em.find(ZaehlungEntity.class, fixture.zaehlungId());
+            synchronisierung.synchronisiere(dto, zaehlung);
+            em.flush();
+            return zaehlung.getKnotenarme().stream().filter(arm -> arm.getNummer() == 2).findFirst().orElseThrow().getId();
+        });
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            final var zaehlung = em.find(ZaehlungEntity.class, fixture.zaehlungId());
+            assertThat(zaehlung.getKnotenarme()).hasSize(2);
+            assertThat(em.find(KnotenarmEntity.class, fixture.knotenarmId()).getStrassenname()).isEqualTo("Geänderte Straße");
+            assertThat(em.find(KnotenarmEntity.class, fixture.knotenarmId()).getFilename()).isEqualTo("alt.csv");
+            assertThat(zaehlungIdVonKnotenarm(neueArmId)).isEqualTo(fixture.zaehlungId().toString());
+            dto.setKnotenarme(List.of(knotenarmDto(2, "Neue Straße")));
+            synchronisierung.synchronisiere(dto, zaehlung);
+            em.flush();
+        });
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            assertThat(em.find(KnotenarmEntity.class, fixture.knotenarmId())).isNull();
+            final var zaehlung = em.find(ZaehlungEntity.class, fixture.zaehlungId());
+            assertThat(zaehlung.getKnotenarme()).singleElement().satisfies(arm -> assertThat(arm.getId()).isEqualTo(neueArmId));
+            assertThat(zaehlungIdVonKnotenarm(neueArmId)).isEqualTo(fixture.zaehlungId().toString());
+        });
+    }
+
+    @Test
+    void kopierteZaehlungErhaeltEigeneKnotenarmeMitKorrekterZuordnung() {
+        final Fixture fixture = createFixture();
+        final var repository = mock(ZaehlstellenIndexRepository.class);
+        when(repository.findById(fixture.stelleId())).thenAnswer(invocation -> Optional.of(em.find(ZaehlstelleEntity.class, fixture.stelleId())));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        final var service = new ZaehlstelleIndexService(null, null, mock(CustomSuggestIndexService.class), new ZaehlungMapperImpl(),
+                repository, null, null, null, mock(BewegungsbeziehungSynchronisierungsService.class),
+                new KnotenarmSynchronisierungsService(new KnotenarmMapperImpl()), em);
+        final UUID kopieId = new TransactionTemplate(transactionManager).execute(status -> {
+            final var original = em.find(ZaehlungEntity.class, fixture.zaehlungId());
+            final var dto = new BearbeiteZaehlungDTO();
+            dto.setDatum(LocalDate.of(2026, 5, 20));
+            dto.setZaehlart("N");
+            dto.setWetter("SUNNY");
+            dto.setKnotenarme(original.getKnotenarme().stream()
+                    .map(arm -> knotenarmDto(arm.getNummer(), arm.getStrassenname())).toList());
+            try {
+                final var kopie = service.erstelleZaehlung(dto, fixture.stelleId());
+                em.flush();
+                return kopie.getId();
+            } catch (final Exception exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
+
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            final var original = em.find(ZaehlungEntity.class, fixture.zaehlungId());
+            final var kopie = em.find(ZaehlungEntity.class, kopieId);
+            assertThat(original.getKnotenarme()).singleElement().satisfies(arm -> assertThat(arm.getId()).isEqualTo(fixture.knotenarmId()));
+            assertThat(kopie.getKnotenarme()).singleElement().satisfies(arm -> {
+                assertThat(arm.getId()).isNotEqualTo(fixture.knotenarmId());
+                assertThat(arm.getStrassenname()).isEqualTo("Bestehende Straße");
+                assertThat(zaehlungIdVonKnotenarm(arm.getId())).isEqualTo(kopieId.toString());
+            });
+        });
+    }
+
+    @Test
+    void loeschenDerZaehlungEntferntNurDerenKnotenarme() {
+        final Fixture fixture = createFixture();
+        final Fixture andereZaehlung = createFixture();
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            final var stelle = em.find(ZaehlstelleEntity.class, fixture.stelleId());
+            stelle.getZaehlungen().removeIf(zaehlung -> zaehlung.getId().equals(fixture.zaehlungId()));
+            em.flush();
+        });
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            assertThat(em.find(ZaehlungEntity.class, fixture.zaehlungId())).isNull();
+            assertThat(em.find(KnotenarmEntity.class, fixture.knotenarmId())).isNull();
+            assertThat(em.find(KnotenarmEntity.class, andereZaehlung.knotenarmId())).isNotNull();
+            assertThat(zaehlungIdVonKnotenarm(andereZaehlung.knotenarmId())).isEqualTo(andereZaehlung.zaehlungId().toString());
+        });
+    }
+
+    private String zaehlungIdVonKnotenarm(final UUID id) {
+        return (String) em.createNativeQuery("select zaehlung_id from knotenarm where id = :id", String.class)
+                .setParameter("id", id.toString()).getSingleResult();
+    }
+
+    private static BearbeiteKnotenarmDTO knotenarmDto(final int nummer, final String strassenname) {
+        final var dto = new BearbeiteKnotenarmDTO();
+        dto.setNummer(nummer);
+        dto.setStrassenname(strassenname);
+        return dto;
+    }
+
     private Fixture createFixture() {
         return new TransactionTemplate(transactionManager).execute(status -> {
             final var stelle = new ZaehlstelleEntity();
@@ -170,7 +282,6 @@ class ExternalZaehlungPersistierungIntegrationTest {
             arm.setNummer(1);
             arm.setStrassenname("Bestehende Straße");
             arm.setFilename("alt.csv");
-            arm.setZaehlung(zaehlung);
             zaehlung.getKnotenarme().add(arm);
             final var beziehung = new VerkehrsbeziehungEntity();
             beziehung.setCreatedTime(LocalDateTime.now());
@@ -229,6 +340,7 @@ class ExternalZaehlungPersistierungIntegrationTest {
 
     @Configuration
     @EnableTransactionManagement
+    @EnableJpaAuditing
     static class Config {
         @Bean
         DataSource dataSource() {

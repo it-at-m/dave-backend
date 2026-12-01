@@ -133,7 +133,8 @@ public class ZaehlungEntity extends BaseEntity {
     @Column(name = "kategorien", columnDefinition = "text[]")
     private Set<String> kategorien;
 
-    @OneToMany(mappedBy = "zaehlung", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "zaehlung_id", referencedColumnName = "id", nullable = false)
     private List<KnotenarmEntity> knotenarme = new ArrayList<>();
 
     @OneToMany(cascade = { CascadeType.ALL }, orphanRemoval = true)
