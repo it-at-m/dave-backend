@@ -65,11 +65,11 @@ public class BelastungsplanDataQjsService extends AbstractBelastungsplanDataServ
             final ZaehlungEntity zaehlung) {
         final Map<Fahrzeug, AbstractBelastungsplanDataDTO> returnValue = new HashMap<>();
 
-        if (zaehlung.getKategorien().contains(Fahrzeug.RAD)) {
+        if (zaehlung.getKategorien().contains(Fahrzeug.RAD.getName())) {
             returnValue.put(Fahrzeug.RAD,
                     buildBelastungsplanDataDTOForFahrzeug(Fahrzeug.RAD, LadeZaehldatumDTO::getFahrradfahrer, zaehldatenJeVerkehrsbeziehung));
         }
-        if (zaehlung.getKategorien().contains(Fahrzeug.FUSS)) {
+        if (zaehlung.getKategorien().contains(Fahrzeug.FUSS.getName())) {
             returnValue.put(Fahrzeug.FUSS,
                     buildBelastungsplanDataDTOForFahrzeug(Fahrzeug.FUSS, LadeZaehldatumDTO::getFussgaenger, zaehldatenJeVerkehrsbeziehung));
         }

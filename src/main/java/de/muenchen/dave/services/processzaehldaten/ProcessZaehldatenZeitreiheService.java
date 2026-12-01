@@ -74,9 +74,9 @@ public class ProcessZaehldatenZeitreiheService {
     static boolean checkBewegungsbeziehung(final ZaehlungEntity zaehlung, final OptionsDTO options, final ZaehlungEntity currentZaehlung) {
 
         // Im Fall der Zaehlart FJS, QU und QJS müssen die Bewegungsbeziehungen identisch sein
-        if (List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart())) {
+        if (List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart())) {
             return hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(zaehlung, currentZaehlung);
-        } else if (options.getFussverkehr() && zaehlung.getKategorien().contains(Fahrzeug.FUSS) && !zaehlung.getKreisverkehr()
+        } else if (Boolean.TRUE.equals(options.getFussverkehr()) && zaehlung.getKategorien().contains(Fahrzeug.FUSS.getName()) && !zaehlung.getKreisverkehr()
                 && !hasEqualVerkehrsbeziehungen(zaehlung, currentZaehlung)) {
                     // Wenn Fußverkehr ausgewählt ist, müssen die Verkehrsbeziehungen identisch sein
                     return false;
@@ -227,7 +227,7 @@ public class ProcessZaehldatenZeitreiheService {
 
     private static boolean hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(final ZaehlungEntity zaehlung, final ZaehlungEntity currentZaehlung) {
         // Bei QU: Prüfe auf KnotenarmEntity und Richtung
-        if (zaehlung.getZaehlart().equals(Zaehlart.QU.toString())) {
+        if (zaehlung.getZaehlart().equals(Zaehlart.QU)) {
             final var currentKeys = currentZaehlung.getQuerungsverkehre() != null
                     ? currentZaehlung.getQuerungsverkehre()
                             .stream()
@@ -244,7 +244,7 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Bei FJS: Prüfe auf KnotenarmEntity, Richtung und Straßenseite
-        if (zaehlung.getZaehlart().equals(Zaehlart.FJS.toString())) {
+        if (zaehlung.getZaehlart().equals(Zaehlart.FJS)) {
             final var currentKeys = currentZaehlung.getLaengsverkehre() != null
                     ? currentZaehlung.getLaengsverkehre()
                             .stream()
@@ -261,7 +261,7 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Bei QJS: Prüfe auf Von, Nach und Straßenseite
-        if (zaehlung.getZaehlart().equals(Zaehlart.QJS.toString())) {
+        if (zaehlung.getZaehlart().equals(Zaehlart.QJS)) {
             final var currentKeys = currentZaehlung.getVerkehrsbeziehungen() != null
                     ? currentZaehlung.getVerkehrsbeziehungen()
                             .stream()
@@ -305,7 +305,7 @@ public class ProcessZaehldatenZeitreiheService {
                     // wenn checkBewegungsbeziehung bei einer Standard-Zählung (nicht QU, QJS oder FJS) false liefert,
                     // handelt es sich um eine Zählung mit selektiertem Fussverkehr und nicht vorhandenen Verkehrsbeziehungen:
                     boolean isFussSelectedAndVerkehrsbeziehungNotPresent = (!hasValidBewegungsbeziehungen
-                            && !List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart()));
+                            && !List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart()));
                     if (hasValidBewegungsbeziehungen || isFussSelectedAndVerkehrsbeziehungNotPresent) {
                         // Setzen der Zähldauer anhand der aktuellen Zählung nötig, da es ansonsten zu einem Fehler kommt wenn die Basiszählung,
                         // auf der die Optionen basieren, eine 24-Std.-Zählung ist, diese allerdings mit 2x4-Std.-Zählungen verglichen wird
@@ -351,7 +351,7 @@ public class ProcessZaehldatenZeitreiheService {
                         fillLadeZaehldatenZeitreiheDTO(options, ladeZaehldatenZeitreihe, ladeZaehldatum, zaehlung.getKategorien());
                     } else {
                         // Wenn Zeitintervalle nicht vorhanden, ein leeres Objekt zurückgeben wenn kein QU, FJS oder QJS
-                        if (!List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart())) {
+                        if (!List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart())) {
                             final var ladeZaehldatum = getEmptyLadeZaehldatumDTO();
 
                             ladeZaehldatenZeitreihe.getDatum()

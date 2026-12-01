@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
@@ -35,8 +36,12 @@ import org.mapstruct.MappingTarget;
 )
 public interface MessstelleReceiverMapper {
 
+    @Mapping(target = "latitude", ignore = true)
+    @Mapping(target = "longitude", ignore = true)
     MessstelleEntity createMessstelle(MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
 
+    @Mapping(target = "latitude", ignore = true)
+    @Mapping(target = "longitude", ignore = true)
     MessquerschnittEntity createMessquerschnitt(MessquerschnittDto dto);
 
     List<MessquerschnittEntity> createMessquerschnitte(List<MessquerschnittDto> dto);
@@ -50,6 +55,11 @@ public interface MessstelleReceiverMapper {
 
         if (bean.getId() == null) {
             bean.setId(UUID.randomUUID());
+        }
+
+        if (ObjectUtils.isEmpty(bean.getLatitude()) && ObjectUtils.isEmpty(bean.getLongitude()) && dto.getLatitude() != null && dto.getLongitude() != null) {
+            bean.setLongitude(dto.getLongitude());
+            bean.setLatitude(dto.getLatitude());
         }
 
         /*
@@ -94,6 +104,11 @@ public interface MessstelleReceiverMapper {
         if (bean.getId() == null) {
             bean.setId(UUID.randomUUID());
         }
+        // Entspricht dem bisherigen Verhalten: Ein fehlender Punkt wird nur vollständig übernommen.
+        if (bean.getLatitude() == null && bean.getLongitude() == null && dto.getLatitude() != null && dto.getLongitude() != null) {
+            bean.setLatitude(dto.getLatitude());
+            bean.setLongitude(dto.getLongitude());
+        }
     }
 
     @Mapping(target = "id", ignore = true)
@@ -106,10 +121,14 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "messquerschnitte", ignore = true)
     @Mapping(target = "lageplanVorhanden", ignore = true)
     @Mapping(target = "fahrzeugklasse", ignore = true)
+    @Mapping(target = "latitude", ignore = true)
+    @Mapping(target = "longitude", ignore = true)
     MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity existing, MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "standort", ignore = true)
+    @Mapping(target = "latitude", ignore = true)
+    @Mapping(target = "longitude", ignore = true)
     MessquerschnittEntity updateMessquerschnitt(@MappingTarget MessquerschnittEntity existing, MessquerschnittDto dto,
             @Context StadtbezirkMapper stadtbezirkMapper);
 

@@ -93,7 +93,7 @@ public class ZaehlungEntity extends BaseEntity {
 
     @Column(name = "wetter")
     @Enumerated(EnumType.STRING)
-    private Wetter wetter;
+    private Wetter wetter = Wetter.NO_INFORMATION;
 
     @Column(name = "zaehldauer")
     @Enumerated(EnumType.STRING)
@@ -122,16 +122,16 @@ public class ZaehlungEntity extends BaseEntity {
     private String dienstleisterkennung;
 
     @Column(name = "suchwoerter", columnDefinition = "text[]")
-    private List<String> suchwoerter;
+    private List<String> suchwoerter = List.of();
 
     @Column(name = "custom_suchwoerter", columnDefinition = "text[]")
-    private List<String> customSuchwoerter;
+    private List<String> customSuchwoerter = List.of();
 
     @Column(name = "geographie", columnDefinition = "text[]")
-    private List<String> geographie;
+    private List<String> geographie = List.of();
 
     @Column(name = "kategorien", columnDefinition = "text[]")
-    private Set<String> kategorien;
+    private Set<String> kategorien = Set.of();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "zaehlung_id", referencedColumnName = "id", nullable = false)

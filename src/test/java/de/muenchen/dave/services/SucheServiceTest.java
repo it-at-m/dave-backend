@@ -9,6 +9,7 @@ import static org.hamcrest.Matchers.sameInstance;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.enums.Status;
+import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
@@ -139,6 +140,8 @@ public class SucheServiceTest {
         ZaehlungEntity z1 = new ZaehlungEntity();
         z1.setDatum(LocalDate.parse("2017-04-03"));
         z1.setProjektName("Foobla");
+        z1.setWetter(Wetter.SUNNY);
+        z1.setGeographie(List.of());
         z1.setSuchwoerter(new ArrayList<>(SuchwortUtil.generateSuchworteOfZaehlung(z1)));
 
         ArrayList<String> w1 = Lists.newArrayList("Moosach", "Foo");
@@ -160,6 +163,8 @@ public class SucheServiceTest {
         ZaehlungEntity z1 = new ZaehlungEntity();
         z1.setDatum(LocalDate.parse("2017-04-03"));
         z1.setProjektName("Foobla");
+        z1.setWetter(Wetter.SUNNY);
+        z1.setGeographie(List.of());
         z1.setSuchwoerter(new ArrayList<>(SuchwortUtil.generateSuchworteOfZaehlung(z1)));
         ZaehlungEntity z2 = new ZaehlungEntity();
         z2.setDatum(LocalDate.parse("2014-07-20"));

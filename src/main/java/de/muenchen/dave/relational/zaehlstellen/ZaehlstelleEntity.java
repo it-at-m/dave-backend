@@ -60,10 +60,10 @@ public class ZaehlstelleEntity extends BaseEntity {
     private Boolean sichtbarDatenportal = false;
 
     @Column(name = "suchwoerter", columnDefinition = "text[]")
-    private List<String> suchwoerter;
+    private List<String> suchwoerter = List.of();
 
     @Column(name = "custom_suchwoerter", columnDefinition = "text[]")
-    private List<String> customSuchwoerter;
+    private List<String> customSuchwoerter = List.of();
 
     @OneToMany(cascade = { CascadeType.ALL }, orphanRemoval = true)
     @JoinColumn(name = "zaehlstelle_id", referencedColumnName = "id")
