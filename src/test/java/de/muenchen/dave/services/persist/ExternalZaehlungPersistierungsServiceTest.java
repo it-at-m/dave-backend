@@ -15,6 +15,7 @@ import de.muenchen.dave.domain.Laengsverkehr;
 import de.muenchen.dave.domain.Querungsverkehr;
 import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
+import de.muenchen.dave.domain.dtos.external.ExternalKnotenarmDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalVerkehrsbeziehungDTO;
@@ -22,11 +23,14 @@ import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.Bewegungsrichtung;
 import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
 import de.muenchen.dave.domain.enums.Himmelsrichtung;
+import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
-import de.muenchen.dave.domain.mapper.KnotenarmMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
+import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
@@ -35,6 +39,7 @@ import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,9 +72,6 @@ class ExternalZaehlungPersistierungsServiceTest {
     @Mock
     private ZeitintervallMapper zeitintervallMapper;
 
-    @Mock
-    private KnotenarmMapper knotenarmMapper;
-
     private ExternalZaehlungPersistierungsService service;
 
     @Mock
@@ -80,7 +82,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         // Erzeuge ein Spy-Objekt, so dass einzelne Hilfsmethoden (z.B. createHochrechnung)
         // bei Bedarf gestubbt werden können.
         service = Mockito
-                .spy(new ExternalZaehlungPersistierungsService(indexService, zeitintervallPersistierungsService, zeitintervallMapper, knotenarmMapper,
+                .spy(new ExternalZaehlungPersistierungsService(indexService, zeitintervallPersistierungsService, zeitintervallMapper,
                         new SanitizationService(), new AuthorizationService(indexService, securityContextInformationExtractorService)));
     }
 
@@ -410,7 +412,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         dto.setId(id);
         dto.setDatum(null);
         dto.setZaehlart("N");
-        dto.setWetter("sunny");
+        dto.setWetter("SUNNY");
         dto.setZaehlsituation("normal");
         dto.setLaengsverkehr(null);
         dto.setQuerungsverkehr(null);
@@ -431,7 +433,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         assertNotNull(backend);
         assertEquals(id, backend.getId());
         // Zaehlung in Zaehlstelle sollte aktualisiert worden sein
-        assertEquals("sunny", zaehlstelle.getZaehlungen().get(0).getWetter());
+        assertEquals(Wetter.SUNNY, zaehlstelle.getZaehlungen().get(0).getWetter());
         assertEquals("normal", zaehlstelle.getZaehlungen().get(0).getZaehlsituation());
 
         // Verifiziere Interaktionen
@@ -443,13 +445,13 @@ class ExternalZaehlungPersistierungsServiceTest {
     @Test
     void testSaveZaehlung_withBewegungsbeziehungen_persistsAndDeletesZeitintervalle() throws Exception {
         // Vorbereitung
-        final var bewegungsId = "b1";
+        final var bewegungsId = UUID.randomUUID().toString();
         final var dto = new ExternalZaehlungDTO();
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
         dto.setZaehlart("N");
-        dto.setWetter("rain");
+        dto.setWetter("RAINY");
         dto.setZaehlsituation("changed");
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
@@ -464,6 +466,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var zaehlstelle = new ZaehlstelleEntity();
         final var zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setId(UUID.fromString(bewegungsId));
+        zaehlung.getVerkehrsbeziehungen().add(beziehung);
         zaehlstelle.getZaehlungen().add(zaehlung);
 
         when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
@@ -502,12 +507,13 @@ class ExternalZaehlungPersistierungsServiceTest {
     @Test
     void testSaveZaehlung_withBewegungsbeziehungen_noZeitintervalle_deletesOnly() throws Exception {
         // Vorbereitung
-        final var bewegungsId = "b2";
+        final var bewegungsId = UUID.randomUUID().toString();
         final var dto = new ExternalZaehlungDTO();
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
         dto.setZaehlart("N");
+        dto.setWetter("SUNNY");
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
         ev.setId(bewegungsId);
@@ -517,6 +523,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var zaehlstelle = new ZaehlstelleEntity();
         final var zaehlung = new ZaehlungEntity();
         zaehlung.setId(id);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setId(UUID.fromString(bewegungsId));
+        zaehlung.getVerkehrsbeziehungen().add(beziehung);
         zaehlstelle.getZaehlungen().add(zaehlung);
 
         when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
@@ -536,6 +545,90 @@ class ExternalZaehlungPersistierungsServiceTest {
         Mockito.verify(zeitintervallPersistierungsService, times(0)).persistZeitintervalle(org.mockito.ArgumentMatchers.anyList());
 
         Mockito.verify(indexService, times(1)).erneuereZaehlstelle(zaehlstelle);
+    }
+
+    @Test
+    void saveZaehlungAktualisiertNurDateinamenBestehenderKnotenarme() throws Exception {
+        final var id = UUID.randomUUID();
+        final var zaehlung = new ZaehlungEntity();
+        zaehlung.setId(id);
+        final var knotenarm = new KnotenarmEntity();
+        knotenarm.setNummer(1);
+        knotenarm.setStrassenname("Alt");
+        zaehlung.getKnotenarme().add(knotenarm);
+        final var collection = zaehlung.getKnotenarme();
+        final var zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.getZaehlungen().add(zaehlung);
+        final var armDto = new ExternalKnotenarmDTO();
+        armDto.setNummer(1);
+        armDto.setStrassenname("Manipuliert");
+        armDto.setFilename("neu.csv");
+        final var dto = new ExternalZaehlungDTO();
+        dto.setId(id);
+        dto.setZaehlart("N");
+        dto.setWetter("SUNNY");
+        dto.setKnotenarme(List.of(armDto));
+        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
+
+        service.saveZaehlung(dto);
+
+        assertSame(collection, zaehlung.getKnotenarme());
+        assertSame(knotenarm, collection.getFirst());
+        assertEquals("Alt", knotenarm.getStrassenname());
+        assertEquals("neu.csv", knotenarm.getFilename());
+    }
+
+    @Test
+    void saveZaehlungLehntUnbekannteOderDoppelteKnotenarmeAb() throws Exception {
+        final var id = UUID.randomUUID();
+        final var zaehlung = new ZaehlungEntity();
+        zaehlung.setId(id);
+        final var knotenarm = new KnotenarmEntity();
+        knotenarm.setNummer(1);
+        knotenarm.setFilename("alt.csv");
+        zaehlung.getKnotenarme().add(knotenarm);
+        final var zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.getZaehlungen().add(zaehlung);
+        final var dto = new ExternalZaehlungDTO();
+        dto.setId(id);
+        final var armDto = new ExternalKnotenarmDTO();
+        armDto.setNummer(1);
+        armDto.setFilename("neu.csv");
+        final var unbekannt = new ExternalKnotenarmDTO();
+        unbekannt.setNummer(2);
+        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
+
+        dto.setKnotenarme(List.of(armDto, unbekannt));
+        assertThrows(InvalidExternalZaehlungException.class, () -> service.saveZaehlung(dto));
+        dto.setKnotenarme(List.of(armDto, armDto));
+        assertThrows(InvalidExternalZaehlungException.class, () -> service.saveZaehlung(dto));
+        assertEquals("alt.csv", knotenarm.getFilename());
+        Mockito.verifyNoInteractions(zeitintervallPersistierungsService);
+    }
+
+    @Test
+    void saveZaehlungLehntFremdeUndUngueltigeBewegungsbeziehungenVorDemLoeschenAb() throws Exception {
+        final var id = UUID.randomUUID();
+        final var zaehlung = new ZaehlungEntity();
+        zaehlung.setId(id);
+        final var zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.getZaehlungen().add(zaehlung);
+        final var dto = new ExternalZaehlungDTO();
+        dto.setId(id);
+        final var beziehung = new ExternalVerkehrsbeziehungDTO();
+        dto.setVerkehrsbeziehungen(List.of(beziehung));
+        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
+
+        beziehung.setId(UUID.randomUUID().toString());
+        assertThrows(InvalidExternalZaehlungException.class, () -> service.saveZaehlung(dto));
+        beziehung.setId("ungueltig");
+        assertThrows(InvalidExternalZaehlungException.class, () -> service.saveZaehlung(dto));
+        beziehung.setId(null);
+        assertThrows(InvalidExternalZaehlungException.class, () -> service.saveZaehlung(dto));
+        Mockito.verifyNoInteractions(zeitintervallPersistierungsService);
     }
 
     @Test

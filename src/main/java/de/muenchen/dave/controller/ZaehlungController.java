@@ -9,6 +9,7 @@ import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
 import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.services.ChatMessageService;
@@ -129,6 +130,8 @@ public class ZaehlungController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (final AccessDeniedException ade) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, ade.getMessage());
+        } catch (final InvalidExternalZaehlungException iae) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, iae.getMessage());
         }
     }
 

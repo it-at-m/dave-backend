@@ -45,7 +45,6 @@ public class KnotenarmSynchronisierungsService {
                     .findFirst()
                     .orElseGet(() -> {
                         final KnotenarmEntity newEntity = new KnotenarmEntity();
-                        newEntity.setZaehlung(zaehlung);
                         zaehlung.getKnotenarme().add(newEntity);
                         return newEntity;
                     });

@@ -92,7 +92,6 @@ class ZaehlungPersistierungsServiceTest {
                 null,
                 null,
                 null,
-                null,
                 null);
     }
 
