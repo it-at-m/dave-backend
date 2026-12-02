@@ -12,7 +12,7 @@ import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 public class MessstelleService {
 
     private final MessstelleIndexService messstelleIndexService;
-    private final CustomSuggestIndexService customSuggestIndexService;
+    private final CustomSuggestService customSuggestService;
     private final MessstelleMapper messstelleMapper;
     private final StadtbezirkMapper stadtbezirkMapper;
     private final SanitizationService sanitizationService;
@@ -78,7 +78,7 @@ public class MessstelleService {
         final MessstelleEntity actualMessstelle = messstelleIndexService.findByIdOrThrowException(dto.getId());
         final MessstelleEntity aktualisiert = messstelleMapper.updateMessstelle(actualMessstelle, dto, stadtbezirkMapper);
         sanitizationService.sanitizeMessstelle(aktualisiert);
-        customSuggestIndexService.updateSuggestionsForMessstelle(aktualisiert);
+        customSuggestService.updateSuggestionsForMessstelle(aktualisiert);
         final MessstelleEntity messstelle = messstelleIndexService.saveMessstelle(aktualisiert);
         final BackendIdDTO backendIdDTO = new BackendIdDTO();
         backendIdDTO.setId(messstelle.getId());
