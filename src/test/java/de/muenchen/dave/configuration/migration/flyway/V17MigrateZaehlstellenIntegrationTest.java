@@ -2,6 +2,8 @@ package de.muenchen.dave.configuration.migration.flyway;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.elasticsearch.Hochrechnungsfaktor;
@@ -180,6 +182,8 @@ class V17MigrateZaehlstellenIntegrationTest {
 
             new V17__migrate_zaehlstellen_from_elasticsearch(index).migrate(context);
         }
+        verify(index).findAll(PageRequest.of(0, 500));
+        verifyNoMoreInteractions(index);
 
         try (Connection connection = dataSource.getConnection();
                 var statement = connection.prepareStatement(

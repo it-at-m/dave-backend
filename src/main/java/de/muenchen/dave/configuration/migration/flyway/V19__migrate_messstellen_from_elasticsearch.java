@@ -85,17 +85,15 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
 
             for (final var messstelle : page.getContent()) {
                 log.info("Migration der Messstelle {}", messstelle.getMstId());
-                if ("5884601b-0c1e-433a-ac02-4e72572c1a8c".equalsIgnoreCase(messstelle.getId()))
-                    System.out.println("5884601b-0c1e-433a-ac02-4e72572c1a8c");
                 messstellenParameters.add(createMessstelleParameterSource(messstelle, context.getConnection()));
 
                 for (final var messquerschnitt : nullSafe(messstelle.getMessquerschnitte())) {
                     messquerschnitteParameters.add(new BeanPropertySqlParameterSource(
-                            createImportObject(messstelle, messquerschnitt)));
+                            createMessquerschnittImport(messstelle, messquerschnitt)));
                 }
                 for (final var messfaehigkeit : nullSafe(messstelle.getMessfaehigkeiten())) {
                     messfaehigkeitenParameters.add(new BeanPropertySqlParameterSource(
-                            createImportObject(messstelle, messfaehigkeit)));
+                            createMessfaehigkeitImport(messstelle, messfaehigkeit)));
                 }
             }
 
@@ -108,7 +106,7 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
         log.info("Messstellen wurden nach PostgreSQL migriert");
     }
 
-    private MessstelleImport createImportObject(final Messstelle source) {
+    private MessstelleImport createMessstelleImport(final Messstelle source) {
         final var punkt = source.getPunkt();
         var target = MessstelleImport.builder()
                 .id(UUID.fromString(source.getId()))
@@ -140,7 +138,7 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
 
     private MapSqlParameterSource createMessstelleParameterSource(
             final Messstelle source, final Connection connection) throws SQLException {
-        final MessstelleImport importObject = createImportObject(source);
+        final MessstelleImport importObject = createMessstelleImport(source);
         return new MapSqlParameterSource()
                 .addValue("id", importObject.getId())
                 .addValue("createdTime", importObject.getCreatedTime())
@@ -171,7 +169,7 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
         return (values == null || values.isEmpty()) ? null : connection.createArrayOf("text", values.toArray());
     }
 
-    private MessquerschnittImport createImportObject(
+    private MessquerschnittImport createMessquerschnittImport(
             final Messstelle messstelle, final Messquerschnitt source) {
         final var punkt = source.getPunkt();
         var target = MessquerschnittImport.builder()
@@ -186,7 +184,7 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
         return target;
     }
 
-    private MessfaehigkeitImport createImportObject(
+    private MessfaehigkeitImport createMessfaehigkeitImport(
             final Messstelle messstelle, final Messfaehigkeit source) {
         var target = MessfaehigkeitImport.builder()
                 .id(UUID.randomUUID())
