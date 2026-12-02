@@ -62,7 +62,7 @@ class ZaehlungKopierenTest {
         faktorDto.setMatrix("Nicht übernehmen");
 
         final var synchronize = new BewegungsbeziehungSynchronisierungsService(mapper, faktorRepository);
-        final var service = new ZaehlstelleIndexService(null, null, mock(CustomSuggestIndexService.class), mapper,
+        final var service = new ZaehlstelleIndexService(null, null, mock(CustomSuggestService.class), mapper,
                 zaehlstellenRepository, null, null, null, synchronize, mock(KnotenarmSynchronisierungsService.class), entityManager);
         final var dto = new BearbeiteZaehlungDTO();
         dto.setZaehlart(zaehlart);

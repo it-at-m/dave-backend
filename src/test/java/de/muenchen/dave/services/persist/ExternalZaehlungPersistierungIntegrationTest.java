@@ -31,7 +31,7 @@ import de.muenchen.dave.relational.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.hochrechnung.HochrechnungsService;
@@ -207,7 +207,7 @@ class ExternalZaehlungPersistierungIntegrationTest {
         final var repository = mock(ZaehlstellenIndexRepository.class);
         when(repository.findById(fixture.stelleId())).thenAnswer(invocation -> Optional.of(em.find(ZaehlstelleEntity.class, fixture.stelleId())));
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        final var service = new ZaehlstelleIndexService(null, null, mock(CustomSuggestIndexService.class), new ZaehlungMapperImpl(),
+        final var service = new ZaehlstelleIndexService(null, null, mock(CustomSuggestService.class), new ZaehlungMapperImpl(),
                 repository, null, null, null, mock(BewegungsbeziehungSynchronisierungsService.class),
                 new KnotenarmSynchronisierungsService(new KnotenarmMapperImpl()), em);
         final UUID kopieId = new TransactionTemplate(transactionManager).execute(status -> {
