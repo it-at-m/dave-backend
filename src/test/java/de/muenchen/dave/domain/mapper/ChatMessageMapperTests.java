@@ -49,8 +49,8 @@ public class ChatMessageMapperTests {
         ChatMessage bean = ChatMessageRandomFactory.getOne();
         ChatMessageDTO dto = this.mapper.bean2Dto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
-        assertThat(dto, hasProperty("zaehlungId", equalTo(bean.getZaehlungId().toString())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
+        assertThat(dto, hasProperty("zaehlungId", equalTo(bean.getZaehlungId())));
         assertThat(dto, hasProperty("content", equalTo(bean.getContent())));
         assertThat(dto, hasProperty("type", equalTo(bean.getType())));
         assertThat(dto, hasProperty("participantId", equalTo(bean.getParticipantId())));

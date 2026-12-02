@@ -53,7 +53,7 @@ public final class SuchwortUtil {
         suchwoerter.addAll(getSuchworteOfZaehldauer(String.valueOf(bean.getZaehldauer())));
 
         // Zaehlart ist in der Geographie enthalten
-        if (bean.getGeographie().isEmpty()) {
+        if (!bean.getGeographie().isEmpty()) {
             suchwoerter.addAll(bean.getGeographie());
         }
         if (StringUtils.isNotEmpty(bean.getJahreszeit())) {

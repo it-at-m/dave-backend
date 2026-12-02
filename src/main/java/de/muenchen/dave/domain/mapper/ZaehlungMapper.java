@@ -98,6 +98,11 @@ public abstract class ZaehlungMapper {
 
         if (dto.getLat() > 0 && dto.getLng() > 0) {
             bean.setLatitude(dto.getLat());
+            bean.setLongitude(dto.getLng());
+        }
+
+        if (dto.getPunkt() != null && dto.getPunkt().getLat() > 0 && dto.getPunkt().getLon() > 0) {
+            bean.setLatitude(dto.getPunkt().getLat());
             bean.setLongitude(dto.getPunkt().getLon());
         }
 

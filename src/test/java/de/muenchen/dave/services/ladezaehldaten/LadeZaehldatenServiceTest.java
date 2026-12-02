@@ -86,6 +86,13 @@ class LadeZaehldatenServiceTest {
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet()))
                 .thenReturn(List.of(zi));
 
+        when(pkwEinheit.getPkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLastzuege()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getBusse()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getKraftraeder()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getFahrradfahrer()).thenReturn(BigDecimal.ONE);
+
         final LadeZaehldatenTableDTO result = service.ladeZaehldaten(zaehlungId, options);
 
         assertEquals(1, result.getZaehldaten().size());

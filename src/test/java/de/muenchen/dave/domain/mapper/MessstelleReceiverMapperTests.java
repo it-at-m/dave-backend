@@ -1,16 +1,13 @@
 package de.muenchen.dave.domain.mapper;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
 import com.google.common.base.Splitter;
 import de.muenchen.dave.domain.elasticsearch.MessquerschnittRandomFactory;
 import de.muenchen.dave.domain.elasticsearch.MessstelleRandomFactory;
-import de.muenchen.dave.domain.elasticsearch.detektor.Messquerschnitt;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapperImpl;
+import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
@@ -27,7 +24,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @Slf4j
 class MessstelleReceiverMapperTests {
@@ -56,7 +54,7 @@ class MessstelleReceiverMapperTests {
         expected.setStadtbezirkNummer(dto.getStadtbezirkNummer());
         expected.setBemerkung(dto.getBemerkung());
         expected.setDatumLetztePlausibleMessung(dto.getDatumLetztePlausibleMessung());
-        expected.setLatitude(dto.getLongitude());
+        expected.setLatitude(dto.getLatitude());
         expected.setLongitude(dto.getLongitude());
         expected.setSichtbarDatenportal(false);
         expected.setGeprueft(false);
@@ -105,9 +103,10 @@ class MessstelleReceiverMapperTests {
     @Test
     void testDtoToMessquerschnitt() {
         final MessquerschnittDto dto = MessquerschnittRandomFactory.getMessquerschnittDto();
-        final Messquerschnitt expected = new Messquerschnitt();
+        final MessquerschnittEntity expected = new MessquerschnittEntity();
         expected.setMqId(dto.getMqId());
-        expected.setPunkt(new GeoPoint(dto.getLatitude(), dto.getLongitude()));
+        expected.setLongitude(dto.getLongitude());
+        expected.setLatitude(dto.getLatitude());
         expected.setStrassenname(dto.getStrassenname());
         expected.setLageMessquerschnitt(dto.getLageMessquerschnitt());
         expected.setFahrtrichtung(dto.getFahrtrichtung());
@@ -191,6 +190,26 @@ class MessstelleReceiverMapperTests {
                 .usingRecursiveComparison()
                 .ignoringCollectionOrderInFieldsMatchingRegexes(".*")
                 .isEqualTo(expected);
+    }
+
+    @Test
+    void testUpdateMessstelle_keepsFahrzeugklasseWhenMessfaehigkeitenAreUnknown() {
+        final MessstelleEntity bean = MessstelleRandomFactory.getMessstelle();
+        bean.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
+        final MessstelleDto updatedData = MessstelleRandomFactory.getMessstelleDto();
+        updatedData.setFahrzeugklasse(MessstelleDto.FahrzeugklasseEnum.ZWEI_PLUS_EINS);
+        updatedData.getMessfaehigkeiten()
+                .forEach(messfaehigkeit -> messfaehigkeit.setFahrzeugklasse(MessfaehigkeitDto.FahrzeugklasseEnum.UNBEKANNT));
+
+        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
+        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+
+        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
+
+        Assertions.assertThat(actual.getFahrzeugklasse()).isEqualTo(Fahrzeugklasse.ACHT_PLUS_EINS);
+        Assertions.assertThat(actual.getMessfaehigkeiten())
+                .extracting(MessfaehigkeitEntity::getFahrzeugklasse)
+                .containsOnlyNulls();
     }
 
     @Test

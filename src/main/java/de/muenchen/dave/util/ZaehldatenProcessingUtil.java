@@ -108,9 +108,9 @@ public final class ZaehldatenProcessingUtil {
      * @return das Standard-OptionsDTO zur Datenextraktion.
      */
     public static OptionsDTO createHardcodedOptions(final ZaehlungEntity zaehlung) {
-        final boolean getKfz = zaehlung.getKategorien().contains(Fahrzeug.KFZ);
-        final boolean getRad = zaehlung.getKategorien().contains(Fahrzeug.RAD);
-        final boolean getFuss = zaehlung.getKategorien().contains(Fahrzeug.FUSS);
+        final boolean getKfz = zaehlung.getKategorien().contains(Fahrzeug.KFZ.toString());
+        final boolean getRad = zaehlung.getKategorien().contains(Fahrzeug.RAD.toString());
+        final boolean getFuss = zaehlung.getKategorien().contains(Fahrzeug.FUSS.toString());
 
         final var options = new OptionsDTO();
         options.setZaehldauer(zaehlung.getZaehldauer());

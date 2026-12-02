@@ -198,7 +198,7 @@ public abstract class ZaehlungPersistierungsService {
             }
         });
         return getFahrzeugklassen(new HashSet<>(fahrzeugkategorien)).stream()
-                .map(Fahrzeug::name)
+                .map(Fahrzeug::toString)
                 .collect(Collectors.toSet());
     }
 
