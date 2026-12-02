@@ -2,6 +2,8 @@ package de.muenchen.dave.configuration.migration.flyway;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.elasticsearch.detektor.Messfaehigkeit;
@@ -18,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.flywaydb.core.api.migration.Context;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.PageImpl;
@@ -49,6 +52,14 @@ class V19MigrateMessstellenIntegrationTest {
                 .execute(dataSource);
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V18__create_messstelle.sql"))
                 .execute(dataSource);
+    }
+
+    @BeforeEach
+    void clearDatabase() throws Exception {
+        try (Connection connection = dataSource.getConnection();
+                var statement = connection.createStatement()) {
+            statement.execute("TRUNCATE TABLE messstelle CASCADE");
+        }
     }
 
     @Test
@@ -103,6 +114,8 @@ class V19MigrateMessstellenIntegrationTest {
             when(context.getConnection()).thenReturn(connection);
             new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
         }
+        verify(index).findAll(PageRequest.of(0, 500));
+        verifyNoMoreInteractions(index);
 
         try (Connection connection = dataSource.getConnection();
                 var statement = connection.prepareStatement(
@@ -176,6 +189,87 @@ class V19MigrateMessstellenIntegrationTest {
                 assertThat(resultSet.getLong("version")).isZero();
                 assertThat(resultSet.next()).isFalse();
             }
+        }
+    }
+
+    @Test
+    void migratesMessstellenAcrossMultiplePagesAndHandlesMissingNestedData() throws Exception {
+        final var firstMessstelle = minimalMessstelle("11111111-1111-1111-1111-111111111111", "M-100");
+        final var secondMessstelle = minimalMessstelle("22222222-2222-2222-2222-222222222222", "M-200");
+        final var firstPage = PageRequest.of(0, 500);
+        final var secondPage = PageRequest.of(1, 500);
+        final var index = mock(MessstelleIndex.class);
+        when(index.findAll(firstPage))
+                .thenReturn(new PageImpl<>(List.of(firstMessstelle), firstPage, 501));
+        when(index.findAll(secondPage))
+                .thenReturn(new PageImpl<>(List.of(secondMessstelle), secondPage, 501));
+
+        try (Connection connection = dataSource.getConnection()) {
+            final var context = mock(Context.class);
+            when(context.getConnection()).thenReturn(connection);
+            new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
+        }
+
+        try (Connection connection = dataSource.getConnection();
+                var statement = connection.createStatement();
+                var resultSet = statement.executeQuery(
+                        "SELECT id, mst_id, latitude, longitude, suchwoerter, custom_suchwoerter "
+                                + "FROM messstelle ORDER BY mst_id")) {
+            assertThat(resultSet.next()).isTrue();
+            assertThat(resultSet.getString("id")).isEqualTo("11111111-1111-1111-1111-111111111111");
+            assertThat(resultSet.getString("mst_id")).isEqualTo("M-100");
+            assertThat(resultSet.getObject("latitude")).isNull();
+            assertThat(resultSet.getObject("longitude")).isNull();
+            assertThat(resultSet.getArray("suchwoerter")).isNull();
+            assertThat(resultSet.getArray("custom_suchwoerter")).isNull();
+
+            assertThat(resultSet.next()).isTrue();
+            assertThat(resultSet.getString("id")).isEqualTo("22222222-2222-2222-2222-222222222222");
+            assertThat(resultSet.getString("mst_id")).isEqualTo("M-200");
+            assertThat(resultSet.getObject("latitude")).isNull();
+            assertThat(resultSet.getObject("longitude")).isNull();
+            assertThat(resultSet.next()).isFalse();
+        }
+
+        assertThat(countRows("messquerschnitt")).isZero();
+        assertThat(countRows("messfaehigkeit")).isZero();
+        verify(index).findAll(firstPage);
+        verify(index).findAll(secondPage);
+        verifyNoMoreInteractions(index);
+    }
+
+    @Test
+    void migratesAnEmptyIndex() throws Exception {
+        final var firstPage = PageRequest.of(0, 500);
+        final var index = mock(MessstelleIndex.class);
+        when(index.findAll(firstPage)).thenReturn(new PageImpl<>(List.of()));
+
+        try (Connection connection = dataSource.getConnection()) {
+            final var context = mock(Context.class);
+            when(context.getConnection()).thenReturn(connection);
+            new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
+        }
+
+        assertThat(countRows("messstelle")).isZero();
+        assertThat(countRows("messquerschnitt")).isZero();
+        assertThat(countRows("messfaehigkeit")).isZero();
+        verify(index).findAll(firstPage);
+        verifyNoMoreInteractions(index);
+    }
+
+    private Messstelle minimalMessstelle(final String id, final String mstId) {
+        final var messstelle = new Messstelle();
+        messstelle.setId(id);
+        messstelle.setMstId(mstId);
+        return messstelle;
+    }
+
+    private long countRows(final String tableName) throws Exception {
+        try (Connection connection = dataSource.getConnection();
+                var statement = connection.createStatement();
+                var resultSet = statement.executeQuery("SELECT COUNT(*) FROM " + tableName)) {
+            assertThat(resultSet.next()).isTrue();
+            return resultSet.getLong(1);
         }
     }
 }
