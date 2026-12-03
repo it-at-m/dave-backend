@@ -263,24 +263,24 @@ public class SucheServiceTest {
 
     @ParameterizedTest
     @CsvSource(
-        value = {
-                "ACTIVE, false, true",
-                "ACTIVE, true, true",
-                "ACCOMPLISHED, false, false",
-                "ACCOMPLISHED, true, true",
-                "CREATED, false, false",
-                "CREATED, true, false",
-                "INSTRUCTED, false, false",
-                "INSTRUCTED, true, false",
-                "COUNTING, false, false",
-                "COUNTING, true, false",
-                "CORRECTION, false, false",
-                "CORRECTION, true, false",
-                "INACTIVE, false, false",
-                "INACTIVE, true, false",
-                "NULL, false, false",
-                "NULL, true, false"
-        }, nullValues = "NULL"
+            value = {
+                    "ACTIVE, false, true",
+                    "ACTIVE, true, true",
+                    "ACCOMPLISHED, false, false",
+                    "ACCOMPLISHED, true, true",
+                    "CREATED, false, false",
+                    "CREATED, true, false",
+                    "INSTRUCTED, false, false",
+                    "INSTRUCTED, true, false",
+                    "COUNTING, false, false",
+                    "COUNTING, true, false",
+                    "CORRECTION, false, false",
+                    "CORRECTION, true, false",
+                    "INACTIVE, false, false",
+                    "INACTIVE, true, false",
+                    "NULL, false, false",
+                    "NULL, true, false"
+            }, nullValues = "NULL"
     )
     public void testIsZaehlungsstatusErlaubt(final Status status, final boolean isRoleAdmin, final boolean expected) {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
