@@ -13,7 +13,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.email.EmailSendService;
 import de.muenchen.dave.services.lageplan.LageplanService;
@@ -42,7 +42,7 @@ public class MessstelleReceiverTest {
     private MessstelleIndexService messstelleIndexService;
 
     @Mock
-    private CustomSuggestIndexService customSuggestIndexService;
+    private CustomSuggestService customSuggestService;
 
     private final StadtbezirkMapper stadtbezirkMapper = new StadtbezirkMapper();
 
@@ -67,10 +67,10 @@ public class MessstelleReceiverTest {
         messstelleReceiverMapper = new MessstelleReceiverMapperImpl();
         FieldUtils.writeField(messstelleReceiverMapper, "fahrzeugklassenMapper", new FahrzeugklassenMapperImpl(), true);
         FieldUtils.writeField(messstelleReceiverMapper, "verkehrsartMapper", new VerkehrsartMapperImpl(), true);
-        Mockito.reset(messstelleIndexService, customSuggestIndexService, lageplanService, emailSendService, messstelleApi);
+        Mockito.reset(messstelleIndexService, customSuggestService, lageplanService, emailSendService, messstelleApi);
         messstelleReceiver = new MessstelleReceiver(
                 messstelleIndexService,
-                customSuggestIndexService,
+                customSuggestService,
                 stadtbezirkMapper,
                 lageplanService,
                 emailSendService,
@@ -201,7 +201,7 @@ public class MessstelleReceiverTest {
 
         Mockito.verify(lageplanService, Mockito.times(1)).lageplanVorhanden("1");
 
-        Mockito.verify(customSuggestIndexService, Mockito.times(1)).updateSuggestionsForMessstelle(updatedMessstelle);
+        Mockito.verify(customSuggestService, Mockito.times(1)).updateSuggestionsForMessstelle(updatedMessstelle);
 
         Mockito.verify(messstelleIndexService, Mockito.times(1)).saveMessstelleWithDetectors(updatedMessstelle);
 
@@ -258,7 +258,7 @@ public class MessstelleReceiverTest {
 
         Mockito.verify(lageplanService, Mockito.times(1)).lageplanVorhanden("1");
 
-        Mockito.verify(customSuggestIndexService, Mockito.times(1)).updateSuggestionsForMessstelle(updatedMessstelle);
+        Mockito.verify(customSuggestService, Mockito.times(1)).updateSuggestionsForMessstelle(updatedMessstelle);
 
         Mockito.verify(messstelleIndexService, Mockito.times(1)).saveMessstelleWithDetectors(updatedMessstelle);
 

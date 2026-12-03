@@ -62,8 +62,12 @@ class V19MigrateMessstellenIntegrationTest {
         }
     }
 
+    /**
+     * Prüft die Migration einer Messstelle mit Messquerschnitt und Messfähigkeit sowie
+     * die Übernahme ihrer Stammdaten und verschachtelten Daten in die Datenbank.
+     */
     @Test
-    void migratesMessstellenAndNestedData() throws Exception {
+    void testMigration_WithMessstellenAndNestedData() throws Exception {
         final var messstelle = new Messstelle();
         messstelle.setId("11111111-1111-1111-1111-111111111111");
         messstelle.setMstId("M-100");
@@ -192,8 +196,12 @@ class V19MigrateMessstellenIntegrationTest {
         }
     }
 
+    /**
+     * Prüft, dass Messstellen über mehrere Elasticsearch-Seiten migriert werden und
+     * fehlende optionale sowie verschachtelte Daten dabei leer bleiben.
+     */
     @Test
-    void migratesMessstellenAcrossMultiplePagesAndHandlesMissingNestedData() throws Exception {
+    void testMigration_WithMessstellenAcrossMultiplePagesAndHandlesMissingNestedData() throws Exception {
         final var firstMessstelle = minimalMessstelle("11111111-1111-1111-1111-111111111111", "M-100");
         final var secondMessstelle = minimalMessstelle("22222222-2222-2222-2222-222222222222", "M-200");
         final var firstPage = PageRequest.of(0, 500);
@@ -238,8 +246,12 @@ class V19MigrateMessstellenIntegrationTest {
         verifyNoMoreInteractions(index);
     }
 
+    /**
+     * Prüft, dass eine Migration mit leerem Elasticsearch-Index keine Datensätze
+     * in den Tabellen für Messstellen, Messquerschnitte und Messfähigkeiten anlegt.
+     */
     @Test
-    void migratesAnEmptyIndex() throws Exception {
+    void testMigration_WithEmptyIndex() throws Exception {
         final var firstPage = PageRequest.of(0, 500);
         final var index = mock(MessstelleIndex.class);
         when(index.findAll(firstPage)).thenReturn(new PageImpl<>(List.of()));

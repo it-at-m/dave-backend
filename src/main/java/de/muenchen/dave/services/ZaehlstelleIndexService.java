@@ -50,7 +50,7 @@ import org.springframework.stereotype.Service;
 public class ZaehlstelleIndexService {
 
     private final ZaehlstellenIndexRepository zaehlstelleIndex;
-    private final CustomSuggestIndexService customSuggestIndexService;
+    private final CustomSuggestService customSuggestService;
     private final ZaehlungMapper zaehlungMapper;
     private final ZaehlstelleMapper zaehlstelleMapper;
     private final ZeitauswahlService zeitauswahlService;
@@ -63,7 +63,7 @@ public class ZaehlstelleIndexService {
 
     public ZaehlstelleIndexService(final ZeitauswahlService zeitauswahlService,
             final ZaehlstelleMapper zaehlstelleMapper,
-            final CustomSuggestIndexService customSuggestIndexService,
+            final CustomSuggestService customSuggestService,
             final ZaehlungMapper zaehlungMapper,
             final ZaehlstellenIndexRepository zaehlstelleIndex,
             // @Lazy prevents circular dependency
@@ -74,7 +74,7 @@ public class ZaehlstelleIndexService {
             final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService, EntityManager entityManager) {
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;
-        this.customSuggestIndexService = customSuggestIndexService;
+        this.customSuggestService = customSuggestService;
         this.zaehlungMapper = zaehlungMapper;
         this.zaehlstelleIndex = zaehlstelleIndex;
         this.messageService = messageService;
@@ -133,7 +133,7 @@ public class ZaehlstelleIndexService {
         final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkMapper);
         zaehlstelle.setId(UUID.randomUUID());
         zaehlstelle.setZaehlungen(new ArrayList<>());
-        customSuggestIndexService.createSuggestionsForZaehlstelle(zaehlstelle);
+        customSuggestService.createSuggestionsForZaehlstelle(zaehlstelle);
         this.speichereZaehlstelleInDatenbank(zaehlstelle);
         return zaehlstelle.getId();
     }
@@ -159,7 +159,7 @@ public class ZaehlstelleIndexService {
             // Die Zählungen müssen erhalten bleiben
             zaehlstelle.setZaehlungen(zsto.get().getZaehlungen());
             this.updateZaehlstelleWithLetzteZaehlung(zaehlstelle);
-            customSuggestIndexService.updateSuggestionsForZaehlstelle(zaehlstelle);
+            customSuggestService.updateSuggestionsForZaehlstelle(zaehlstelle);
             this.speichereZaehlstelleInDatenbank(zaehlstelle);
             return zaehlstelle.getId();
         } else {
@@ -194,7 +194,7 @@ public class ZaehlstelleIndexService {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zaehlstelleUpdated = this.updateZaehlstelleWithZaehlung(zsto.get(), zaehlung);
-            customSuggestIndexService.createSuggestionsForZaehlung(zaehlung);
+            customSuggestService.createSuggestionsForZaehlung(zaehlung);
             this.speichereZaehlstelleInDatenbank(zaehlstelleUpdated);
         } else {
             log.error("Keine Zählstelle zur id {} gefunden.", zaehlstelleId);
@@ -237,7 +237,7 @@ public class ZaehlstelleIndexService {
                 zdto,
                 existingZaehlung);
 
-        this.customSuggestIndexService.updateSuggestionsForZaehlung(existingZaehlung);
+        this.customSuggestService.updateSuggestionsForZaehlung(existingZaehlung);
         this.updateZaehlstelleWithLetzteZaehlung(zst);
         this.speichereZaehlstelleInDatenbank(zst);
 
@@ -274,7 +274,7 @@ public class ZaehlstelleIndexService {
             final List<String> suchwoerterToUpdate = new ArrayList<>(zl.getSuchwoerter());
             suchwoerterToUpdate.removeIf(persistedSuchwoerter::contains);
             if (CollectionUtils.isNotEmpty(suchwoerterToUpdate)) {
-                customSuggestIndexService.updateSuggestionsForZaehlung(zl);
+                customSuggestService.updateSuggestionsForZaehlung(zl);
             }
             // Speichere Zählstelle mit erneuerter Zählung
             this.speichereZaehlstelleInDatenbank(zst);
@@ -319,7 +319,7 @@ public class ZaehlstelleIndexService {
             isDeleted = zaehlstelle.getZaehlungen().removeIf(zaehlung -> zaehlung.getId().equals(zaehlungId));
 
             // Alle Vorschläge zur Zählung ebenfalls löschen
-            customSuggestIndexService.deleteAllSuggestionsByFkid(zaehlungId);
+            customSuggestService.deleteAllSuggestionsByFkid(zaehlungId);
 
             // Zählstelle speichern
             updateZaehlstelleWithLetzteZaehlung(zaehlstelle);
@@ -617,7 +617,7 @@ public class ZaehlstelleIndexService {
     public void erneuereZaehlstelle(final ZaehlstelleEntity zaehlstelle) throws BrokenInfrastructureException {
         log.debug("erneuereZaehlstelle");
         this.updateZaehlstelleWithLetzteZaehlung(zaehlstelle);
-        customSuggestIndexService.updateSuggestionsForZaehlstelle(zaehlstelle);
+        customSuggestService.updateSuggestionsForZaehlstelle(zaehlstelle);
         this.speichereZaehlstelleInDatenbank(zaehlstelle);
     }
 

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 @AllArgsConstructor
-public class CustomSuggestIndexService {
+public class CustomSuggestService {
 
     private static final String SUCHWORT = "suchwort";
     private final CustomSuggestRepository customSuggestRepository;

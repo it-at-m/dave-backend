@@ -55,8 +55,12 @@ class V17MigrateZaehlstellenIntegrationTest {
                 .execute(dataSource);
     }
 
+    /**
+     * Prüft die Migration einer Zählstelle mit Zählung und verschachtelten Verkehrsdaten
+     * einschließlich Hochrechnungsfaktoren in die zugehörigen Datenbanktabellen.
+     */
     @Test
-    void migratesZaehlstellenAndZaehlungen() throws Exception {
+    void testMigration_WithZaehlstellenAndZaehlungen() throws Exception {
         final var zaehlstelle = new Zaehlstelle();
         zaehlstelle.setId("11111111-1111-1111-1111-111111111111");
         zaehlstelle.setNummer("Z-100");

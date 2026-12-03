@@ -11,7 +11,7 @@ import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapperImpl;
 import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ class MessstelleServiceTest {
     private MessstelleIndexService messstelleIndexService;
 
     @Mock
-    private CustomSuggestIndexService customSuggestIndexService;
+    private CustomSuggestService customSuggestService;
 
     @Mock
     private SanitizationService sanitizationService;
@@ -47,11 +47,11 @@ class MessstelleServiceTest {
 
     @BeforeEach
     public void beforeEach() throws IllegalAccessException {
-        Mockito.reset(messstelleIndexService, customSuggestIndexService);
+        Mockito.reset(messstelleIndexService, customSuggestService);
         FieldUtils.writeField(stadtbezirkMapper, "stadtbezirkeMap", new HashMap<String, String>(), true);
         messstelleService = new MessstelleService(
                 messstelleIndexService,
-                customSuggestIndexService,
+                customSuggestService,
                 messstelleMapper,
                 stadtbezirkMapper,
                 sanitizationService);

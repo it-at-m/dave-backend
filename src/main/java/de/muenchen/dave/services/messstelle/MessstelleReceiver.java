@@ -10,7 +10,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.email.EmailSendService;
 import de.muenchen.dave.services.lageplan.LageplanService;
@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessstelleReceiver {
 
     private final MessstelleIndexService messstelleIndexService;
-    private final CustomSuggestIndexService customSuggestIndexService;
+    private final CustomSuggestService customSuggestService;
     private final StadtbezirkMapper stadtbezirkMapper;
     private final LageplanService lageplanService;
     private final EmailSendService emailSendService;
@@ -100,7 +100,7 @@ public class MessstelleReceiver {
         log.info("#createMessstelleCron");
         MessstelleEntity newMessstelle = messstelleReceiverMapper.createMessstelle(dto, stadtbezirkMapper);
         sanitizationService.sanitizeMessstelle(newMessstelle);
-        customSuggestIndexService.createSuggestionsForMessstelle(newMessstelle);
+        customSuggestService.createSuggestionsForMessstelle(newMessstelle);
         newMessstelle = messstelleIndexService.saveMessstelleWithDetectors(newMessstelle);
         this.sendMailForUpdatedOrChangedMessstelle(
                 newMessstelle.getId().toString(),
@@ -131,7 +131,7 @@ public class MessstelleReceiver {
         final var updatedMessquerschnitte = updateMessquerschnitteOfMessstelle(toSave.getMessquerschnitte(), dto.getMessquerschnitte());
         toSave.setMessquerschnitte(updatedMessquerschnitte);
         sanitizationService.sanitizeMessstelle(toSave);
-        customSuggestIndexService.updateSuggestionsForMessstelle(toSave);
+        customSuggestService.updateSuggestionsForMessstelle(toSave);
         final MessstelleEntity updated = messstelleIndexService.saveMessstelleWithDetectors(toSave);
         final var statusMessstelleNeu = updated.getStatus();
         if (statusMessstelleAlt != statusMessstelleNeu) {
