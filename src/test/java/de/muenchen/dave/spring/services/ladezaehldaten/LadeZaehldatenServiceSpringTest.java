@@ -10,20 +10,23 @@ import static org.mockito.Mockito.when;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.TestUtils;
 import de.muenchen.dave.domain.Hochrechnung;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumTageswertDTO;
-import de.muenchen.dave.domain.elasticsearch.PkwEinheit;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.TypeZeitintervall;
+import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
+import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import de.muenchen.dave.relational.repository.ZeitintervallRepository;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -50,7 +53,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(
         classes = { DaveBackendApplication.class }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE\\\\;SET SCHEMA DAVE" }
+                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE" }
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 class LadeZaehldatenServiceSpringTest {
@@ -59,20 +62,31 @@ class LadeZaehldatenServiceSpringTest {
 
     private UUID zaehlungId;
 
+   // Necessary for initialization migration beans of the test
+    @MockitoBean
+    private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
+
+    @MockitoBean
+    private MessstelleIndex elasticsearchMessstelleIndex;
+
+    @MockitoBean
+    private CustomSuggestIndex customSuggestIndex;
+
+    // Being tested
+    @MockitoBean
+    private MessstellenIndexRepository messstelleIndex;
+
+    @MockitoBean
+    private ZaehlstellenIndexRepository zaehlstelleIndex;
+
+    @MockitoBean
+    private de.muenchen.dave.domain.PkwEinheit pkwEinheit;
+
     @Autowired
     private LadeZaehldatenService ladeZaehldatenService;
 
     @MockitoBean
     private ZeitintervallRepository zeitintervallRepository;
-
-    @MockitoBean
-    private ZaehlstelleIndex zaehlstelleIndex;
-
-    @MockitoBean
-    private MessstelleIndex messstelleIndex;
-
-    @MockitoBean
-    private CustomSuggestIndex customSuggestIndex;
 
     @BeforeEach
     public void beforeEach() {
@@ -80,13 +94,15 @@ class LadeZaehldatenServiceSpringTest {
         zeitintervalle = new ArrayList<>();
         LocalDateTime startTime = LocalDateTime.of(DaveConstants.DEFAULT_LOCALDATE, LocalTime.of(0, 0));
         for (int index = 0; index < 96; index++) {
-            zeitintervalle.add(TestUtils.createZeitintervall(
+            final Zeitintervall zeitintervall = TestUtils.createZeitintervall(
                     zaehlungId,
                     startTime,
                     1,
                     1,
                     2,
-                    null));
+                    null);
+            zeitintervall.setSortingIndex(ZeitintervallSortingIndexUtil.getSortingIndexWithinBlock(zeitintervall));
+            zeitintervalle.add(zeitintervall);
             startTime = startTime.plusMinutes(15);
         }
         when(zeitintervallRepository
@@ -517,15 +533,14 @@ class LadeZaehldatenServiceSpringTest {
 
     @Test
     public void ladeZaehldaten() throws DataNotFoundException {
-        final Zaehlstelle zaehlstelle = new Zaehlstelle();
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setId(zaehlungId.toString());
-        zaehlung.setPkwEinheit(new PkwEinheit());
-        zaehlung.setKreisverkehr(false);
-        zaehlung.setZaehlart("N");
+        final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setId(zaehlungId);
+               zaehlung.setKreisverkehr(false);
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
 
-        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId.toString())).thenReturn(Optional.ofNullable(zaehlstelle));
+        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId)).thenReturn(Optional.ofNullable(zaehlstelle));
         final OptionsDTO chosenOptions = new OptionsDTO();
         chosenOptions.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         chosenOptions.setZeitblock(Zeitblock.ZB_00_24);
