@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
@@ -47,6 +48,9 @@ class AuswertungZaehlstellenKoordinateServiceTest {
 
     @MockitoBean
     private ZaehlstelleIndexService indexService;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Test
     void getAuswertungZaehlstellenKoordinate() {

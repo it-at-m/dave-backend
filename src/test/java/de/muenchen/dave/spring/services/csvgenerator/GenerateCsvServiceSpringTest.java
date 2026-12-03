@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.csv.CsvMetaObject;
 import de.muenchen.dave.domain.dtos.CsvDTO;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
@@ -71,6 +72,9 @@ public class GenerateCsvServiceSpringTest {
 
     @MockitoBean
     private ZaehlstelleIndexService indexService;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     public static ZaehlungEntity getZaehlung() {
         ZaehlungEntity zaehlung = new ZaehlungEntity();

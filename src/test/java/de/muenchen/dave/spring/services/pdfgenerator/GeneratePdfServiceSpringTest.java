@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.is;
 import com.openhtmltopdf.pdfboxout.visualtester.PdfVisualTester;
 import com.openhtmltopdf.pdfboxout.visualtester.PdfVisualTester.PdfCompareResult;
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -45,6 +46,8 @@ public class GeneratePdfServiceSpringTest {
     private MessstelleIndex messstelleIndex;
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     /**
      * Übernommen von <a href=

@@ -45,6 +45,9 @@ class AuswertungSpitzenstundeServiceSpringTest {
     @MockitoBean
     private ZaehlstelleIndex zaehlstelleIndex;
 
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
+
     @Autowired
     private AuswertungSpitzenstundeService auswertungSpitzenstundeService;
 

@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlungDTO;
 import de.muenchen.dave.domain.dtos.laden.ZeitauswahlDTO;
@@ -53,6 +54,9 @@ class ZeitauswahlServiceTest {
 
     @Autowired
     private ZeitauswahlService zeitauswahlService;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Test
     public void determinePossibleZeitauswahl() {

@@ -6,6 +6,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.pdf.templates.ZeitreihePdf;
@@ -38,6 +39,9 @@ class FillZeitreihePdfBeanServiceSpringTest {
 
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Autowired
     private FillZeitreihePdfBeanService fillZeitreihePdfBeanService;
