@@ -706,12 +706,8 @@ public class FillPdfBeanService {
 
         fillBasicPdf(diagrammPdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 
-        diagrammPdf
-                .setDocumentTitle(
-                        BELASTUNGSPLAN_TITLE_ZAEHLSTELLE
-                                + zaehlstelle.getNummer()
-                                + StringUtils.SPACE
-                                + DomainValues.getCorrectZaehlartString(String.valueOf(zaehlung.getZaehlart())));
+        diagrammPdf.setDocumentTitle(createDocumentTitle(BELASTUNGSPLAN_TITLE_ZAEHLSTELLE, zaehlstelle, zaehlung));
+
         if (zaehlung.getKreisverkehr()) {
             diagrammPdf.setBelastungsplanKreisverkehr(chartAsBase64Png);
         } else {
@@ -720,6 +716,13 @@ public class FillPdfBeanService {
 
         diagrammPdf.setChartTitle(this.createChartTitleZeitauswahl(zaehlungId, options));
 
+    }
+
+    private static String createDocumentTitle(
+            final String prefix, final ZaehlstelleEntity zaehlstelle, final ZaehlungEntity zaehlung) {
+        final String zaehlart = DomainValues.getCorrectZaehlartString(String.valueOf(zaehlung.getZaehlart()));
+        return prefix + zaehlstelle.getNummer()
+                + (StringUtils.isNotEmpty(zaehlart) ? StringUtils.SPACE + zaehlart : StringUtils.EMPTY);
     }
 
     public void fillBelastungsplanPdf(
@@ -760,11 +763,8 @@ public class FillPdfBeanService {
 
         fillBasicPdf(gangliniePdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 
-        gangliniePdf.setDocumentTitle(
-                GANGLINIE_TITLE_ZAEHLSTELLE
-                        + zaehlstelle.getNummer()
-                        + StringUtils.SPACE
-                        + DomainValues.getCorrectZaehlartString(String.valueOf(zaehlung.getZaehlart())));
+        gangliniePdf.setDocumentTitle(createDocumentTitle(GANGLINIE_TITLE_ZAEHLSTELLE, zaehlstelle, zaehlung));
+
         gangliniePdf.setChart(chartAsBase64Png);
         gangliniePdf.setChartTitle(createChartTitleVerkehrsbeziehung(options, zaehlung));
         gangliniePdf.setZeitauswahl(createChartTitleZeitauswahl(zaehlungId, options));
@@ -1142,12 +1142,7 @@ public class FillPdfBeanService {
 
         fillBasicPdf(datentabellePdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 
-        datentabellePdf
-                .setDocumentTitle(
-                        DATENTABELLE_TITLE_ZAEHLSTELLE
-                                + zaehlstelle.getNummer()
-                                + StringUtils.SPACE
-                                + DomainValues.getCorrectZaehlartString(String.valueOf(zaehlung.getZaehlart())));
+        datentabellePdf.setDocumentTitle(createDocumentTitle(DATENTABELLE_TITLE_ZAEHLSTELLE, zaehlstelle, zaehlung));
 
         datentabellePdf.setTableTitle(createChartTitleVerkehrsbeziehung(options, zaehlung));
         datentabellePdf.setZeitauswahl(createChartTitleZeitauswahl(zaehlungId, options));
