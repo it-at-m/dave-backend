@@ -2,7 +2,6 @@ package de.muenchen.dave.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +35,7 @@ class ExternalZaehlungKoordinatenTest {
         final ZaehlungEntity nichtRelevant = new ZaehlungEntity();
         nichtRelevant.setStatus(Status.CREATED);
         zaehlstelle.setZaehlungen(List.of(zaehlung, nichtRelevant));
-        when(repository.findAllByStatus(anyString(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = service.getZaehlungenForExternal("dienstleister", false);
 
@@ -56,7 +55,7 @@ class ExternalZaehlungKoordinatenTest {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setStatus(Status.INSTRUCTED);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
-        when(repository.findAllByStatus(anyString(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = service.getZaehlungenForExternal(null, true);
 

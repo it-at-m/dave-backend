@@ -5,7 +5,6 @@ import static de.muenchen.dave.TestConstants.SPRING_TEST_PROFILE;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
@@ -71,20 +70,20 @@ class ExternalZaehlungPersistierungsServiceSpringTest {
         zst.setNummer("120107");
         zst.setStadtbezirkNummer(12);
         zst.setZaehlungen(List.of(ZaehlungRandomFactory.getOne()));
-        zst.getZaehlungen().get(0).setStatus(Status.CORRECTION);
+        zst.getZaehlungen().getFirst().setStatus(Status.CORRECTION);
         indexResult.add(zst);
 
         zst = ZaehlstelleRandomFactory.getOne();
         zst.setNummer("120107");
         zst.setStadtbezirkNummer(12);
         zst.setZaehlungen(List.of(ZaehlungRandomFactory.getOne()));
-        zst.getZaehlungen().get(0).setStatus(Status.COUNTING);
+        zst.getZaehlungen().getFirst().setStatus(Status.COUNTING);
         indexResult.add(zst);
 
-        when(this.zaehlstelleIndex.findAllByStatus(anyString(), any())).thenReturn(new PageImpl<>(indexResult));
+        when(this.zaehlstelleIndex.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(indexResult));
 
         final List<ExternalZaehlungDTO> zaehlungenForExternal = this.externalZaehlungPersistierungsService
-                .getZaehlungenForExternal(zst.getZaehlungen().get(0).getDienstleisterkennung(), false);
+                .getZaehlungenForExternal(zst.getZaehlungen().getFirst().getDienstleisterkennung(), false);
         assertThat(zaehlungenForExternal.size(), is(3));
         assertThat(zaehlungenForExternal.get(0).getStatus(), is(Status.INSTRUCTED.name()));
         assertThat(zaehlungenForExternal.get(1).getStatus(), is(Status.CORRECTION.name()));
