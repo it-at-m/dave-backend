@@ -1,5 +1,6 @@
 package de.muenchen.dave.domain.mapper.detektor;
 
+import com.google.common.base.Strings;
 import de.muenchen.dave.domain.Kalendertag;
 import de.muenchen.dave.domain.UnauffaelligerTag;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
@@ -14,6 +15,7 @@ import de.muenchen.dave.geodateneai.gen.model.UnauffaelligerTagDto;
 import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.relational.messtellen.MessstelleEntity;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,6 +98,12 @@ public interface MessstelleReceiverMapper {
 
         if (CollectionUtils.isEmpty(bean.getMessquerschnitte())) {
             bean.setMessquerschnitte(new ArrayList<>());
+        }
+
+        // suchwoerter_neu setzen
+        final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(bean);
+        if (!Strings.isNullOrEmpty(generatedSuchwoerterNeu)) {
+            bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
         }
     }
 

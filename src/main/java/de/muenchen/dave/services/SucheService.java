@@ -167,10 +167,10 @@ public class SucheService {
 
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
             // Zählstellen
-            final Page<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, PageRequest.of(0, 3));
+            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
-                    .filterZaehlungenForEachZaehlstelle(zaehlstellen.toList(), isForAdminportal)
+                    .filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)
                     .stream()
                     .map(this.zaehlstelleMapper::bean2SucheZaehlstelleSuggestDto)
                     .collect(Collectors.toList());
@@ -183,7 +183,7 @@ public class SucheService {
                     .map(this.zaehlungMapper::bean2SucheZaehlungSuggestDto)
                     .collect(Collectors.toList());
 
-            sucheZaehlungSuggestDtos.forEach(zaehlung -> zaehlstellen.get().forEach(zst -> {
+            sucheZaehlungSuggestDtos.forEach(zaehlung -> zaehlstellen.forEach(zst -> {
                 if (!zst.getZaehlungen().isEmpty()) {
                     final Optional<ZaehlungEntity> first = zst.getZaehlungen().stream()
                             .filter(zaehlungFilter -> zaehlungFilter.getId().equals(UUID.fromString(zaehlung.getId()))).findFirst();
@@ -274,7 +274,7 @@ public class SucheService {
             searchResult.addAll(messstellen);
         }
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
-            final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, isForAdminportal);
+            final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, searchAndFilterOptions, isForAdminportal);
             searchResult.addAll(zaehlstellen);
         }
         return searchResult;
@@ -289,7 +289,8 @@ public class SucheService {
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
      * @return Karten-DTOs der passenden Zählstellen
      */
-    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final boolean isForAdminportal) {
+    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final boolean isForAdminportal) {
         final List<ZaehlstelleEntity> zaehlstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
@@ -309,7 +310,7 @@ public class SucheService {
                         .toList();
             } else {
                 final String q = this.createQueryString(query);
-                zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, pageable).toList();
+                zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, searchAndFilterOptions, pageable);
             }
         }
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
@@ -324,7 +325,7 @@ public class SucheService {
      * @return passende Messstellenvorschläge
      */
     private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final Page<MessstelleEntity> messstellen = this.messstelleIndex.suggestSearch(query, PageRequest.of(0, 3));
+        final Page<MessstelleEntity> messstellen = this.messstelleIndex.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
                         .contains(messstelle.getDetektierteVerkehrsart()))
@@ -349,7 +350,7 @@ public class SucheService {
         } else {
             final String q = this.createQueryString(query);
             log.debug("query '{}'", q);
-            messstellen = this.messstelleIndex.suggestSearch(q, pageable).toList();
+            messstellen = this.messstelleIndex.suggestSearch(q, searchAndFilterOptions, pageable).toList();
         }
         final var filteredMessstellen = messstellen.stream().filter(
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
@@ -485,9 +486,6 @@ public class SucheService {
     /**
      * Holt die Suggestions passend zur Query.
      *
-     * Es findet die Verwendung des Completion Suggester Anwendung:
-     * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester
-     *
      * @param q text
      * @return Liste an Vorschlaegen
      */
@@ -506,6 +504,7 @@ public class SucheService {
                 .collect(Collectors.joining(StringUtils.SPACE))
                 .concat(StringUtils.SPACE);
 
+        // TODO
         return List.of(new SucheWordSuggestDTO("Postgres search not implemented yet"));
 
         //        final String[] splittedWords = q.split(StringUtils.SPACE);
@@ -601,8 +600,8 @@ public class SucheService {
      * @param query suchanfrage
      * @return liste zaehlungen
      */
-    private List<ZaehlungEntity> findZaehlung(final Page<ZaehlstelleEntity> pz, final String query) {
-        return pz.get()
+    private List<ZaehlungEntity> findZaehlung(final List<ZaehlstelleEntity> pz, final String query) {
+        return pz.stream()
                 .map(zst -> this.checkZaehlstelleForZaehlung(zst, query))
                 .filter(Optional::isPresent)
                 .map(Optional::get)

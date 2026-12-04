@@ -15,6 +15,7 @@ import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -81,6 +82,11 @@ public interface ZaehlstelleMapper {
         if (CollectionUtils.isNotEmpty(dto.getCustomSuchwoerter())) {
             bean.getSuchwoerter().addAll(dto.getCustomSuchwoerter());
         }
+
+        // suchwoerter_neu setzen
+        final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(bean);
+        bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
+
     }
 
     SucheZaehlstelleSuggestDTO bean2SucheZaehlstelleSuggestDto(ZaehlstelleEntity bean);

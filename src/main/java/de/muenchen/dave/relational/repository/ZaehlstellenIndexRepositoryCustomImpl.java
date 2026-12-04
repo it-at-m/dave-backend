@@ -1,0 +1,206 @@
+package de.muenchen.dave.relational.repository;
+
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Order;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Implementierung der hybriden Suche für Zählstellen: PostgreSQL-Volltextsuche ermittelt passende
+ * IDs, anschließend wendet die Criteria API die strukturellen Filter und die Seitenauswahl an.
+ */
+@Repository
+public class ZaehlstellenIndexRepositoryCustomImpl implements ZaehlstellenIndexRepositoryCustom {
+
+    private final EntityManager entityManager;
+    private final String schema;
+
+    /**
+     * Erstellt das Repository mit dem JPA-EntityManager und dem konfigurierten Datenbankschema.
+     *
+     * @param entityManager EntityManager für native und Criteria-Abfragen
+     * @param schema konfigurierter Schema-Name
+     */
+    public ZaehlstellenIndexRepositoryCustomImpl(
+            final EntityManager entityManager,
+            @Value("${db.schema}") final String schema) {
+        this.entityManager = entityManager;
+        this.schema = "\"" + schema.replace("\"", "\"\"") + "\"";
+    }
+
+    /**
+     * Sucht Zählstellen zunächst per Volltextsuche und filtert anschließend mit der Criteria API.
+     * Paging und Sortierung werden auf die gefilterten Zählstellen angewendet.
+     *
+     * @param query Suchausdruck im PostgreSQL-tsquery-Format
+     * @param searchAndFilterOptions optionale Filter für Stadtbezirk und Zählungen
+     * @param pageable Seitengröße, Offset und Sortierung
+     * @return passende Zählstellen für die angeforderte Seite
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ZaehlstelleEntity> suggestSearch(
+            final String query,
+            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final Pageable pageable) {
+        final List<UUID> matchingIds = this.findIdsMatchingFullText(query);
+        if (matchingIds.isEmpty()) {
+            return List.of();
+        }
+
+        final CriteriaBuilder criteriaBuilder = this.entityManager.getCriteriaBuilder();
+        final CriteriaQuery<ZaehlstelleEntity> criteriaQuery = criteriaBuilder.createQuery(ZaehlstelleEntity.class);
+        final Root<ZaehlstelleEntity> zaehlstelle = criteriaQuery.from(ZaehlstelleEntity.class);
+        final List<Predicate> predicates = new ArrayList<>();
+        predicates.add(zaehlstelle.get("id").in(matchingIds));
+
+        if (searchAndFilterOptions.getStadtbezirkNummern() != null && !searchAndFilterOptions.getStadtbezirkNummern().isEmpty()) {
+            predicates.add(zaehlstelle.get("stadtbezirkNummer").in(searchAndFilterOptions.getStadtbezirkNummern()));
+        }
+
+        if (hasZaehlungFilters(searchAndFilterOptions)) {
+            final Join<ZaehlstelleEntity, ZaehlungEntity> zaehlung = zaehlstelle.join("zaehlungen", JoinType.INNER);
+            addZaehlungPredicates(criteriaBuilder, zaehlung, searchAndFilterOptions, predicates);
+            criteriaQuery.distinct(true);
+        }
+
+        criteriaQuery.select(zaehlstelle).where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
+        // Übernimmt die Sortierung aus dem Pageable in die Criteria-Abfrage; bei fehlender Sortierung
+        // bleibt die Datenbankreihenfolge unverändert.
+        final List<Order> orders = pageable.getSort().stream()
+                .map(sort -> sort.isAscending()
+                        ? criteriaBuilder.asc(zaehlstelle.get(sort.getProperty()))
+                        : criteriaBuilder.desc(zaehlstelle.get(sort.getProperty())))
+                .toList();
+        if (!orders.isEmpty()) {
+            criteriaQuery.orderBy(orders);
+        }
+
+        final TypedQuery<ZaehlstelleEntity> typedQuery = this.entityManager.createQuery(criteriaQuery);
+        if (pageable.isPaged()) {
+            typedQuery.setFirstResult(Math.toIntExact(pageable.getOffset()));
+            typedQuery.setMaxResults(pageable.getPageSize());
+        }
+        return typedQuery.getResultList();
+    }
+
+    /**
+     * Ermittelt die IDs der Zählstellen, deren Volltextvektor oder zugehörige Zählungen zum
+     * Suchausdruck passen. Das Schema wird aus der Anwendungskonfiguration verwendet.
+     * Für tssearch ist eine native Query besser geeignet als die Criteria API
+     *
+     * @param query Suchausdruck im PostgreSQL-tsquery-Format
+     * @return IDs der Zählstellen mit mindestens einem Volltexttreffer
+     */
+    private List<UUID> findIdsMatchingFullText(final String query) {
+        final String sql = """
+                SELECT z.id::uuid
+                FROM %s.zaehlstelle z
+                --  Leerzeichen durch & ersetzen
+                WHERE z.suchwoerter_neu @@ to_tsquery('simple', regexp_replace(:query, '[[:space:]]+', ' & ', 'g'))
+                   -- Zugehörige Zählungen mit durchsuchen
+                   OR EXISTS (
+                       SELECT 1
+                       FROM %s.zaehlung za
+                       WHERE za.zaehlstelle_id = z.id
+                         AND za.suchwoerter_neu @@ to_tsquery('simple', regexp_replace(:query, '[[:space:]]+', ' & ', 'g'))
+                   )
+                """.formatted(this.schema, this.schema);
+        final List<?> results = this.entityManager.createNativeQuery(sql)
+                .setParameter("query", query)
+                .getResultList();
+        return results.stream()
+                .map(id -> id instanceof UUID uuid ? uuid : UUID.fromString(id.toString()))
+                .toList();
+    }
+
+    /**
+     * Prüft, ob mindestens ein Filter auf Eigenschaften einer Zählung gesetzt ist.
+     *
+     * @param options Such- und Filteroptionen
+     * @return {@code true}, wenn mindestens ein Zählungsfilter aktiv ist
+     */
+    private static boolean hasZaehlungFilters(final SearchAndFilterOptionsDTO options) {
+        return options.isKreisverkehr()
+                || options.isSonderzaehlung()
+                || isNotEmpty(options.getZaehlarten())
+                || isNotEmpty(options.getZaehldauern())
+                || options.getZaehldatumVon() != null
+                || options.getZaehldatumBis() != null
+                || isNotEmpty(options.getZaehlJahreszeiten())
+                || isNotEmpty(options.getZaehlMonate())
+                || options.getTagesTyp() != null
+                || isNotEmpty(options.getWetter());
+    }
+
+    /**
+     * Ergänzt die Criteria-Abfrage um alle gesetzten Filter, die sich auf eine Zählung beziehen.
+     *
+     * @param criteriaBuilder Builder für Criteria-Prädikate
+     * @param zaehlung Join von einer Zählstelle zu ihren Zählungen
+     * @param options Such- und Filteroptionen
+     * @param predicates Liste, in der die erzeugten Bedingungen gesammelt werden
+     */
+    private static void addZaehlungPredicates(
+            final CriteriaBuilder criteriaBuilder,
+            final Join<ZaehlstelleEntity, ZaehlungEntity> zaehlung,
+            final SearchAndFilterOptionsDTO options,
+            final List<Predicate> predicates) {
+        if (options.isKreisverkehr()) {
+            predicates.add(criteriaBuilder.isTrue(zaehlung.get("kreisverkehr")));
+        }
+        if (options.isSonderzaehlung()) {
+            predicates.add(criteriaBuilder.isTrue(zaehlung.get("sonderzaehlung")));
+        }
+        if (isNotEmpty(options.getZaehlarten())) {
+            predicates.add(zaehlung.get("zaehlart").in(options.getZaehlarten()));
+        }
+        if (isNotEmpty(options.getZaehldauern())) {
+            predicates.add(zaehlung.get("zaehldauer").in(options.getZaehldauern()));
+        }
+        if (options.getZaehldatumVon() != null) {
+            predicates.add(criteriaBuilder.greaterThanOrEqualTo(zaehlung.get("datum"), options.getZaehldatumVon()));
+        }
+        if (options.getZaehldatumBis() != null) {
+            predicates.add(criteriaBuilder.lessThanOrEqualTo(zaehlung.get("datum"), options.getZaehldatumBis()));
+        }
+        if (isNotEmpty(options.getZaehlJahreszeiten())) {
+            predicates.add(zaehlung.get("jahreszeit").in(options.getZaehlJahreszeiten()));
+        }
+        if (isNotEmpty(options.getZaehlMonate())) {
+            predicates.add(zaehlung.get("monat").in(options.getZaehlMonate()));
+        }
+        if (options.getTagesTyp() != null) {
+            predicates.add(criteriaBuilder.equal(zaehlung.get("tagesTyp"), options.getTagesTyp()));
+        }
+        if (isNotEmpty(options.getWetter())) {
+            predicates.add(zaehlung.get("wetter").in(options.getWetter()));
+        }
+    }
+
+    /**
+     * Prüft, ob eine optionale Filterliste Werte enthält.
+     *
+     * @param values zu prüfende Liste
+     * @return {@code true}, wenn die Liste nicht {@code null} und nicht leer ist
+     */
+    private static boolean isNotEmpty(final List<?> values) {
+        return values != null && !values.isEmpty();
+    }
+
+}

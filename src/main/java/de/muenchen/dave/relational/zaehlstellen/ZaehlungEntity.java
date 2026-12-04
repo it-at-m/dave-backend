@@ -23,6 +23,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -126,6 +127,11 @@ public class ZaehlungEntity extends BaseEntity {
 
     @Column(name = "custom_suchwoerter", columnDefinition = "text[]")
     private List<String> customSuchwoerter = List.of();
+
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "suchwoerter_neu", columnDefinition = "tsvector")
+    @ColumnTransformer(write = "to_tsvector('simple'::regconfig, ?)")
+    private String suchwoerterNeu;
 
     @Column(name = "geographie", columnDefinition = "text[]")
     private List<String> geographie = List.of();

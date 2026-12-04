@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ZaehlstellenIndexRepository extends JpaRepository<ZaehlstelleEntity, UUID> {
+public interface ZaehlstellenIndexRepository extends JpaRepository<ZaehlstelleEntity, UUID>, ZaehlstellenIndexRepositoryCustom {
 
     Optional<ZaehlstelleEntity> findByNummer(String nummer);
 
@@ -27,74 +27,18 @@ public interface ZaehlstellenIndexRepository extends JpaRepository<ZaehlstelleEn
 
     List<ZaehlstelleEntity> findAllByZaehlungenUnreadMessagesDienstleisterTrue();
 
-    // Native Queries benötigen den Schema-Platzhalter für hibernate.default_schema.
     @Query(
             value = """
-                    SELECT z.*
-                    FROM {h-schema}zaehlstelle z
-                    WHERE z.nummer ILIKE '%' || :query || '%'
-                       OR z.stadtbezirk ILIKE '%' || :query || '%'
-                       OR array_to_string(z.suchwoerter, ' ') ILIKE '%' || :query || '%'
-                       OR array_to_string(z.custom_suchwoerter, ' ') ILIKE '%' || :query || '%'
-                       OR EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND (array_to_string(za.suchwoerter, ' ') ILIKE '%' || :query || '%'
-                                OR za.kreuzungsname ILIKE '%' || :query || '%'
-                                OR za.zaehlsituation ILIKE '%' || :query || '%'
-                                OR za.zaehlsituation_erweitert ILIKE '%' || :query || '%')
-                       )
+                    SELECT DISTINCT z
+                    FROM ZaehlstelleEntity z JOIN z.zaehlungen zaehlung
+                    WHERE zaehlung.status IN :status
                     """,
             countQuery = """
-                    SELECT count(*)
-                    FROM {h-schema}zaehlstelle z
-                    WHERE z.nummer ILIKE '%' || :query || '%'
-                       OR z.stadtbezirk ILIKE '%' || :query || '%'
-                       OR array_to_string(z.suchwoerter, ' ') ILIKE '%' || :query || '%'
-                       OR array_to_string(z.custom_suchwoerter, ' ') ILIKE '%' || :query || '%'
-                       OR EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND (array_to_string(za.suchwoerter, ' ') ILIKE '%' || :query || '%'
-                                OR za.kreuzungsname ILIKE '%' || :query || '%'
-                                OR za.zaehlsituation ILIKE '%' || :query || '%'
-                                OR za.zaehlsituation_erweitert ILIKE '%' || :query || '%')
-                       )
-                    """,
-            nativeQuery = true
+                    SELECT COUNT(DISTINCT z.id)
+                    FROM ZaehlstelleEntity z JOIN z.zaehlungen zaehlung
+                    WHERE zaehlung.status IN :status
+                    """
     )
-    Page<ZaehlstelleEntity> suggestSearch(@Param("query") String query, Pageable pageable);
-
-    // Unterstützt die von den Services übergebenen Ausdrücke "zaehlungen.status:... OR ...".
-    @Query(
-            value = """
-                    SELECT z.*
-                    FROM {h-schema}zaehlstelle z
-                    WHERE EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND za.status = ANY (
-                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
-                              )
-                       )
-                    """,
-            countQuery = """
-                    SELECT count(*)
-                    FROM {h-schema}zaehlstelle z
-                    WHERE EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND za.status = ANY (
-                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
-                              )
-                       )
-                    """,
-            nativeQuery = true
-    )
-    Page<ZaehlstelleEntity> findAllByStatus(@Param("query") String query, Pageable pageable);
+    Page<ZaehlstelleEntity> findAllByStatusIn(@Param("status") List<Status> status, Pageable pageable);
 
 }
