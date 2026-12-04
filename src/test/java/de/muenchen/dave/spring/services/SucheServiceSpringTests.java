@@ -54,7 +54,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
@@ -108,7 +107,7 @@ public class SucheServiceSpringTests {
 
         final SearchAndFilterOptionsDTO searchAndFilterOptions = new SearchAndFilterOptionsDTO();
         searchAndFilterOptions.setSearchInZaehlstellen(true);
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of(this.createSampleData().get(0))));
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of(this.createSampleData().getFirst()));
 
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
         this.service.sucheErhebungsstellenForKarteDatenportal("Z01", searchAndFilterOptions);
@@ -117,7 +116,7 @@ public class SucheServiceSpringTests {
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(false);
         this.service.sucheErhebungsstellenForKarteDatenportal("Z01", searchAndFilterOptions);
 
-        verify(zaehlstelleIndex).suggestSearch(any(), any());
+        verify(zaehlstelleIndex).suggestSearch(any(), any(), any());
     }
 
     @Test
@@ -127,10 +126,10 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(
+        List<ZaehlstelleEntity> resultComplexSuggest = List.of(
                 this.createSampleData().get(0),
-                this.createSampleData().get(4)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
+                this.createSampleData().get(4));
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
         when(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class)).thenReturn(IndexCoordinates.of("the-index"));
         when(elasticsearchClient.search(any(SearchRequest.class), eq(CustomSuggest.class)))
                 .thenReturn(SearchResponse.of(
@@ -140,18 +139,18 @@ public class SucheServiceSpringTests {
                                 .timedOut(false)
                                 .shards(shardsBuilder -> shardsBuilder.failed(0).successful(1).total(1).failures(List.of()))
                                 .hits(hitsBuilder -> hitsBuilder.hits(List.of()))));
-        when(messstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
 
         SucheComplexSuggestsDTO dto1 = this.service.getComplexSuggest("Moo", searchAndFilterOptions, false);
         assertThat(dto1.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto1.getZaehlstellenSuggests(), containsInAnyOrder(
                 Matchers.hasProperty("id", is(ZAEHLSTELLE_1_ID.toString()))));
 
-        resultComplexSuggest = new PageImpl<>(List.of(
+        resultComplexSuggest = List.of(
                 this.createSampleData().get(0),
                 this.createSampleData().get(2),
-                this.createSampleData().get(3)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
+                this.createSampleData().get(3));
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
         SucheComplexSuggestsDTO dto2 = this.service.getComplexSuggest("7.", searchAndFilterOptions, false);
         assertThat(dto2.getZaehlstellenSuggests(), is(not(empty())));
@@ -162,8 +161,8 @@ public class SucheServiceSpringTests {
         assertThat(dto2.getZaehlungenSuggests(), is(not(empty())));
         assertThat(dto2.getZaehlungenSuggests().size(), is(equalTo(3)));
 
-        resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(2)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
+        resultComplexSuggest = List.of(this.createSampleData().get(2));
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
         SucheComplexSuggestsDTO dto3 = this.service.getComplexSuggest("7. Fo", searchAndFilterOptions, false);
         assertThat(dto3.getZaehlstellenSuggests(), is(not(empty())));
@@ -173,9 +172,9 @@ public class SucheServiceSpringTests {
         assertThat(dto3.getZaehlungenSuggests(), containsInAnyOrder(
                 Matchers.hasProperty("text", is("07.02.2008 Foop"))));
 
-        resultComplexSuggest = new PageImpl<>(List.of(
-                this.createSampleData().get(3)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
+        resultComplexSuggest = List.of(
+                this.createSampleData().get(3));
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
         SucheComplexSuggestsDTO dto5 = this.service.getComplexSuggest("13.11 Ga", searchAndFilterOptions, false);
         assertThat(dto5.getZaehlstellenSuggests(), is(not(empty())));
@@ -196,9 +195,9 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of()));
+        List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
                 false);
@@ -235,9 +234,9 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
-        when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of()));
+        List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
+        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
         when(securityContextInformationExtractorService.isAnwender()).thenReturn(true);
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
