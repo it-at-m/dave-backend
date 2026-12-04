@@ -550,7 +550,7 @@ public class ZaehlstelleIndexService {
                     pageable).toList();
             allByStatus.forEach(zaehlstelle -> {
                 zaehlstelle.getZaehlungen().forEach(zaehlung -> {
-                    if (statusAsList.contains(zaehlung.getStatus().toString())) {
+                    if (statusAsList.contains(zaehlung.getStatus())) {
                         final OpenZaehlungDTO openZaehlungDTO = this.zaehlungMapper.bean2OpenZaehlungDto(zaehlung);
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             openZaehlungDTO.setZaehlstellenNummer(zaehlstelle.getNummer());
