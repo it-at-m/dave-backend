@@ -1,7 +1,7 @@
 package de.muenchen.dave.domain.elasticsearch;
 
 import com.github.javafaker.Faker;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 
 public class KnotenarmRandomFactory {
 

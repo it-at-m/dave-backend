@@ -1,4 +1,4 @@
-package de.muenchen.dave.relational.zaehlstellen;
+package de.muenchen.dave.domain.zaehlstellen;
 
 import de.muenchen.dave.domain.enums.Bewegungsrichtung;
 import de.muenchen.dave.domain.enums.Himmelsrichtung;

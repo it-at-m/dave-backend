@@ -12,10 +12,10 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehlungDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlungVisumDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.relational.zaehlstellen.LaengsverkehrEntity;
-import de.muenchen.dave.relational.zaehlstellen.QuerungsverkehrEntity;
-import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
 import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.DaveConstants;
@@ -99,6 +99,11 @@ public abstract class ZaehlungMapper {
 
         if (dto.getLat() > 0 && dto.getLng() > 0) {
             bean.setLatitude(dto.getLat());
+            bean.setLongitude(dto.getLng());
+        }
+
+        if (dto.getPunkt() != null && dto.getPunkt().getLat() > 0 && dto.getPunkt().getLon() > 0) {
+            bean.setLatitude(dto.getPunkt().getLat());
             bean.setLongitude(dto.getPunkt().getLon());
         }
 

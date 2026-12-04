@@ -6,11 +6,12 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.pdf.templates.ZeitreihePdf;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -38,6 +39,9 @@ class FillZeitreihePdfBeanServiceSpringTest {
 
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Autowired
     private FillZeitreihePdfBeanService fillZeitreihePdfBeanService;

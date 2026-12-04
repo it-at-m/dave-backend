@@ -6,9 +6,9 @@ import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungId
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDTO;
 import de.muenchen.dave.domain.enums.AuswertungsZeitraum;
 import de.muenchen.dave.domain.enums.TagesTyp;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.geodateneai.gen.model.TagesaggregatDto;
-import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
 import de.muenchen.dave.services.messstelle.MessstelleService;
 import de.muenchen.dave.services.messstelle.Zeitraum;
 import de.muenchen.dave.util.messstelle.FahrtrichtungUtil;

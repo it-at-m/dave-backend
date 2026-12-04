@@ -17,12 +17,12 @@ import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
-import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.services.persist.BewegungsbeziehungSynchronisierungsService;
 import de.muenchen.dave.services.persist.KnotenarmSynchronisierungsService;
 import jakarta.persistence.EntityManager;
@@ -48,7 +48,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ZaehlstelleIndexService {
 
-    private final ZaehlstellenIndexRepository zaehlstelleIndex;
+    private final ZaehlstellenIRepository zaehlstelleIndex;
     private final CustomSuggestService customSuggestService;
     private final ZaehlungMapper zaehlungMapper;
     private final ZaehlstelleMapper zaehlstelleMapper;
@@ -64,7 +64,7 @@ public class ZaehlstelleIndexService {
             final ZaehlstelleMapper zaehlstelleMapper,
             final CustomSuggestService customSuggestService,
             final ZaehlungMapper zaehlungMapper,
-            final ZaehlstellenIndexRepository zaehlstelleIndex,
+            final ZaehlstellenIRepository zaehlstelleIndex,
             // @Lazy prevents circular dependency
             @Lazy final ChatMessageService messageService,
             final StadtbezirkMapper stadtbezirkMapper,
@@ -550,7 +550,7 @@ public class ZaehlstelleIndexService {
                     pageable).toList();
             allByStatus.forEach(zaehlstelle -> {
                 zaehlstelle.getZaehlungen().forEach(zaehlung -> {
-                    if (statusAsList.contains(zaehlung.getStatus())) {
+                    if (statusAsList.contains(zaehlung.getStatus().toString())) {
                         final OpenZaehlungDTO openZaehlungDTO = this.zaehlungMapper.bean2OpenZaehlungDto(zaehlung);
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             openZaehlungDTO.setZaehlstellenNummer(zaehlstelle.getNummer());

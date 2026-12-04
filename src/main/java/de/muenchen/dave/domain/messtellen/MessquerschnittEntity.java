@@ -1,4 +1,4 @@
-package de.muenchen.dave.relational.messtellen;
+package de.muenchen.dave.domain.messtellen;
 
 import de.muenchen.dave.domain.BaseEntity;
 import jakarta.persistence.Column;

@@ -8,9 +8,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.repositories.MessstellenRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 public class MessstelleIndexServiceTest {
 
     @Mock
-    private MessstellenIndexRepository messstelleIndex;
+    private MessstellenRepository messstelleIndex;
 
     private MessstelleIndexService service;
 

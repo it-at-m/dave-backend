@@ -21,15 +21,19 @@ import co.elastic.clients.elasticsearch.core.SearchResponse;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.configuration.CachingConfiguration;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
 import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.Status;
+import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -43,6 +47,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -52,7 +57,6 @@ import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -60,26 +64,41 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(
         classes = { DaveBackendApplication.class }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE" }
+                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE" }
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Slf4j
 public class SucheServiceSpringTests {
 
+    private static final UUID ZAEHLSTELLE_1_ID = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final UUID ZAEHLSTELLE_2_ID = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    private static final UUID ZAEHLSTELLE_3_ID = UUID.fromString("00000000-0000-4000-8000-000000000003");
+    private static final UUID ZAEHLSTELLE_4_ID = UUID.fromString("00000000-0000-4000-8000-000000000004");
+    private static final UUID ZAEHLSTELLE_5_ID = UUID.fromString("00000000-0000-4000-8000-000000000005");
+
     @Autowired
     SucheService service;
     @Autowired
     CacheManager cacheManager;
+    // Necessary for initialization migration beans of the test
     @MockitoBean
-    private MessstelleIndex messstelleIndex;
+    private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
+    @MockitoBean
+    private MessstelleIndex elasticsearchMessstelleIndex;
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
-    @MockitoBean
-    private ZaehlstelleIndex zaehlstelleIndex;
     @MockitoBean
     private ElasticsearchOperations elasticsearchOperations;
     @MockitoBean
     private ElasticsearchClient elasticsearchClient;
+
+    // Being tested
+    @MockitoBean
+    private MessstellenRepository messstelleIndex;
+    @MockitoBean
+    private ZaehlstellenIRepository zaehlstelleIndex;
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
     @MockitoBean
     private SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
@@ -108,7 +127,7 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<Zaehlstelle> resultComplexSuggest = new PageImpl<>(List.of(
+        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(
                 this.createSampleData().get(0),
                 this.createSampleData().get(4)));
         when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
@@ -126,7 +145,7 @@ public class SucheServiceSpringTests {
         SucheComplexSuggestsDTO dto1 = this.service.getComplexSuggest("Moo", searchAndFilterOptions, false);
         assertThat(dto1.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto1.getZaehlstellenSuggests(), containsInAnyOrder(
-                Matchers.hasProperty("id", is("01"))));
+                Matchers.hasProperty("id", is(ZAEHLSTELLE_1_ID.toString()))));
 
         resultComplexSuggest = new PageImpl<>(List.of(
                 this.createSampleData().get(0),
@@ -137,9 +156,9 @@ public class SucheServiceSpringTests {
         SucheComplexSuggestsDTO dto2 = this.service.getComplexSuggest("7.", searchAndFilterOptions, false);
         assertThat(dto2.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto2.getZaehlstellenSuggests(), containsInAnyOrder(
-                Matchers.hasProperty("id", is("01")),
-                Matchers.hasProperty("id", is("03")),
-                Matchers.hasProperty("id", is("04"))));
+                Matchers.hasProperty("id", is(ZAEHLSTELLE_1_ID.toString())),
+                Matchers.hasProperty("id", is(ZAEHLSTELLE_3_ID.toString())),
+                Matchers.hasProperty("id", is(ZAEHLSTELLE_4_ID.toString()))));
         assertThat(dto2.getZaehlungenSuggests(), is(not(empty())));
         assertThat(dto2.getZaehlungenSuggests().size(), is(equalTo(3)));
 
@@ -149,7 +168,7 @@ public class SucheServiceSpringTests {
         SucheComplexSuggestsDTO dto3 = this.service.getComplexSuggest("7. Fo", searchAndFilterOptions, false);
         assertThat(dto3.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto3.getZaehlstellenSuggests(), containsInAnyOrder(
-                Matchers.hasProperty("id", is("03"))));
+                Matchers.hasProperty("id", is(ZAEHLSTELLE_3_ID.toString()))));
         assertThat(dto3.getZaehlungenSuggests(), is(not(empty())));
         assertThat(dto3.getZaehlungenSuggests(), containsInAnyOrder(
                 Matchers.hasProperty("text", is("07.02.2008 Foop"))));
@@ -177,7 +196,7 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<Zaehlstelle> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
+        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
         when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
         when(messstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of()));
 
@@ -216,9 +235,10 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
 
-        Page<Zaehlstelle> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
+        Page<ZaehlstelleEntity> resultComplexSuggest = new PageImpl<>(List.of(this.createSampleData().get(0)));
         when(zaehlstelleIndex.suggestSearch(any(), any())).thenReturn(resultComplexSuggest);
         when(messstelleIndex.suggestSearch(any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(securityContextInformationExtractorService.isAnwender()).thenReturn(true);
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
                 false);
@@ -239,133 +259,147 @@ public class SucheServiceSpringTests {
                 .get().getZaehlartenKarte(), is(expected));
     }
 
-    private List<Zaehlstelle> createSampleData() {
+    private List<ZaehlstelleEntity> createSampleData() {
         // z1
-        Zaehlstelle z1 = new Zaehlstelle();
-        z1.setId("01");
+        ZaehlstelleEntity z1 = new ZaehlstelleEntity();
+        z1.setId(ZAEHLSTELLE_1_ID);
         z1.setNummer("Z01");
         z1.setStadtbezirk("Moosach");
-        z1.setPunkt(new GeoPoint(1, 1));
+        z1.setLongitude(1D);
+        z1.setLatitude(1D);
         z1.setSichtbarDatenportal(true);
 
-        Zaehlung z1_1 = new Zaehlung();
-        z1_1.setId("1_1");
+        ZaehlungEntity z1_1 = new ZaehlungEntity();
+        z1_1.setId(UUID.fromString("00000000-0000-4000-8000-000000000101"));
         z1_1.setProjektName("Projektz11");
         z1_1.setDatum(LocalDate.parse("2016-05-07"));
-        z1_1.setZaehlart("Q");
-        z1_1.setPunkt(new GeoPoint(1, 1));
+        z1_1.setZaehlart(Zaehlart.Q);
+        z1_1.setLongitude(1D);
+        z1_1.setLatitude(1D);
         z1_1.setSonderzaehlung(true);
-        z1_1.setStatus(Status.ACTIVE.name());
+        z1_1.setStatus(Status.ACTIVE);
         z1_1.setSuchwoerter(List.of("Moosach", "Projektz11"));
 
-        Zaehlung z1_2 = new Zaehlung();
-        z1_2.setId("1_2");
+        ZaehlungEntity z1_2 = new ZaehlungEntity();
+        z1_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000102"));
         z1_2.setProjektName("Projektz12");
         z1_2.setDatum(LocalDate.parse("2014-12-10"));
-        z1_2.setZaehlart("Q_");
-        z1_2.setPunkt(new GeoPoint(1, 2));
+        z1_2.setZaehlart(Zaehlart.Q_);
+        z1_2.setLatitude(1D);
+        z1_2.setLongitude(2D);
         z1_2.setSonderzaehlung(false);
-        z1_2.setStatus(Status.ACTIVE.name());
+        z1_2.setStatus(Status.ACTIVE);
         z1_2.setSuchwoerter(List.of("Moosach", "Projektz12"));
 
         z1.setZaehlungen(Lists.newArrayList(z1_1, z1_2));
 
         // z2
-        Zaehlstelle z2 = new Zaehlstelle();
-        z2.setId("02");
+        ZaehlstelleEntity z2 = new ZaehlstelleEntity();
+        z2.setId(ZAEHLSTELLE_2_ID);
         z2.setNummer("Z02");
         z2.setStadtbezirk("Sendling");
-        z2.setPunkt(new GeoPoint(2, 2));
+        z2.setLongitude(2D);
+        z2.setLatitude(2D);
         z2.setSichtbarDatenportal(true);
 
-        Zaehlung z2_1 = new Zaehlung();
-        z2_1.setId("2_1");
+        ZaehlungEntity z2_1 = new ZaehlungEntity();
+        z2_1.setId(UUID.fromString("00000000-0000-4000-8000-000000000201"));
         z2_1.setProjektName("Projektz21");
         z2_1.setDatum(LocalDate.parse("2003-10-20"));
-        z2_1.setZaehlart("QR");
-        z2_1.setPunkt(new GeoPoint(2, 1));
+        z2_1.setZaehlart(Zaehlart.QR);
+        z2_1.setLatitude(2D);
+        z2_1.setLongitude(1D);
         z2_1.setSonderzaehlung(false);
-        z2_1.setStatus(Status.ACTIVE.name());
+        z2_1.setStatus(Status.ACTIVE);
         z2_1.setSuchwoerter(List.of("Sendling", "Projektz21"));
 
         z2.setZaehlungen(Lists.newArrayList(z2_1));
 
         // z3
-        Zaehlstelle z3 = new Zaehlstelle();
-        z3.setId("03");
+        ZaehlstelleEntity z3 = new ZaehlstelleEntity();
+        z3.setId(ZAEHLSTELLE_3_ID);
         z3.setNummer("Z03");
         z3.setStadtbezirk("Schwabing");
-        z3.setPunkt(new GeoPoint(3, 3));
+        z3.setLatitude(3D);
+        z3.setLongitude(3D);
         z3.setSichtbarDatenportal(true);
 
-        Zaehlung z3_1 = new Zaehlung();
-        z3_1.setId("3_1");
+        ZaehlungEntity z3_1 = new ZaehlungEntity();
+        z3_1.setId(UUID.fromString("00000000-0000-4000-8000-000000000301"));
         z3_1.setProjektName("Foop");
         z3_1.setDatum(LocalDate.parse("2008-02-07"));
-        z3_1.setZaehlart("QR");
-        z3_1.setPunkt(new GeoPoint(3, 1));
+        z3_1.setZaehlart(Zaehlart.QR);
+        z3_1.setLatitude(3D);
+        z3_1.setLongitude(1D);
         z3_1.setSonderzaehlung(false);
-        z3_1.setStatus(Status.ACTIVE.name());
+        z3_1.setStatus(Status.ACTIVE);
         z3_1.setSuchwoerter(List.of("Schwabing", "Foop"));
 
-        Zaehlung z3_2 = new Zaehlung();
-        z3_2.setId("3_2");
+        ZaehlungEntity z3_2 = new ZaehlungEntity();
+        z3_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000302"));
         z3_2.setProjektName("Projektz32");
         z3_2.setDatum(LocalDate.parse("2014-06-18"));
-        z3_2.setZaehlart("QR");
-        z3_2.setPunkt(new GeoPoint(3, 2));
+        z3_2.setZaehlart(Zaehlart.QR);
+        z3_2.setLatitude(3D);
+        z3_2.setLongitude(2D);
         z3_2.setSonderzaehlung(false);
-        z3_2.setStatus(Status.ACTIVE.name());
+        z3_2.setStatus(Status.ACTIVE);
         z3_2.setSuchwoerter(List.of("Schwabing", "Projektz32"));
 
         z3.setZaehlungen(Lists.newArrayList(z3_1, z3_2));
 
         // z4
-        Zaehlstelle z4 = new Zaehlstelle();
-        z4.setId("04");
+        ZaehlstelleEntity z4 = new ZaehlstelleEntity();
+        z4.setId(ZAEHLSTELLE_4_ID);
         z4.setNummer("Z04");
         z4.setStadtbezirk("Bogenhausen");
-        z4.setPunkt(new GeoPoint(4, 4));
+        z4.setLatitude(4D);
+        z4.setLongitude(4D);
         z4.setSichtbarDatenportal(true);
 
-        Zaehlung z4_1 = new Zaehlung();
+        ZaehlungEntity z4_1 = new ZaehlungEntity();
         z4_1.setProjektName("Hans");
-        z4_1.setId("4_1");
+        z4_1.setId(UUID.fromString("00000000-0000-4000-8000-000000000401"));
         z4_1.setDatum(LocalDate.parse("2009-03-07"));
-        z4_1.setZaehlart("QR");
-        z4_1.setPunkt(new GeoPoint(4, 1));
+        z4_1.setZaehlart(Zaehlart.QR);
+        z4_1.setLatitude(4D);
+        z4_1.setLongitude(1D);
+
         z4_1.setSonderzaehlung(false);
-        z4_1.setStatus(Status.ACTIVE.name());
+        z4_1.setStatus(Status.ACTIVE);
         z4_1.setSuchwoerter(List.of("Bogenhausen", "Hans"));
 
-        Zaehlung z4_2 = new Zaehlung();
-        z4_2.setId("4_2");
+        ZaehlungEntity z4_2 = new ZaehlungEntity();
+        z4_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000402"));
         z4_2.setProjektName("Petra");
         z4_2.setDatum(LocalDate.parse("2016-08-13"));
-        z4_2.setZaehlart("QR");
-        z4_2.setPunkt(new GeoPoint(4, 2));
+        z4_2.setZaehlart(Zaehlart.QR);
+        z4_2.setLatitude(4D);
+        z4_2.setLongitude(2D);
         z4_2.setSonderzaehlung(false);
-        z4_2.setStatus(Status.ACTIVE.name());
+        z4_2.setStatus(Status.ACTIVE);
         z4_2.setSuchwoerter(List.of("Bogenhausen", "Petra"));
 
-        Zaehlung z4_3 = new Zaehlung();
-        z4_3.setId("4_3");
+        ZaehlungEntity z4_3 = new ZaehlungEntity();
+        z4_3.setId(UUID.fromString("00000000-0000-4000-8000-000000000403"));
         z4_3.setProjektName("Gabi");
         z4_3.setDatum(LocalDate.parse("2019-11-13"));
-        z4_3.setZaehlart("QR");
-        z4_3.setPunkt(new GeoPoint(4, 3));
+        z4_3.setZaehlart(Zaehlart.QR);
+        z4_3.setLatitude(4D);
+        z4_3.setLongitude(3D);
         z4_3.setSonderzaehlung(false);
-        z4_3.setStatus(Status.ACTIVE.name());
+        z4_3.setStatus(Status.ACTIVE);
         z4_3.setSuchwoerter(List.of("Bogenhausen", "Gabi"));
 
         z4.setZaehlungen(Lists.newArrayList(z4_1, z4_2, z4_3));
 
         // z5
-        Zaehlstelle z5 = new Zaehlstelle();
-        z5.setId("05");
+        ZaehlstelleEntity z5 = new ZaehlstelleEntity();
+        z5.setId(ZAEHLSTELLE_5_ID);
         z5.setNummer("Z05");
         z5.setStadtbezirk("Moosach");
-        z5.setPunkt(new GeoPoint(5, 5));
+        z5.setLatitude(5D);
+        z5.setLongitude(5D);
 
         return Lists.newArrayList(z1, z2, z3, z4, z5);
     }

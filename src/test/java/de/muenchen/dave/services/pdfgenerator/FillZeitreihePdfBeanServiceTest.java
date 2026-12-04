@@ -6,8 +6,8 @@ import static org.hamcrest.Matchers.is;
 
 import de.muenchen.dave.domain.mapper.ZeitreiheTableOptionsMapperImpl;
 import de.muenchen.dave.domain.pdf.templates.ZeitreihePdf;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.spring.services.pdfgenerator.FillPdfBeanServiceSpringTest;
 import org.junit.jupiter.api.Test;
 

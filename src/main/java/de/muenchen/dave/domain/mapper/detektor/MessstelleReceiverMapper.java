@@ -1,6 +1,5 @@
 package de.muenchen.dave.domain.mapper.detektor;
 
-import com.google.common.base.Strings;
 import de.muenchen.dave.domain.Kalendertag;
 import de.muenchen.dave.domain.UnauffaelligerTag;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
@@ -8,15 +7,14 @@ import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.mapper.FahrzeugklassenMapper;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.VerkehrsartMapper;
+import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.geodateneai.gen.model.UnauffaelligerTagDto;
-import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
-import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
 import de.muenchen.dave.services.SuchwoerterNeuUtil;
-import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -102,9 +100,7 @@ public interface MessstelleReceiverMapper {
 
         // suchwoerter_neu setzen
         final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(bean);
-        if (!Strings.isNullOrEmpty(generatedSuchwoerterNeu)) {
-            bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
-        }
+        bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
     }
 
     @AfterMapping

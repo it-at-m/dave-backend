@@ -1,8 +1,8 @@
 package de.muenchen.dave.services.messstelle;
 
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.exceptions.ResourceNotFoundException;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
+import de.muenchen.dave.repositories.MessstellenRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class MessstelleIndexService {
 
-    private final MessstellenIndexRepository messstelleIndex;
+    private final MessstellenRepository messstelleIndex;
 
     /**
      * Speichert die übergebene Messstelle, nachdem alle Messquerschnitte

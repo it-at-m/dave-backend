@@ -3,8 +3,8 @@ package de.muenchen.dave.domain.mapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;

@@ -10,8 +10,12 @@ import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.Kalendertag;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.UnauffaelligerTag;
 import de.muenchen.dave.domain.dtos.messstelle.AuffaelligeTageDTO;
+import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
+import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
+import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.services.KalendertagService;
 import de.muenchen.dave.services.messstelle.MessstelleOptionsmenuService;
 import de.muenchen.dave.services.messstelle.UnauffaelligeTageService;
@@ -41,6 +45,15 @@ class MessstelleOptionsmenuServiceTest {
 
     @Autowired
     private MessstelleOptionsmenuService messstelleOptionsmenuService;
+
+    @MockitoBean
+    private ZaehlstelleIndex zaehlstelleIndex;
+    @MockitoBean
+    private MessstelleIndex messstelleIndex;
+    @MockitoBean
+    private CustomSuggestIndex customSuggestIndex;
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Test
     public void getAuffaelligeTageForMessstelle() {

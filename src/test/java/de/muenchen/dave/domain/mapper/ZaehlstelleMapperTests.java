@@ -10,13 +10,14 @@ import static org.mockito.ArgumentMatchers.any;
 
 import com.google.common.base.Splitter;
 import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDTORandomFactory;
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.ZaehlstelleRandomFactory;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,7 +27,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Slf4j
 public class ZaehlstelleMapperTests {
@@ -50,11 +50,14 @@ public class ZaehlstelleMapperTests {
         assertThat(bean, hasProperty("stadtbezirkNummer", equalTo(dto.getStadtbezirkNummer())));
 
         assertThat(bean, hasProperty("suchwoerter", containsInAnyOrder(expected.toArray(new String[0]))));
-        assertThat(bean, hasProperty("punkt", equalTo(dto.getPunkt())));
+        assertThat(bean, hasProperty("latitude", equalTo(dto.getPunkt().getLat())));
+        assertThat(bean, hasProperty("longitude", equalTo(dto.getPunkt().getLon())));
 
         dto.setPunkt(null);
         bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkMapper);
-        assertThat(bean, hasProperty("punkt", equalTo(new GeoPoint(dto.getLat(), dto.getLng()))));
+        var punkt = new GeoPointDTOAdapter(dto.getLat(), dto.getLng());
+        assertThat(bean, hasProperty("latitude", equalTo(punkt.getLat())));
+        assertThat(bean, hasProperty("longitude", equalTo(punkt.getLon())));
 
         assertThat(bean, hasProperty("zaehlungen", notNullValue()));
         assertThat(bean.getZaehlungen().size(), equalTo(dto.getZaehlungen().size()));
@@ -72,8 +75,8 @@ public class ZaehlstelleMapperTests {
         assertThat(dto, hasProperty("nummer", equalTo(bean.getNummer())));
         assertThat(dto, hasProperty("stadtbezirkNummer", equalTo(bean.getStadtbezirkNummer())));
         assertThat(dto, hasProperty("customSuchwoerter", equalTo(bean.getCustomSuchwoerter())));
-        assertThat(dto, hasProperty("latitude", equalTo(bean.getLatitude())));
-        assertThat(dto, hasProperty("longitude", equalTo(bean.getLongitude())));
+        assertThat(dto, hasProperty("punkt", hasProperty("lat", equalTo(bean.getLatitude()))));
+        assertThat(dto, hasProperty("punkt", hasProperty("lon", equalTo(bean.getLongitude()))));
 
         assertThat(dto, hasProperty("zaehlungen", notNullValue()));
         assertThat(dto.getZaehlungen().size(), equalTo(bean.getZaehlungen().size()));

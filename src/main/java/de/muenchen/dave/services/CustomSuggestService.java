@@ -1,10 +1,10 @@
 package de.muenchen.dave.services;
 
 import de.muenchen.dave.domain.CustomSuggest;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.relational.repository.CustomSuggestRepository;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.CustomSuggestRepository;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;

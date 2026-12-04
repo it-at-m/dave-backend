@@ -8,9 +8,12 @@ import static org.hamcrest.Matchers.nullValue;
 
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.InfoMessage;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.InfoMessageDTO;
 import de.muenchen.dave.domain.relationaldb.InfoMessageRandomFactory;
-import de.muenchen.dave.relational.repository.InfoMessageRepository;
+import de.muenchen.dave.repositories.InfoMessageRepository;
+import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -29,20 +32,31 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(
         classes = { DaveBackendApplication.class }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE" }
+                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE" }
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Slf4j
 public class InfoMessageServiceTest {
 
+    // Necessary for initialization migration beans of the test
     @MockitoBean
-    private ZaehlstelleIndex zaehlstelleIndex;
+    private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
 
     @MockitoBean
-    private MessstelleIndex messstelleIndex;
+    private MessstelleIndex elasticsearchMessstelleIndex;
 
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+
+    // Being tested
+    @MockitoBean
+    private MessstellenRepository messstelleIndex;
+
+    @MockitoBean
+    private ZaehlstellenIRepository zaehlstelleIndex;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Autowired
     private InfoMessageService infoMessageService;

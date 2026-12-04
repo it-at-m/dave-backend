@@ -11,8 +11,8 @@ import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -263,28 +263,24 @@ public class SucheServiceTest {
 
     @ParameterizedTest
     @CsvSource(
-        {
-                "ACTIVE, false, true",
-                "ACTIVE, true, true",
-                "ACCOMPLISHED, false, false",
-                "ACCOMPLISHED, true, true",
-                "CREATED, false, false",
-                "CREATED, true, false",
-                "INSTRUCTED, false, false",
-                "INSTRUCTED, true, false",
-                "COUNTING, false, false",
-                "COUNTING, true, false",
-                "CORRECTION, false, false",
-                "CORRECTION, true, false",
-                "INACTIVE, false, false",
-                "INACTIVE, true, false",
-                "active, false, true",
-                "aCtIvE, true, true",
-                "accomplished, false, false",
-                "aCcOmPlIsHeD, true, true",
-                "UNKNOWN, false, false",
-                "UNKNOWN, true, false"
-        }
+            value = {
+                    "ACTIVE, false, true",
+                    "ACTIVE, true, true",
+                    "ACCOMPLISHED, false, false",
+                    "ACCOMPLISHED, true, true",
+                    "CREATED, false, false",
+                    "CREATED, true, false",
+                    "INSTRUCTED, false, false",
+                    "INSTRUCTED, true, false",
+                    "COUNTING, false, false",
+                    "COUNTING, true, false",
+                    "CORRECTION, false, false",
+                    "CORRECTION, true, false",
+                    "INACTIVE, false, false",
+                    "INACTIVE, true, false",
+                    "NULL, false, false",
+                    "NULL, true, false"
+            }, nullValues = "NULL"
     )
     public void testIsZaehlungsstatusErlaubt(final Status status, final boolean isRoleAdmin, final boolean expected) {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();

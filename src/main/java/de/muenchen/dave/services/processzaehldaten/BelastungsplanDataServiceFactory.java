@@ -1,7 +1,7 @@
 package de.muenchen.dave.services.processzaehldaten;
 
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

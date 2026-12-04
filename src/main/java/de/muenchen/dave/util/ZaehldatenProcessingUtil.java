@@ -6,7 +6,7 @@ import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zeitauswahl;
 import de.muenchen.dave.domain.enums.Zeitblock;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -108,9 +108,9 @@ public final class ZaehldatenProcessingUtil {
      * @return das Standard-OptionsDTO zur Datenextraktion.
      */
     public static OptionsDTO createHardcodedOptions(final ZaehlungEntity zaehlung) {
-        final boolean getKfz = zaehlung.getKategorien().contains(Fahrzeug.KFZ);
-        final boolean getRad = zaehlung.getKategorien().contains(Fahrzeug.RAD);
-        final boolean getFuss = zaehlung.getKategorien().contains(Fahrzeug.FUSS);
+        final boolean getKfz = zaehlung.getKategorien().contains(Fahrzeug.KFZ.toString());
+        final boolean getRad = zaehlung.getKategorien().contains(Fahrzeug.RAD.toString());
+        final boolean getFuss = zaehlung.getKategorien().contains(Fahrzeug.FUSS.toString());
 
         final var options = new OptionsDTO();
         options.setZaehldauer(zaehlung.getZaehldauer());

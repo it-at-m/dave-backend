@@ -12,9 +12,9 @@ import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDT
 import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
-import de.muenchen.dave.relational.messtellen.MessfaehigkeitEntity;
-import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
+import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.DaveConstants;
 import de.muenchen.dave.util.SuchwortUtil;

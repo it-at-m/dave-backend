@@ -80,9 +80,6 @@
                         <version>${maven-surefire-plugin.version}</version>
                         <configuration>
                             <argLine>-Dfile.encoding=${project.build.sourceEncoding} -Duser.region=DE -Duser.language=de --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED</argLine>
-                            <excludes>
-                                <exclude>**/spring/**</exclude>
-                            </excludes>
                         </configuration>
                         <dependencies>
                             <dependency>

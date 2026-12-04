@@ -1,7 +1,7 @@
 package de.muenchen.dave.domain.elasticsearch;
 
 import com.github.javafaker.Faker;
-import de.muenchen.dave.relational.zaehlstellen.VerkehrsbeziehungEntity;
+import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 
 public class VerkehrsbeziehungKreuzungRandomFactory {
 

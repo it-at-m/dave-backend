@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 import de.muenchen.dave.domain.Hochrechnungsfaktor;
 import de.muenchen.dave.domain.dtos.HochrechnungsfaktorDTO;
 import de.muenchen.dave.domain.mapper.HochrechnungsfaktorMapperImpl;
-import de.muenchen.dave.relational.repository.HochrechnungsfaktorRepository;
+import de.muenchen.dave.repositories.HochrechnungsfaktorRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 

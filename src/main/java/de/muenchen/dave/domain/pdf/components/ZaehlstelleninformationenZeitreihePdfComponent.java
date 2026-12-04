@@ -1,6 +1,6 @@
 package de.muenchen.dave.domain.pdf.components;
 
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import java.util.List;
 import lombok.Data;
 

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapperImpl;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
-import de.muenchen.dave.relational.messtellen.MessquerschnittEntity;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

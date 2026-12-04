@@ -22,7 +22,7 @@ import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -85,6 +85,13 @@ class LadeZaehldatenServiceTest {
         when(zaehldatenExtractorService.extractZeitintervalle(eq(zaehlungId), eq(Zaehlart.N), eq(options.getZeitblock().getStart()),
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet()))
                 .thenReturn(List.of(zi));
+
+        when(pkwEinheit.getPkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLastzuege()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getBusse()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getKraftraeder()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getFahrradfahrer()).thenReturn(BigDecimal.ONE);
 
         final LadeZaehldatenTableDTO result = service.ladeZaehldaten(zaehlungId, options);
 
