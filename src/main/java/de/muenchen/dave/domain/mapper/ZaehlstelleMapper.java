@@ -16,6 +16,7 @@ import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.SuchwoerterNeuUtil;
+import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Set;

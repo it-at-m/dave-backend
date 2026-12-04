@@ -1,9 +1,9 @@
 package de.muenchen.dave.services;
 
-import de.muenchen.dave.relational.messtellen.MessstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;

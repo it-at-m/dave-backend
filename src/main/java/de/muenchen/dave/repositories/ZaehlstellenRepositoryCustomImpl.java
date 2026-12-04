@@ -1,8 +1,8 @@
-package de.muenchen.dave.relational.repository;
+package de.muenchen.dave.repositories;
 
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  * IDs, anschließend wendet die Criteria API die strukturellen Filter und die Seitenauswahl an.
  */
 @Repository
-public class ZaehlstellenIndexRepositoryCustomImpl implements ZaehlstellenIndexRepositoryCustom {
+public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryCustom {
 
     private final EntityManager entityManager;
     private final String schema;
@@ -36,7 +36,7 @@ public class ZaehlstellenIndexRepositoryCustomImpl implements ZaehlstellenIndexR
      * @param entityManager EntityManager für native und Criteria-Abfragen
      * @param schema konfigurierter Schema-Name
      */
-    public ZaehlstellenIndexRepositoryCustomImpl(
+    public ZaehlstellenRepositoryCustomImpl(
             final EntityManager entityManager,
             @Value("${db.schema}") final String schema) {
         this.entityManager = entityManager;

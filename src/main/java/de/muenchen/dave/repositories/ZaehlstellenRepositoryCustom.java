@@ -1,4 +1,4 @@
-package de.muenchen.dave.relational.repository;
+package de.muenchen.dave.repositories;
 
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
