@@ -39,7 +39,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 public class ReportServiceSpringTest {
 
-        // Necessary for initialization migration beans of the test
+    // Necessary for initialization migration beans of the test
     @MockitoBean
     private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
 

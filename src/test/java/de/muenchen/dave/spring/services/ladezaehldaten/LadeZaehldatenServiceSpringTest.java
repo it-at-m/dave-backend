@@ -62,7 +62,7 @@ class LadeZaehldatenServiceSpringTest {
 
     private UUID zaehlungId;
 
-   // Necessary for initialization migration beans of the test
+    // Necessary for initialization migration beans of the test
     @MockitoBean
     private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
 
@@ -536,7 +536,7 @@ class LadeZaehldatenServiceSpringTest {
         final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(zaehlungId);
-               zaehlung.setKreisverkehr(false);
+        zaehlung.setKreisverkehr(false);
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
 
