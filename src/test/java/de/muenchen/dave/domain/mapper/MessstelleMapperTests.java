@@ -18,6 +18,7 @@ import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapperImpl;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -175,8 +176,15 @@ class MessstelleMapperTests {
         expected.setSuchwoerter(new ArrayList<>());
         expected.getSuchwoerter().addAll(SuchwortUtil.generateSuchworteOfMessstelle(bean, stadtbezirkMapper));
         expected.getSuchwoerter().addAll(updatedData.getCustomSuchwoerter());
-        expected.setCustomSuchwoerter(updatedData.getCustomSuchwoerter());
-
+        // Neue Kopie -> Wenn in MapStruct Entity und DTO dieselbe Listeninstanz referenzieren, wird dadurch auch die DTO-Liste leer
+        expected.setCustomSuchwoerter(new ArrayList<>(customSuchwoerter));
+        final MessstelleEntity suchwoerterNeuQuelle = new MessstelleEntity();
+        suchwoerterNeuQuelle.setMstId(bean.getMstId());
+        suchwoerterNeuQuelle.setName(bean.getName());
+        suchwoerterNeuQuelle.setCustomSuchwoerter(updatedData.getCustomSuchwoerter());
+        expected.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(suchwoerterNeuQuelle));
+        // Simuliert, dass DTO und Entity vor dem Update dieselbe Listeninstanz verwenden.
+        bean.setCustomSuchwoerter(new ArrayList<>(updatedData.getCustomSuchwoerter()));
         final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
         Assertions.assertThat(actual)
                 .isNotNull()
