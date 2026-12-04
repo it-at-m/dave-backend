@@ -2,7 +2,7 @@ package de.muenchen.dave.services.auswertung;
 
 import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import java.util.Comparator;
 import java.util.List;

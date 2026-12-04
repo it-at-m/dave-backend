@@ -13,8 +13,8 @@ import de.muenchen.dave.domain.pdf.assets.HeadingAsset;
 import de.muenchen.dave.domain.pdf.assets.ImageAsset;
 import de.muenchen.dave.domain.pdf.assets.PagebreakAsset;
 import de.muenchen.dave.domain.pdf.assets.TextAsset;
-import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
-import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
+import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -51,10 +51,10 @@ public class ReportServiceSpringTest {
 
     // Being tested
     @MockitoBean
-    private MessstellenIndexRepository messstelleIndex;
+    private MessstellenRepository messstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIndexRepository zaehlstelleIndex;
+    private ZaehlstellenIRepository zaehlstelleIndex;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;

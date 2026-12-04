@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.muenchen.dave.domain.BaseEntity;
 import de.muenchen.dave.domain.Hochrechnungsfaktor;
+import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
+import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;

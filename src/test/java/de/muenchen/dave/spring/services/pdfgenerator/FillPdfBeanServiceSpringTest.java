@@ -29,12 +29,12 @@ import de.muenchen.dave.domain.pdf.helper.GanglinieTableColumn;
 import de.muenchen.dave.domain.pdf.templates.DatentabellePdf;
 import de.muenchen.dave.domain.pdf.templates.DiagrammPdf;
 import de.muenchen.dave.domain.pdf.templates.GangliniePdf;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
-import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -87,10 +87,10 @@ public class FillPdfBeanServiceSpringTest {
 
     // Being tested
     @MockitoBean
-    private MessstellenIndexRepository messstelleIndex;
+    private MessstellenRepository messstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIndexRepository zaehlstelleIndex;
+    private ZaehlstellenIRepository zaehlstelleIndex;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;

@@ -21,11 +21,11 @@ import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
-import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
-import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstellenIRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -63,10 +63,10 @@ public class ZaehlstelleIndexServiceSpringTest {
 
     // Being tested
     @MockitoBean
-    private MessstellenIndexRepository messstelleIndex;
+    private MessstellenRepository messstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIndexRepository zaehlstelleIndex;
+    private ZaehlstellenIRepository zaehlstelleIndex;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;

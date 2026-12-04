@@ -1,4 +1,4 @@
-package de.muenchen.dave.relational.repository;
+package de.muenchen.dave.repositories;
 
 import de.muenchen.dave.domain.Kalendertag;
 import de.muenchen.dave.domain.enums.TagesTyp;

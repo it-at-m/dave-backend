@@ -7,7 +7,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import de.muenchen.dave.domain.dtos.BearbeiteKnotenarmDTORandomFactory;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteKnotenarmDTO;
 import de.muenchen.dave.domain.elasticsearch.KnotenarmRandomFactory;
-import de.muenchen.dave.relational.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 

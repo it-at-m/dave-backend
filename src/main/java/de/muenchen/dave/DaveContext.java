@@ -1,7 +1,7 @@
 package de.muenchen.dave;
 
 import de.muenchen.dave.domain.PkwEinheit;
-import de.muenchen.dave.relational.repository.PkwEinheitRepository;
+import de.muenchen.dave.repositories.PkwEinheitRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
