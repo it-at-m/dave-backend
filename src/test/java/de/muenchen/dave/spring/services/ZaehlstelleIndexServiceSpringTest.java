@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDTORandomFactory;
 import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDTO;
 import de.muenchen.dave.domain.dtos.OpenZaehlungDTO;
@@ -21,11 +22,13 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
+import de.muenchen.dave.relational.repository.MessstellenIndexRepository;
 import de.muenchen.dave.relational.repository.ZaehlstellenIndexRepository;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.relational.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
+import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,17 +51,28 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Slf4j
 public class ZaehlstelleIndexServiceSpringTest {
 
-    @Autowired
-    private ZaehlstelleIndexService service;
+    // Necessary for initialization migration beans of the test
+    @MockitoBean
+    private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
+
+    @MockitoBean
+    private MessstelleIndex elasticsearchMessstelleIndex;
+
+    @MockitoBean
+    private CustomSuggestIndex customSuggestIndex;
+
+    // Being tested
+    @MockitoBean
+    private MessstellenIndexRepository messstelleIndex;
 
     @MockitoBean
     private ZaehlstellenIndexRepository zaehlstelleIndex;
 
     @MockitoBean
-    private MessstelleIndex messstelleIndex;
+    private PkwEinheit pkwEinheit;
 
-    @MockitoBean
-    private CustomSuggestIndex customSuggestIndex;
+    @Autowired
+    private ZaehlstelleIndexService service;
 
     @MockitoBean
     private ZaehlstelleMapper zaehlstelleMapper;

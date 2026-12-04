@@ -15,6 +15,8 @@ import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.enums.Bewegungsrichtung;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.Himmelsrichtung;
+import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
+import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.sql.Date;
@@ -29,12 +31,23 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
 class V17MigrateZaehlstellenIntegrationTest {
+
+    // Necessary for initialization migration beans of the test
+    @MockitoBean
+    private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
+
+    @MockitoBean
+    private MessstelleIndex elasticsearchMessstelleIndex;
+
+    @MockitoBean
+    private CustomSuggestIndex customSuggestIndex;
 
     @SuppressWarnings("resource")
     @Container
