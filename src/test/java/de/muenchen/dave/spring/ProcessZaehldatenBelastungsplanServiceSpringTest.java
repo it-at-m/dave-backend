@@ -24,7 +24,7 @@ import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
@@ -67,7 +67,7 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
     private ZaehlstelleIndex zaehlstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIRepository zaehlstellenRepository;
+    private ZaehlstellenRepository zaehlstellenRepository;
 
     @MockitoBean
     private MessstelleIndex messstelleIndex;

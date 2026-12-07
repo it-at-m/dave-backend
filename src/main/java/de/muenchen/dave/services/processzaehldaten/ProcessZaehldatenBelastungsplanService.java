@@ -15,7 +15,7 @@ import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.BelastungsplanCalculator;
@@ -44,7 +44,7 @@ public class ProcessZaehldatenBelastungsplanService {
 
     private final ZeitintervallRepository zeitintervallRepository;
 
-    private final ZaehlstellenIRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstelleIndex;
 
     private final LadeZaehldatenService ladeZaehldatenService;
 

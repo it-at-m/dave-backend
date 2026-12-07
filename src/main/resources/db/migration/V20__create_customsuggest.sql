@@ -5,7 +5,7 @@ create table custom_suggest (
                                    id varchar(36) not null,
                                    name varchar(255),
                                    fkid varchar(36),
-                                   suggest varchar(255),
+                                   suggest text,
                                    primary key (id)
 );
 

@@ -10,7 +10,7 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -18,7 +18,7 @@ import org.springframework.data.domain.PageImpl;
 
 class ExternalZaehlungKoordinatenTest {
 
-    private final ZaehlstellenIRepository repository = mock(ZaehlstellenIRepository.class);
+    private final ZaehlstellenRepository repository = mock(ZaehlstellenRepository.class);
     private final ZaehlstelleMapper mapper = Mappers.getMapper(ZaehlstelleMapper.class);
     private final ZaehlstelleIndexService service = new ZaehlstelleIndexService(
             null, mapper, null, null, repository, null, null, null, null, null, null);
