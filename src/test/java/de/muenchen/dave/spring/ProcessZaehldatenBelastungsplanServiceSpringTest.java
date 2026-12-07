@@ -24,7 +24,7 @@ import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
@@ -67,7 +67,7 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
     private ZaehlstelleIndex zaehlstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIRepository zaehlstellenRepository;
+    private ZaehlstellenRepository zaehlstellenRepository;
 
     @MockitoBean
     private MessstelleIndex messstelleIndex;
@@ -141,8 +141,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
-                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName()));
+        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 
@@ -263,8 +263,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
-                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName()));
+        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(true);
 
@@ -346,8 +346,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(new HashSet<String>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
-                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 

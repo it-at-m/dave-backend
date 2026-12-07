@@ -1,11 +1,7 @@
 package de.muenchen.dave.domain.zaehlstellen;
 
 import de.muenchen.dave.domain.BaseEntity;
-import de.muenchen.dave.domain.enums.Quelle;
-import de.muenchen.dave.domain.enums.Status;
-import de.muenchen.dave.domain.enums.Wetter;
-import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.enums.Zaehldauer;
+import de.muenchen.dave.domain.enums.*;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -137,7 +133,8 @@ public class ZaehlungEntity extends BaseEntity {
     private List<String> geographie = List.of();
 
     @Column(name = "kategorien", columnDefinition = "text[]")
-    private Set<String> kategorien = Set.of();
+    @Enumerated(EnumType.STRING)
+    private Set<Fahrzeug> kategorien = Set.of();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "zaehlung_id", referencedColumnName = "id", nullable = false)

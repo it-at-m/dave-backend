@@ -13,7 +13,7 @@ import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.ZaehldatenProcessingUtil;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class AuswertungVisumService {
 
-    private final ZaehlstellenIRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstelleIndex;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
@@ -38,7 +38,7 @@ public class AuswertungVisumService {
 
     private final LadeZaehldatenService ladeZaehldatenService;
 
-    public AuswertungVisumService(final ZaehlstellenIRepository zaehlstelleIndex,
+    public AuswertungVisumService(final ZaehlstellenRepository zaehlstelleIndex,
             final ZaehlstelleMapper zaehlstelleMapper,
             final ZaehlungMapper zaehlungMapper,
             final LadeZaehldatenService ladeZaehldatenService) {

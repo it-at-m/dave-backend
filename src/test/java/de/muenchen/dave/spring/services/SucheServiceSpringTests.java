@@ -33,7 +33,7 @@ import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.MessstellenRepository;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
@@ -94,7 +94,7 @@ public class SucheServiceSpringTests {
     @MockitoBean
     private MessstellenRepository messstelleIndex;
     @MockitoBean
-    private ZaehlstellenIRepository zaehlstelleIndex;
+    private ZaehlstellenRepository zaehlstelleIndex;
     @MockitoBean
     private PkwEinheit pkwEinheit;
     @MockitoBean
