@@ -6,8 +6,11 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -149,11 +152,17 @@ public class ZaehlungEntity extends BaseEntity {
     @JoinColumn(name = "zaehlung_id", referencedColumnName = "id")
     private List<VerkehrsbeziehungEntity> verkehrsbeziehungen = new ArrayList<>();
 
-    /*
-     * Hinweis : Es gibt nur eine Entity in der Tabelle pkweinheit.
-     */
-    //    @OneToMany(mappedBy = "zaehlung", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    //    @ToString.Exclude
-    //    @EqualsAndHashCode.Exclude
-    //    private List<PkwEinheitEntity> pkwEinheiten = new ArrayList<>();
+    @Embedded
+    @AttributeOverrides(
+        {
+                @AttributeOverride(name = "pkw", column = @Column(name = "pkw_einheit_pkw")),
+                @AttributeOverride(name = "lkw", column = @Column(name = "pkw_einheit_lkw")),
+                @AttributeOverride(name = "lastzuege", column = @Column(name = "pkw_einheit_lastzuege")),
+                @AttributeOverride(name = "busse", column = @Column(name = "pkw_einheit_busse")),
+                @AttributeOverride(name = "kraftraeder", column = @Column(name = "pkw_einheit_kraftraeder")),
+                @AttributeOverride(name = "fahrradfahrer", column = @Column(name = "pkw_einheit_fahrradfahrer")),
+                @AttributeOverride(name = "fussgaenger", column = @Column(name = "pkw_einheit_fussgaenger"))
+        }
+    )
+    private EmbeddablePkwEinheit pkwEinheit;
 }

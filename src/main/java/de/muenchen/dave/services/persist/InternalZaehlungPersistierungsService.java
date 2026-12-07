@@ -99,7 +99,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
         this.sanitizationService.sanitizeBearbeiteZaehlungDto(zaehlungDto);
 
         // Setzen der PKW-Einheiten
-        if (ObjectUtils.isEmpty(zaehlungDto.getPkwEinheit())) {
+        if (zaehlungDto.getId() == null && ObjectUtils.isEmpty(zaehlungDto.getPkwEinheit())) {
             this.setYoungestPkwEinheitFromRelationalDatabase(zaehlungDto);
         }
 

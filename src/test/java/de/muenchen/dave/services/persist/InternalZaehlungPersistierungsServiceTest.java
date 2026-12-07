@@ -7,13 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.Hochrechnung;
 import de.muenchen.dave.domain.Laengsverkehr;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
+import de.muenchen.dave.domain.dtos.PkwEinheitDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.enums.Bewegungsrichtung;
 import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
 import de.muenchen.dave.domain.enums.Himmelsrichtung;
@@ -30,6 +36,8 @@ import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,6 +88,38 @@ class InternalZaehlungPersistierungsServiceTest {
     void setUp() {
         service = Mockito.spy(new InternalZaehlungPersistierungsService(indexService, zeitintervallPersistierungsService, pkwEinheitRepository,
                 zeitintervallMapper, pkwEinheitMapper, sanitizationService, authorizationService));
+    }
+
+    @Test
+    void neueZaehlungUebernimmtAktuellePkwEinheit() throws Exception {
+        final var dto = new BearbeiteZaehlungDTO();
+        dto.setKategorien(Set.of());
+        final var zaehlstelleId = UUID.randomUUID();
+        final var pkwEinheit = new PkwEinheit();
+        final var pkwEinheitDto = new PkwEinheitDTO();
+        final var zaehlung = new ZaehlungEntity();
+        when(pkwEinheitRepository.findTopByOrderByCreatedTimeDesc()).thenReturn(Optional.of(pkwEinheit));
+        when(pkwEinheitMapper.entity2bearbeiteDto(pkwEinheit)).thenReturn(pkwEinheitDto);
+        when(indexService.erstelleZaehlung(dto, zaehlstelleId)).thenReturn(zaehlung);
+
+        service.saveZaehlung(dto, zaehlstelleId);
+
+        assertSame(pkwEinheitDto, dto.getPkwEinheit());
+        verify(indexService).erstelleZaehlung(dto, zaehlstelleId);
+    }
+
+    @Test
+    void bestehendeZaehlungOhnePkwEinheitUebernimmtNichtDieAktuelleEinstellung() throws Exception {
+        final var dto = new BearbeiteZaehlungDTO();
+        dto.setId(UUID.randomUUID());
+        dto.setKategorien(Set.of());
+        final var zaehlstelleId = UUID.randomUUID();
+        when(indexService.erneuereZaehlung(dto, zaehlstelleId)).thenReturn(new ZaehlungEntity());
+
+        service.saveZaehlung(dto, zaehlstelleId);
+
+        assertNull(dto.getPkwEinheit());
+        verifyNoInteractions(pkwEinheitRepository, pkwEinheitMapper);
     }
 
     @Test

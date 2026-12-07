@@ -6,9 +6,13 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import de.muenchen.dave.domain.dtos.BearbeiteZaehlungDTORandomFactory;
 import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
+import de.muenchen.dave.domain.dtos.PkwEinheitDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
@@ -16,9 +20,11 @@ import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
 import de.muenchen.dave.util.DaveConstants;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -32,6 +38,52 @@ import org.junit.jupiter.api.Test;
 public class ZaehlungMapperTests {
 
     private final ZaehlungMapper mapper = new ZaehlungMapperImpl();
+
+    @Test
+    public void pkwEinheitWirdAlsUnabhaengigeKopieGespeichertUndZurueckgelesen() {
+        final var dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        final var pkwEinheit = new PkwEinheitDTO();
+        pkwEinheit.setPkw(new BigDecimal("1.00"));
+        pkwEinheit.setLkw(new BigDecimal("2.00"));
+        pkwEinheit.setLastzuege(new BigDecimal("4.00"));
+        pkwEinheit.setBusse(new BigDecimal("3.50"));
+        pkwEinheit.setKraftraeder(new BigDecimal("0.50"));
+        pkwEinheit.setFahrradfahrer(new BigDecimal("0.30"));
+        pkwEinheit.setFussgaenger(new BigDecimal("0.10"));
+        dto.setPkwEinheit(pkwEinheit);
+
+        final var zaehlung = mapper.bearbeiteDto2bean(dto);
+        final var zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.setLatitude(48.0);
+        zaehlstelle.setLongitude(11.0);
+        zaehlstelle.setZaehlungen(List.of(zaehlung));
+        final var zurueckgelesen = new ZaehlstelleMapperImpl()
+                .bean2bearbeiteDto(zaehlstelle, null).getZaehlungen().getFirst().getPkwEinheit();
+
+        assertEquals(pkwEinheit, zurueckgelesen);
+        assertNotSame(pkwEinheit, zurueckgelesen);
+        pkwEinheit.setPkw(BigDecimal.TEN);
+        assertEquals(new BigDecimal("1.00"), zaehlung.getPkwEinheit().getPkw());
+    }
+
+    @Test
+    public void pkwEinheitBleibtBeimUpdateOhnePkwEinheitErhalten() {
+        final var dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        final var pkwEinheit = new PkwEinheitDTO();
+        pkwEinheit.setPkw(BigDecimal.ONE);
+        dto.setPkwEinheit(pkwEinheit);
+        final var zaehlung = mapper.bearbeiteDto2bean(dto);
+
+        dto.setPkwEinheit(null);
+        mapper.updateEntity(dto, zaehlung);
+        assertEquals(BigDecimal.ONE, zaehlung.getPkwEinheit().getPkw());
+
+        pkwEinheit.setPkw(BigDecimal.TEN);
+        dto.setPkwEinheit(pkwEinheit);
+        mapper.updateEntity(dto, zaehlung);
+        assertEquals(BigDecimal.TEN, zaehlung.getPkwEinheit().getPkw());
+        assertNull(zaehlung.getPkwEinheit().getLkw());
+    }
 
     @Test
     public void testBearbeiteDto2bean() {

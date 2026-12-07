@@ -32,6 +32,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @Mapper(
@@ -59,6 +60,7 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "verkehrsbeziehungen", ignore = true)
     @Mapping(target = "laengsverkehre", ignore = true)
     @Mapping(target = "querungsverkehre", ignore = true)
+    @Mapping(target = "pkwEinheit", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     public abstract void updateEntity(
             BearbeiteZaehlungDTO dto,
             @MappingTarget ZaehlungEntity entity);
