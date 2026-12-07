@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ZaehlstellenIRepository extends JpaRepository<ZaehlstelleEntity, UUID> {
+public interface ZaehlstellenRepository extends JpaRepository<ZaehlstelleEntity, UUID> {
 
     Optional<ZaehlstelleEntity> findByNummer(String nummer);
 

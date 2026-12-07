@@ -22,7 +22,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.services.persist.BewegungsbeziehungSynchronisierungsService;
 import de.muenchen.dave.services.persist.KnotenarmSynchronisierungsService;
 import jakarta.persistence.EntityManager;
@@ -49,7 +49,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ZaehlstelleIndexService {
 
-    private final ZaehlstellenIRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstelleIndex;
     private final CustomSuggestService customSuggestService;
     private final ZaehlungMapper zaehlungMapper;
     private final ZaehlstelleMapper zaehlstelleMapper;
@@ -65,7 +65,7 @@ public class ZaehlstelleIndexService {
             final ZaehlstelleMapper zaehlstelleMapper,
             final CustomSuggestService customSuggestService,
             final ZaehlungMapper zaehlungMapper,
-            final ZaehlstellenIRepository zaehlstelleIndex,
+            final ZaehlstellenRepository zaehlstelleIndex,
             // @Lazy prevents circular dependency
             @Lazy final ChatMessageService messageService,
             final StadtbezirkMapper stadtbezirkMapper,

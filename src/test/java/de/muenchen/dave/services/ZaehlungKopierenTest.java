@@ -24,7 +24,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.repositories.HochrechnungsfaktorRepository;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.services.persist.BewegungsbeziehungSynchronisierungsService;
 import de.muenchen.dave.services.persist.KnotenarmSynchronisierungsService;
 import jakarta.persistence.EntityManager;
@@ -46,7 +46,7 @@ class ZaehlungKopierenTest {
         final var mapper = new ZaehlungMapperImpl();
         final var entityManager = mock(EntityManager.class);
         final var faktorRepository = mock(HochrechnungsfaktorRepository.class);
-        final var zaehlstellenRepository = mock(ZaehlstellenIRepository.class);
+        final var zaehlstellenRepository = mock(ZaehlstellenRepository.class);
         final var zaehlstelle = new ZaehlstelleEntity();
         final var zaehlstelleId = UUID.randomUUID();
         when(zaehlstellenRepository.findById(zaehlstelleId)).thenReturn(Optional.of(zaehlstelle));

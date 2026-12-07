@@ -2,7 +2,7 @@ package de.muenchen.dave.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DataSampleRunner implements CommandLineRunner {
 
-    private final ZaehlstellenIRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstelleIndex;
 
     @Override
     public void run(String... args) throws Exception {

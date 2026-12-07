@@ -25,7 +25,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.repositories.MessstellenRepository;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
@@ -77,7 +77,7 @@ class LadeZaehldatenServiceSpringTest {
     private MessstellenRepository messstelleIndex;
 
     @MockitoBean
-    private ZaehlstellenIRepository zaehlstelleIndex;
+    private ZaehlstellenRepository zaehlstelleIndex;
 
     @MockitoBean
     private de.muenchen.dave.domain.PkwEinheit pkwEinheit;

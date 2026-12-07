@@ -23,7 +23,7 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.MessstellenRepository;
-import de.muenchen.dave.repositories.ZaehlstellenIRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.util.DaveConstants;
 import java.time.LocalDate;
@@ -62,7 +62,7 @@ public class SucheService {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
-    private final ZaehlstellenIRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstelleIndex;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
