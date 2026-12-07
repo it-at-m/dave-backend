@@ -59,7 +59,7 @@ public class BelastungsplanDataQjsServiceTest {
         zaehldatenJeVerkehrsbeziehung.put(verkehrsbeziehung, new ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum(false, ladeZaehldatum));
 
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.QJS);
         zaehlung.setKreisverkehr(false);
 
@@ -91,7 +91,7 @@ public class BelastungsplanDataQjsServiceTest {
         options.setRadverkehr(false);
         options.setRounding(Rounding.NONE);
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.FUSS)));
         var kn1 = new KnotenarmEntity();
         kn1.setNummer(1);
         kn1.setStrassenname("Eins");

@@ -58,8 +58,8 @@ public class BelastungsplanDataDefaultServiceTest {
         zaehldatenJeVerkehrsbeziehung.put(verkehrsbeziehung, new ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum(false, ladeZaehldatum));
 
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.SV.getName(), Fahrzeug.GV.getName(), Fahrzeug.SV_P.getName(),
-                Fahrzeug.GV_P.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 
