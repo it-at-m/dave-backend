@@ -14,6 +14,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -65,6 +66,7 @@ public class CustomSuggestService {
      *
      * @param zaehlung neue zu verschlagwortende ZaehlungEntity
      */
+    @Transactional
     public void updateSuggestionsForZaehlung(final ZaehlungEntity zaehlung) {
         this.deleteAllSuggestionsByFkid(zaehlung.getId());
         this.createSuggestionsForZaehlung(zaehlung);
@@ -75,6 +77,7 @@ public class CustomSuggestService {
      *
      * @param zaehlstelle neue zu verschlagwortende ZaehlungEntity
      */
+    @Transactional
     public void updateSuggestionsForZaehlstelle(final ZaehlstelleEntity zaehlstelle) {
         this.deleteAllSuggestionsByFkid(zaehlstelle.getId());
         this.createSuggestionsForZaehlstelle(zaehlstelle);
@@ -85,6 +88,7 @@ public class CustomSuggestService {
      *
      * @param messstelle neue zu verschlagwortende Messstelle
      */
+    @Transactional
     public void updateSuggestionsForMessstelle(final MessstelleEntity messstelle) {
         this.deleteAllSuggestionsByFkid(messstelle.getId());
         this.createSuggestionsForMessstelle(messstelle);
@@ -95,6 +99,7 @@ public class CustomSuggestService {
      *
      * @param suggestFkid Fremdschlüssel
      */
+    @Transactional
     public void deleteAllSuggestionsByFkid(final UUID suggestFkid) {
         this.customSuggestRepository.deleteAllByFkid(suggestFkid);
     }

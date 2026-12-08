@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Die Klasse {@link MessstelleService} holt alle relevanten Messstellen aus MobidaM und
@@ -74,6 +75,7 @@ public class MessstelleService {
         return messstelleMapper.bean2editDto(messstelle, stadtbezirkMapper);
     }
 
+    @Transactional
     public BackendIdDTO updateMessstelle(final EditMessstelleDTO dto) {
         final MessstelleEntity actualMessstelle = messstelleIndexService.findByIdOrThrowException(dto.getId());
         final MessstelleEntity aktualisiert = messstelleMapper.updateMessstelle(actualMessstelle, dto, stadtbezirkMapper);
