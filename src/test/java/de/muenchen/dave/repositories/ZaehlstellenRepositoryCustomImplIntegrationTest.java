@@ -1,4 +1,4 @@
-package de.muenchen.dave.spring.repositories;
+package de.muenchen.dave.repositories;
 
 import static de.muenchen.dave.TestConstants.SPRING_NO_SECURITY_PROFILE;
 import static de.muenchen.dave.TestConstants.SPRING_TEST_PROFILE;
@@ -8,7 +8,6 @@ import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
-import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
