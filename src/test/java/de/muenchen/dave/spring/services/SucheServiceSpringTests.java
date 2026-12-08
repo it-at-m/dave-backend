@@ -54,7 +54,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -138,7 +137,7 @@ public class SucheServiceSpringTests {
                                 .timedOut(false)
                                 .shards(shardsBuilder -> shardsBuilder.failed(0).successful(1).total(1).failures(List.of()))
                                 .hits(hitsBuilder -> hitsBuilder.hits(List.of()))));
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
 
         SucheComplexSuggestsDTO dto1 = this.service.getComplexSuggest("Moo", searchAndFilterOptions, false);
         assertThat(dto1.getZaehlstellenSuggests(), is(not(empty())));
@@ -196,7 +195,7 @@ public class SucheServiceSpringTests {
 
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
         when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
                 false);
@@ -235,7 +234,7 @@ public class SucheServiceSpringTests {
 
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
         when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
         when(securityContextInformationExtractorService.isAnwender()).thenReturn(true);
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,

@@ -47,7 +47,7 @@ public class ZaehlstellenRepositoryCustomImplTest {
     private final CriteriaQuery<ZaehlstelleEntity> criteriaQuery = mock(CriteriaQuery.class);
     // Abfragewurzel
     private final Root<ZaehlstelleEntity> root = mock(Root.class);
-    // Pfad zu einem Attribut einer Entität
+    // Pfade zu einem Attribut einer Entität
     private final Path<Object> rootPath = mock(Path.class);
     private final Path<Object> idPath = mock(Path.class);
     private final Path<Object> stadtbezirkPath = mock(Path.class);

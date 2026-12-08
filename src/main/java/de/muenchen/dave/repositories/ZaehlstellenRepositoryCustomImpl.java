@@ -80,6 +80,7 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
         }
 
         criteriaQuery.select(zaehlstelle).where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
+
         // Übernimmt die Sortierung aus dem Pageable in die Criteria-Abfrage; bei fehlender Sortierung
         // bleibt die Datenbankreihenfolge unverändert.
         final List<Order> orders = pageable.getSort().stream()

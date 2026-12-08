@@ -49,7 +49,6 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -325,7 +324,7 @@ public class SucheService {
      * @return passende Messstellenvorschläge
      */
     private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final Page<MessstelleEntity> messstellen = this.messstelleIndex.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
+        final List<MessstelleEntity> messstellen = this.messstelleIndex.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
                         .contains(messstelle.getDetektierteVerkehrsart()))
@@ -350,7 +349,7 @@ public class SucheService {
         } else {
             final String q = this.createQueryString(query);
             log.debug("query '{}'", q);
-            messstellen = this.messstelleIndex.suggestSearch(q, searchAndFilterOptions, pageable).toList();
+            messstellen = this.messstelleIndex.suggestSearch(q, searchAndFilterOptions, pageable);
         }
         final var filteredMessstellen = messstellen.stream().filter(
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
