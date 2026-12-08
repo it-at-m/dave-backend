@@ -70,7 +70,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws DataNotFoundException beim Loeschen der ZaehlungEntity aus dem Index
      * @throws BrokenInfrastructureException beim Loeschen der ZaehlungEntity aus dem Index
      */
-    @Transactional
+    @Transactional(rollbackOn = { DataNotFoundException.class, BrokenInfrastructureException.class })
     public boolean deleteZaehlung(final UUID zaehlungId) throws DataNotFoundException, BrokenInfrastructureException {
         // Zeitintervalle zur Zaehlung löschen
         boolean isDeleted = this.zeitintervallPersistierungsService.deleteZaehlung(zaehlungId);
@@ -91,7 +91,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws BrokenInfrastructureException Beim Schreiben in den Index
      * @throws DataNotFoundException Beim Schreiben in den Index
      */
-    @Transactional(rollbackOn = DataNotFoundException.class)
+    @Transactional(rollbackOn = { DataNotFoundException.class, BrokenInfrastructureException.class })
     public BackendIdDTO saveZaehlung(final BearbeiteZaehlungDTO zaehlungDto, final UUID zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
 

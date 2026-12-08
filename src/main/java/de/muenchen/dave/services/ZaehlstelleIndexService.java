@@ -44,6 +44,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -85,6 +86,7 @@ public class ZaehlstelleIndexService {
         this.entityManager = entityManager;
     }
 
+    @Transactional(rollbackFor = { BrokenInfrastructureException.class, DataNotFoundException.class, PlausibilityException.class })
     public BackendIdDTO speichereZaehlstelle(final BearbeiteZaehlstelleDTO zaehlstelle)
             throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         final var backendIdDto = new BackendIdDTO();
@@ -128,6 +130,7 @@ public class ZaehlstelleIndexService {
      * @return ID der
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
+    @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public UUID erstelleZaehlstelle(final BearbeiteZaehlstelleDTO zdto) throws BrokenInfrastructureException {
 
         final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkMapper);
@@ -149,6 +152,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Wenn die Daten nicht geladen werden konnten
      */
+    @Transactional(rollbackFor = { BrokenInfrastructureException.class, DataNotFoundException.class })
     public UUID erneuereZaehlstelle(final BearbeiteZaehlstelleDTO zdto, final UUID zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
@@ -177,6 +181,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Bei Ladefehlern
      */
+    @Transactional(rollbackFor = { BrokenInfrastructureException.class, DataNotFoundException.class })
     public ZaehlungEntity erstelleZaehlung(final BearbeiteZaehlungDTO zdto, final UUID zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
 
@@ -213,6 +218,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Bei Ladefehlern
      */
+    @Transactional(rollbackFor = { BrokenInfrastructureException.class, DataNotFoundException.class })
     public ZaehlungEntity erneuereZaehlung(
             final BearbeiteZaehlungDTO zdto,
             final UUID zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
@@ -255,6 +261,7 @@ public class ZaehlstelleIndexService {
      * @param zaehlstelleId zur Identifikation der {@link ZaehlstelleEntity}.
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
+    @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void erneuereZaehlung(final ZaehlungEntity zl, final UUID zaehlstelleId) throws BrokenInfrastructureException {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
         if (zsto.isPresent()) {
@@ -308,6 +315,7 @@ public class ZaehlstelleIndexService {
         }
     }
 
+    @Transactional(rollbackFor = { DataNotFoundException.class, BrokenInfrastructureException.class })
     public boolean deleteZaehlung(final UUID zaehlungId) throws DataNotFoundException, BrokenInfrastructureException {
         boolean isDeleted = false;
         // ZaehlstelleEntity anhand der ZaehlungEntity laden
@@ -614,6 +622,7 @@ public class ZaehlstelleIndexService {
      * @param zaehlstelle zum Aktualisieren
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
+    @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void erneuereZaehlstelle(final ZaehlstelleEntity zaehlstelle) throws BrokenInfrastructureException {
         log.debug("erneuereZaehlstelle");
         this.updateZaehlstelleWithLetzteZaehlung(zaehlstelle);
@@ -626,6 +635,7 @@ public class ZaehlstelleIndexService {
      *
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
+    @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void updateStatusOfInstrucedZaehlungen() throws BrokenInfrastructureException {
         // Alle Zählstellen mit Zählungen im Status INSTRUCTED suchen
         final List<ZaehlstelleEntity> allByZaehlungenStatusInstructed = this.zaehlstelleIndex.findAllByZaehlungenStatus(Status.INSTRUCTED);
@@ -687,6 +697,7 @@ public class ZaehlstelleIndexService {
         return this.getZaehlungenForExternal(kennung, false).size() > 0;
     }
 
+    @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void updateStatusOfZaehlung(final UUID zaehlungId, final Status newStatus) throws BrokenInfrastructureException {
         final Optional<ZaehlstelleEntity> zaehlstelle = this.zaehlstelleIndex.findByZaehlungenId(zaehlungId);
         if (zaehlstelle.isPresent()) {

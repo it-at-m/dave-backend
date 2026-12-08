@@ -347,16 +347,15 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
                 .kategorien(source.getKategorien() == null
                         ? null
                         : source.getKategorien().stream()
-                        .filter(Objects::nonNull)
-                        .map(Fahrzeug::getName)
-                        .toList())
+                                .filter(Objects::nonNull)
+                                .map(Fahrzeug::getName)
+                                .toList())
                 .unreadMessagesMobilitaetsreferat(source.getUnreadMessagesMobilitaetsreferat())
                 .unreadMessagesDienstleister(source.getUnreadMessagesDienstleister())
                 .dienstleisterkennung(source.getDienstleisterkennung())
                 .build();
         return target;
     }
-
 
     private <T> List<T> nullSafe(final List<T> source) {
         return source == null ? List.of() : source;
