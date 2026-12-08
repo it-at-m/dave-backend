@@ -12,7 +12,6 @@ import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
-import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
@@ -43,7 +42,7 @@ public class ZaehlungMapperTests {
         assertThat(bean, hasProperty("tagesTyp", equalTo("Wochenende")));
         assertThat(bean, hasProperty("projektNummer", equalTo(dto.getProjektNummer())));
         assertThat(bean, hasProperty("projektName", equalTo(dto.getProjektName())));
-        assertThat(bean, hasProperty("kategorien", containsInAnyOrder(dto.getKategorien().stream().map(Fahrzeug::toString).toArray())));
+        assertThat(bean, hasProperty("kategorien", containsInAnyOrder(dto.getKategorien().toArray())));
         assertThat(bean, hasProperty("zaehlsituation", equalTo(dto.getZaehlsituation())));
         assertThat(bean, hasProperty("zaehlsituationErweitert", equalTo(dto.getZaehlsituationErweitert())));
         assertThat(bean, hasProperty("zaehlIntervall", equalTo(dto.getZaehlIntervall())));

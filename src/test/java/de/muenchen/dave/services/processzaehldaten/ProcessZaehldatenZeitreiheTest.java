@@ -120,9 +120,9 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setFussgaenger(45);
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
-        final Set<String> kategorien = new HashSet(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.SV_P.getName(),
-                Fahrzeug.GV.getName(), Fahrzeug.RAD.getName(), Fahrzeug.SV.getName(),
-                Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName()));
+        final Set<Fahrzeug> kategorien = new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS, Fahrzeug.GV_P, Fahrzeug.SV_P,
+                Fahrzeug.GV, Fahrzeug.RAD, Fahrzeug.SV,
+                Fahrzeug.PKW, Fahrzeug.LKW, Fahrzeug.LZ, Fahrzeug.BUS, Fahrzeug.KRAD));
 
         final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreiheDTO1 = new LadeZaehldatenZeitreiheDTO();
         ProcessZaehldatenZeitreiheService.fillLadeZaehldatenZeitreiheDTO(options, ladeZaehldatenZeitreiheDTO1,
@@ -178,8 +178,8 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
         // Kategorien ohne RAD und ohne SV_P (Schwerverkehrsanteil in Prozent fehlt)
-        final Set<String> kategorien = new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName(), Fahrzeug.GV.getName(),
-                Fahrzeug.PKW.getName(), Fahrzeug.LKW.getName(), Fahrzeug.LZ.getName(), Fahrzeug.BUS.getName(), Fahrzeug.KRAD.getName()));
+        final Set<Fahrzeug> kategorien = new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS, Fahrzeug.GV_P, Fahrzeug.GV,
+                Fahrzeug.PKW, Fahrzeug.LKW, Fahrzeug.LZ, Fahrzeug.BUS, Fahrzeug.KRAD));
 
         final LadeZaehldatenZeitreiheDTO result = new LadeZaehldatenZeitreiheDTO();
         ProcessZaehldatenZeitreiheService.fillLadeZaehldatenZeitreiheDTO(options, result,
@@ -213,7 +213,7 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
         // Kategorien ohne KFZ und ohne RAD => Gesamt muss null sein
-        final Set<String> kategorien = new HashSet<>(List.of(Fahrzeug.FUSS.getName(), Fahrzeug.GV_P.getName()));
+        final Set<Fahrzeug> kategorien = new HashSet<>(List.of(Fahrzeug.FUSS, Fahrzeug.GV_P));
 
         final LadeZaehldatenZeitreiheDTO result = new LadeZaehldatenZeitreiheDTO();
         ProcessZaehldatenZeitreiheService.fillLadeZaehldatenZeitreiheDTO(options, result,
@@ -242,7 +242,7 @@ public class ProcessZaehldatenZeitreiheTest {
         ladeZaehldatumDTO.setPkwEinheiten(100);
 
         // GV (absolute) fehlt, GV_P (prozent) ist vorhanden
-        final Set<String> kategorien = new HashSet<>(List.of(Fahrzeug.GV_P.getName()));
+        final Set<Fahrzeug> kategorien = new HashSet<>(List.of(Fahrzeug.GV_P));
 
         final LadeZaehldatenZeitreiheDTO result = new LadeZaehldatenZeitreiheDTO();
         ProcessZaehldatenZeitreiheService.fillLadeZaehldatenZeitreiheDTO(options, result,
@@ -443,7 +443,7 @@ public class ProcessZaehldatenZeitreiheTest {
         // setup
         ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setZaehlart(Zaehlart.N);
-        zaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setKreisverkehr(false);
         VerkehrsbeziehungEntity vb1 = new VerkehrsbeziehungEntity();
         vb1.setVon(1);
@@ -459,14 +459,14 @@ public class ProcessZaehldatenZeitreiheTest {
         // positive cases
         ZaehlungEntity matchingZaehlung = new ZaehlungEntity();
         matchingZaehlung.setZaehlart(Zaehlart.N);
-        matchingZaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        matchingZaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         matchingZaehlung.setKreisverkehr(false);
         matchingZaehlung.setVerkehrsbeziehungen(List.of(vb1, vb2));
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(matchingZaehlung, options, zaehlung), is(true));
 
         ZaehlungEntity nonMatchingZaehlungWithoutFuss = new ZaehlungEntity();
         nonMatchingZaehlungWithoutFuss.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlungWithoutFuss.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        nonMatchingZaehlungWithoutFuss.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         nonMatchingZaehlungWithoutFuss.setKreisverkehr(false);
         nonMatchingZaehlungWithoutFuss.setVerkehrsbeziehungen(List.of(vb1));
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(nonMatchingZaehlungWithoutFuss, options, zaehlung), is(true));
@@ -474,14 +474,14 @@ public class ProcessZaehldatenZeitreiheTest {
         // negative cases
         ZaehlungEntity nonMatchingZaehlung1 = new ZaehlungEntity();
         nonMatchingZaehlung1.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlung1.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        nonMatchingZaehlung1.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         nonMatchingZaehlung1.setKreisverkehr(false);
         nonMatchingZaehlung1.setVerkehrsbeziehungen(List.of(vb1));
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(nonMatchingZaehlung1, options, zaehlung), is(false));
 
         ZaehlungEntity nonMatchingZaehlung2 = new ZaehlungEntity();
         nonMatchingZaehlung2.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlung2.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        nonMatchingZaehlung2.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         nonMatchingZaehlung2.setKreisverkehr(false);
         VerkehrsbeziehungEntity vb3 = new VerkehrsbeziehungEntity();
         vb3.setVon(1);
@@ -491,7 +491,7 @@ public class ProcessZaehldatenZeitreiheTest {
 
         ZaehlungEntity nonMatchingZaehlung3 = new ZaehlungEntity();
         nonMatchingZaehlung3.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlung3.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        nonMatchingZaehlung3.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         nonMatchingZaehlung3.setKreisverkehr(false);
         VerkehrsbeziehungEntity vb4 = new VerkehrsbeziehungEntity();
         vb4.setVon(3);
@@ -501,7 +501,7 @@ public class ProcessZaehldatenZeitreiheTest {
 
         ZaehlungEntity nonMatchingZaehlung4 = new ZaehlungEntity();
         nonMatchingZaehlung4.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlung4.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        nonMatchingZaehlung4.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         nonMatchingZaehlung4.setKreisverkehr(false);
         VerkehrsbeziehungEntity vb5 = new VerkehrsbeziehungEntity();
         vb5.setVon(3);
@@ -515,7 +515,7 @@ public class ProcessZaehldatenZeitreiheTest {
         // setup
         ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setZaehlart(Zaehlart.N);
-        zaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        zaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         zaehlung.setKreisverkehr(false);
         VerkehrsbeziehungEntity vb1 = new VerkehrsbeziehungEntity();
         vb1.setVon(1);
@@ -531,14 +531,14 @@ public class ProcessZaehldatenZeitreiheTest {
         // positive cases
         ZaehlungEntity matchingZaehlung1 = new ZaehlungEntity();
         matchingZaehlung1.setZaehlart(Zaehlart.N);
-        matchingZaehlung1.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        matchingZaehlung1.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         matchingZaehlung1.setKreisverkehr(false);
         matchingZaehlung1.setVerkehrsbeziehungen(List.of(vb1, vb2));
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(matchingZaehlung1, options, zaehlung), is(true));
 
         ZaehlungEntity matchingZaehlung2 = new ZaehlungEntity();
         matchingZaehlung2.setZaehlart(Zaehlart.N);
-        matchingZaehlung2.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        matchingZaehlung2.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         matchingZaehlung2.setKreisverkehr(false);
         matchingZaehlung2.setVerkehrsbeziehungen(List.of(vb1));
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(matchingZaehlung2, options, zaehlung), is(true));
@@ -546,7 +546,7 @@ public class ProcessZaehldatenZeitreiheTest {
         // negative case
         ZaehlungEntity nonMatchingZaehlung = new ZaehlungEntity();
         nonMatchingZaehlung.setZaehlart(Zaehlart.N);
-        nonMatchingZaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        nonMatchingZaehlung.setKategorien(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         nonMatchingZaehlung.setKreisverkehr(false);
         nonMatchingZaehlung.setVerkehrsbeziehungen(List.of());
         assertThat(ProcessZaehldatenZeitreiheService.checkBewegungsbeziehung(nonMatchingZaehlung, options, zaehlung), is(false));

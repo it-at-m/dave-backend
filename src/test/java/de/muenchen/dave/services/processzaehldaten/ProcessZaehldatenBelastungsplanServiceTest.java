@@ -101,7 +101,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithKfzAndRadData() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.RAD));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.RAD)));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
         when(ladeZaehldatenService.extractZeitintervalle(
@@ -127,7 +127,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithKfzAndFussData() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.KFZ.getName(), Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS)));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
         when(ladeZaehldatenService.extractZeitintervalle(
@@ -153,7 +153,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussData() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
         when(ladeZaehldatenService.extractZeitintervalle(
@@ -179,7 +179,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithFussOnlyData() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.FUSS)));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
         when(ladeZaehldatenService.extractZeitintervalle(
@@ -205,7 +205,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataQjs() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<String>(List.of(Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.QJS);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -232,7 +232,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataFjs() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of((Fahrzeug.FUSS.getName()))));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of((Fahrzeug.FUSS))));
         zaehlung.setZaehlart(Zaehlart.FJS);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -259,7 +259,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataQu() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.QU);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -286,7 +286,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataQjs() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.QJS);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -314,7 +314,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataFjs() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.FJS);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -342,7 +342,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataQu() throws DataNotFoundException {
         OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
         ZaehlstelleEntity zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        ZaehlungEntity zaehlung = createTestZaehlung(new HashSet<>(List.of(Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehlart(Zaehlart.QU);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(zaehlstelleIndex.findByZaehlungenId(zaehlung.getId())).thenReturn(Optional.of(zaehlstelle));
@@ -692,7 +692,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         return zeitintervall;
     }
 
-    private ZaehlungEntity createTestZaehlung(final Set<String> fahrzeuge) {
+    private ZaehlungEntity createTestZaehlung(final Set<Fahrzeug> fahrzeuge) {
         ZaehlungEntity zaehlung = ZaehlungRandomFactory.getOne();
         zaehlung.setKreisverkehr(false);
         zaehlung.setKategorien(fahrzeuge);
