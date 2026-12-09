@@ -1,5 +1,11 @@
 package de.muenchen.dave.services;
 
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.search.CompletionSuggestOption;
+import co.elastic.clients.elasticsearch.core.search.CompletionSuggester;
+import co.elastic.clients.elasticsearch.core.search.FieldSuggester;
+import co.elastic.clients.elasticsearch.core.search.Suggester;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.configuration.CachingConfiguration;
 import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
@@ -12,6 +18,7 @@ import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
+import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
@@ -28,14 +35,7 @@ import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.util.DaveConstants;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.UUID;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,6 +51,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -62,11 +63,11 @@ public class SucheService {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
-    private final ZaehlstellenRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstellenRepository;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
-    private final MessstellenRepository messstelleIndex;
+    private final MessstellenRepository messstellenRepository;
 
     private final MessstelleMapper messstelleMapper;
 
@@ -75,6 +76,10 @@ public class SucheService {
     private final SucheMapper sucheMapper;
 
     private final StadtbezirkMapper stadtbezirkMapper;
+
+    private final ElasticsearchClient elasticsearchClient;
+
+    private final ElasticsearchOperations elasticsearchOperations;
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
@@ -167,7 +172,7 @@ public class SucheService {
 
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
             // Zählstellen
-            final Page<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, PageRequest.of(0, 3));
+            final Page<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, PageRequest.of(0, 3));
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen.toList(), isForAdminportal)
@@ -293,14 +298,14 @@ public class SucheService {
         final List<ZaehlstelleEntity> zaehlstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
-            zaehlstellen = this.zaehlstelleIndex.findAll();
+            zaehlstellen = this.zaehlstellenRepository.findAll();
         } else {
             if (this.isDatumsbereichSuche(query)) {
                 final String[] words = query.split(StringUtils.SPACE);
                 final LocalDate startDate = this.getLocalDateOfString(words[1]);
                 final LocalDate endDate = this.getLocalDateOfString(words[3]);
                 // Extraktion aller Zählstellen welche Zählungen im Zeitraum gegeben in der Suchquery besitzen.
-                zaehlstellen = this.zaehlstelleIndex.findAll()
+                zaehlstellen = this.zaehlstellenRepository.findAll()
                         .stream()
                         .filter(zaehlstelle -> zaehlstelle.getZaehlungen()
                                 .stream()
@@ -309,7 +314,7 @@ public class SucheService {
                         .toList();
             } else {
                 final String q = this.createQueryString(query);
-                zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, pageable).toList();
+                zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, pageable).toList();
             }
         }
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
@@ -324,7 +329,7 @@ public class SucheService {
      * @return passende Messstellenvorschläge
      */
     private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final Page<MessstelleEntity> messstellen = this.messstelleIndex.suggestSearch(query, PageRequest.of(0, 3));
+        final Page<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
                         .contains(messstelle.getDetektierteVerkehrsart()))
@@ -345,11 +350,11 @@ public class SucheService {
         final List<MessstelleEntity> messstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
-            messstellen = this.messstelleIndex.findAll();
+            messstellen = this.messstellenRepository.findAll();
         } else {
             final String q = this.createQueryString(query);
             log.debug("query '{}'", q);
-            messstellen = this.messstelleIndex.suggestSearch(q, pageable).toList();
+            messstellen = this.messstellenRepository.suggestSearch(q, pageable).toList();
         }
         final var filteredMessstellen = messstellen.stream().filter(
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
@@ -484,9 +489,9 @@ public class SucheService {
 
     /**
      * Holt die Suggestions passend zur Query.
-     *
+     * <p>
      * Es findet die Verwendung des Completion Suggester Anwendung:
-     * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester
+     * <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester">...</a>
      *
      * @param q text
      * @return Liste an Vorschlaegen
@@ -506,73 +511,57 @@ public class SucheService {
                 .collect(Collectors.joining(StringUtils.SPACE))
                 .concat(StringUtils.SPACE);
 
-        return List.of(new SucheWordSuggestDTO("Postgres search not implemented yet"));
+        /*
+         * Erstellen der Query:
+         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
+         */
+        final var completionSuggester = new CompletionSuggester.Builder()
+                .field("suggest")
+                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
+                .skipDuplicates(true)
+                .size(3)
+                .build();
+        final var fieldSuggester = new FieldSuggester.Builder()
+                .prefix(query)
+                .completion(completionSuggester)
+                .build();
+        final var suggester = new Suggester.Builder()
+                .suggesters("zaehlstelle-suggest", fieldSuggester)
+                .build();
+        final var searchRequest = new SearchRequest.Builder()
+                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
+                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
+                .suggest(suggester)
+                .build();
 
-        //        final String[] splittedWords = q.split(StringUtils.SPACE);
-        //        final String query = splittedWords[splittedWords.length - 1];
-        //        final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
-        //        final String prefix = Stream.of(wordsForPrefix)
-        //                /*
-        //                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-        //                 * und dann entsprechend aufbereitet, dass damit
-        //                 * gesucht werden kann.
-        //                 */
-        //                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-        //                .collect(Collectors.joining(StringUtils.SPACE))
-        //                .concat(StringUtils.SPACE);
-        //
-        //        /*
-        //         * Erstellen der Query:
-        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-        //         */
-        //        final var completionSuggester = new CompletionSuggester.Builder()
-        //                .field("suggest")
-        //                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
-        //                .skipDuplicates(true)
-        //                .size(3)
-        //                .build();
-        //        final var fieldSuggester = new FieldSuggester.Builder()
-        //                .prefix(query)
-        //                .completion(completionSuggester)
-        //                .build();
-        //        final var suggester = new Suggester.Builder()
-        //                .suggesters("zaehlstelle-suggest", fieldSuggester)
-        //                .build();
-        //        final var searchRequest = new SearchRequest.Builder()
-        //                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
-        //                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
-        //                .suggest(suggester)
-        //                .build();
-        //
-        //        /*
-        //         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
-        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-        //         *
-        //         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
-        //         * Completion-Suggester ab.
-        //         */
-        //        return elasticsearchClient
-        //                .search(searchRequest, CustomSuggest.class)
-        //                .suggest()
-        //                .values()
-        //                .stream()
-        //                .filter(CollectionUtils::isNotEmpty)
-        //                .flatMap(Collection::stream)
-        //                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
-        //                .map(CompletionSuggestOption::text)
-        //                .filter(StringUtils::isNotEmpty)
-        //                .filter(suggestedText -> {
-        //                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
-        //                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
-        //                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
-        //                        return suggestedDate.isAfter(prefixDate);
-        //                    }
-        //                    return true;
-        //                })
-        //                .map(suggestedText -> prefix + suggestedText)
-        //                .map(SucheWordSuggestDTO::new)
-        //                .toList();
-
+        /*
+         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
+         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
+         *
+         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
+         * Completion-Suggester ab.
+         */
+        return elasticsearchClient
+                .search(searchRequest, CustomSuggest.class)
+                .suggest()
+                .values()
+                .stream()
+                .filter(CollectionUtils::isNotEmpty)
+                .flatMap(Collection::stream)
+                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
+                .map(CompletionSuggestOption::text)
+                .filter(StringUtils::isNotEmpty)
+                .filter(suggestedText -> {
+                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
+                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
+                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
+                        return suggestedDate.isAfter(prefixDate);
+                    }
+                    return true;
+                })
+                .map(suggestedText -> prefix + suggestedText)
+                .map(SucheWordSuggestDTO::new)
+                .toList();
     }
 
     /**
