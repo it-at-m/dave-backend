@@ -16,6 +16,7 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -60,6 +61,7 @@ class MessstelleReceiverMapperTests {
         expected.setSichtbarDatenportal(false);
         expected.setGeprueft(false);
         expected.setSuchwoerter(new ArrayList<>());
+        expected.setSuchwoerterNeu(dto.getMstId() + " " + dto.getName());
         expected.setHersteller(dto.getHersteller());
         expected.setFahrzeugklasse(new FahrzeugklassenMapperImpl().map(dto.getFahrzeugklasse()));
         expected.setDetektierteVerkehrsart(new VerkehrsartMapperImpl().map(dto.getDetektierteVerkehrsart()));
@@ -155,6 +157,11 @@ class MessstelleReceiverMapperTests {
         if (CollectionUtils.isNotEmpty(stadtbezirke) && stadtbezirke.size() > 1) {
             expected.getSuchwoerter().add(stadtbezirk);
         }
+        var tmpMst = new MessstelleEntity();
+        tmpMst.setMstId(updatedData.getMstId());
+        tmpMst.setName(updatedData.getName());
+        tmpMst.setCustomSuchwoerter(bean.getCustomSuchwoerter());
+        expected.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(tmpMst));
         expected.setMessfaehigkeiten(this.mapper.createMessfaehigkeit(updatedData.getMessfaehigkeiten()));
         expected.setDatumLetztePlausibleMessung(updatedData.getDatumLetztePlausibleMessung());
 
