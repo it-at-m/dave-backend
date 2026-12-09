@@ -39,6 +39,7 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -147,13 +148,14 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
         zeitintervall.setZaehlungId(zaehlung.getId());
 
         // Setzen der Bewegungsbeziehungs-Id in Zeitintervall
-        this.getBewegungsbeziehungFromBearbeiteBewegungsbeziehungDto(zaehlung, bearbeiteBewegungsbeziehung)
-                .ifPresent(bewegungsbeziehung -> zeitintervall.setBewegungsbeziehungId(bewegungsbeziehung.getId()));
+        final var bewegungsbeziehung = this.getBewegungsbeziehungFromBearbeiteBewegungsbeziehungDto(zaehlung, bearbeiteBewegungsbeziehung)
+                .orElseThrow(() -> new IllegalArgumentException("Bewegungsbeziehung nicht in der Zählung gefunden"));
+        zeitintervall.setBewegungsbeziehungId(bewegungsbeziehung.getId());
 
         // Setzen der Hochrechnug in Zeitintervall
         final Hochrechnung hochrechnung = this.createHochrechnung(
                 zeitintervall,
-                bearbeiteBewegungsbeziehung.getHochrechnungsfaktor(),
+                bewegungsbeziehung.getHochrechnungsfaktor() == null ? null : bewegungsbeziehung.getHochrechnungsfaktor().asDto(),
                 String.valueOf(zaehlung.getZaehldauer()));
         zeitintervall.setHochrechnung(hochrechnung);
 
@@ -197,6 +199,12 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
             final BearbeiteBewegungsbeziehungDTO bearbeiteBewegungsbeziehung) {
 
         final var zaehlart = zaehlung.getZaehlart();
+        if (StringUtils.isNotBlank(bearbeiteBewegungsbeziehung.getId())) {
+            final var id = UUID.fromString(bearbeiteBewegungsbeziehung.getId());
+            return getAllBewegungsbeziehungenFromZaehlung(zaehlung).stream()
+                    .filter(bewegungsbeziehung -> id.equals(bewegungsbeziehung.getId()))
+                    .findFirst();
+        }
         return getAllBewegungsbeziehungenFromZaehlung(zaehlung)
                 .stream()
                 .filter(bewegungsbeziehung -> this.isSameBewegungsbeziehung(zaehlart, bearbeiteBewegungsbeziehung, bewegungsbeziehung))

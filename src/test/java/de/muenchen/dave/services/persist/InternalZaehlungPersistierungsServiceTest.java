@@ -145,6 +145,21 @@ class InternalZaehlungPersistierungsServiceTest {
     }
 
     @Test
+    void beziehungsIdHatVorrangVorGleichenMerkmalen() {
+        final var zaehlung = new ZaehlungEntity();
+        zaehlung.setZaehlart(Zaehlart.N);
+        final var erste = new VerkehrsbeziehungEntity();
+        erste.setId(UUID.randomUUID());
+        final var zweite = new VerkehrsbeziehungEntity();
+        zweite.setId(UUID.randomUUID());
+        zaehlung.setVerkehrsbeziehungen(List.of(erste, zweite));
+        final var dto = new BearbeiteVerkehrsbeziehungDTO();
+        dto.setId(zweite.getId().toString());
+
+        assertSame(zweite, service.getBewegungsbeziehungFromBearbeiteBewegungsbeziehungDto(zaehlung, dto).orElseThrow());
+    }
+
+    @Test
     void testGetBewegungsbeziehungFromBearbeiteBewegungsbeziehungDto_NoMatch() {
         final var zaehlung = new ZaehlungEntity();
         // Zaehlart setzen, damit die Methode weiß, nach QU zu suchen
