@@ -22,12 +22,10 @@ import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.CustomSuggestRepository;
 import de.muenchen.dave.repositories.MessstellenRepository;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import de.muenchen.dave.util.DaveConstants;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -36,11 +34,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
@@ -57,15 +52,13 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class SucheService {
 
-    private static final Pattern DE_DATE = Pattern.compile("\\d{1,2}[.]\\d{0,2}[.]{0,1}\\d{0,4}");
-
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
-
     private final ZaehlstellenRepository zaehlstellenRepository;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
     private final MessstellenRepository messstellenRepository;
+
+    private final CustomSuggestRepository customSuggestRepository;
 
     private final MessstelleMapper messstelleMapper;
 
@@ -197,7 +190,7 @@ public class SucheService {
         }
 
         // Wörter
-        dto.setWordSuggests(this.getSuggestions(query));
+        dto.setWordSuggests(this.getWordSuggestions(query));
 
         if (searchAndFilterOptions.isSearchInMessstellen()) {
             // Messstellen
@@ -280,9 +273,8 @@ public class SucheService {
     }
 
     /**
-     * Sucht Zählstellen für die Karte per Volltext oder Datumsbereich und filtert ihre Zählungen
-     * abhängig
-     * von Portal und Benutzerrolle.
+     * Sucht Zählstellen für die Karte per Volltext und filtert ihre Zählungen
+     * abhängig von Portal und Benutzerrolle.
      *
      * @param query Suchanfrage; bei leerer Anfrage werden alle Zählstellen berücksichtigt
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
@@ -295,22 +287,8 @@ public class SucheService {
         if (StringUtils.isEmpty(query)) {
             zaehlstellen = this.zaehlstellenRepository.findAll();
         } else {
-            if (this.isDatumsbereichSuche(query)) {
-                final String[] words = query.split(StringUtils.SPACE);
-                final LocalDate startDate = this.getLocalDateOfString(words[1]);
-                final LocalDate endDate = this.getLocalDateOfString(words[3]);
-                // Extraktion aller Zählstellen welche Zählungen im Zeitraum gegeben in der Suchquery besitzen.
-                zaehlstellen = this.zaehlstellenRepository.findAll()
-                        .stream()
-                        .filter(zaehlstelle -> zaehlstelle.getZaehlungen()
-                                .stream()
-                                .anyMatch(zaehlung -> this.isDateEqualOrAfter(zaehlung.getDatum(), startDate)
-                                        && this.isDateEqualOrBefore(zaehlung.getDatum(), endDate)))
-                        .toList();
-            } else {
-                final String q = this.createQueryString(query);
-                zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
-            }
+            final String q = this.createQueryString(query);
+            zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         }
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
     }
@@ -355,43 +333,6 @@ public class SucheService {
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
                 .toList();
         return sucheMapper.messstelleToMessstelleKarteDTO(filteredMessstellen, stadtbezirkMapper);
-    }
-
-    private boolean isDateEqualOrAfter(final LocalDate datum, final LocalDate datumAfter) {
-        return datum.isEqual(datumAfter) || datum.isAfter(datumAfter);
-    }
-
-    private boolean isDateEqualOrBefore(final LocalDate datum, final LocalDate datumBefore) {
-        return datum.isBefore(datumBefore) || datum.isEqual(datumBefore);
-    }
-
-    /**
-     * Hilfmethode, um zu testen, ob es sich um eine Suche nach einem Datumsbereich handelt. Kriterien:
-     * - Exakt 4 Suchbegriffe enthalten
-     * - 'von' und 'bis' müssen enthalten sein
-     * - 'von' ist Begriff 1, 'bis' ist Begriff 3
-     * - Begriffe 2 und 4 sind ein Datum
-     *
-     * @param query Suchanfrage
-     * @return true/false
-     */
-    private boolean isDatumsbereichSuche(final String query) {
-        final String[] split = query.trim().split(StringUtils.SPACE);
-        if (query.contains("von") && query.contains("bis") && split.length == 4) {
-            return split[0].trim().equalsIgnoreCase("von") && split[2].trim().equalsIgnoreCase("bis") && this.isDate(split[1]) && this.isDate(split[3]);
-        }
-        return false;
-    }
-
-    /**
-     * Wandelt einen String der Form dd.MM.YYYY in ein Localdate an
-     *
-     * @param dateAsString Datum als String
-     * @return LocalDate
-     */
-    private LocalDate getLocalDateOfString(final String dateAsString) {
-        final String[] splitted = this.cleanseDateAndReturnIfWordIsDateOrJustReturnWord(dateAsString).split("\\.");
-        return LocalDate.of(Integer.parseInt(splitted[2]), Integer.parseInt(splitted[1]), Integer.parseInt(splitted[0]));
     }
 
     /**
@@ -488,108 +429,25 @@ public class SucheService {
      * @param q text
      * @return Liste an Vorschlaegen
      */
-    @SneakyThrows
-    private List<SucheWordSuggestDTO> getSuggestions(final String q) {
+    private List<SucheWordSuggestDTO> getWordSuggestions(final String q) {
         final String[] splittedWords = q.split(StringUtils.SPACE);
         final String query = splittedWords[splittedWords.length - 1];
         final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
-        final String prefix = Stream.of(wordsForPrefix)
-                /*
-                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-                 * und dann entsprechend aufbereitet, dass damit
-                 * gesucht werden kann.
-                 */
-                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-                .collect(Collectors.joining(StringUtils.SPACE))
+        final String prefix = String.join(StringUtils.SPACE, wordsForPrefix)
                 .concat(StringUtils.SPACE);
 
-        // TODO
-        return List.of(new SucheWordSuggestDTO("Postgres search not implemented yet"));
+        final String escapedQuery = query
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
 
-        //        final String[] splittedWords = q.split(StringUtils.SPACE);
-        //        final String query = splittedWords[splittedWords.length - 1];
-        //        final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
-        //        final String prefix = Stream.of(wordsForPrefix)
-        //                /*
-        //                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-        //                 * und dann entsprechend aufbereitet, dass damit
-        //                 * gesucht werden kann.
-        //                 */
-        //                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-        //                .collect(Collectors.joining(StringUtils.SPACE))
-        //                .concat(StringUtils.SPACE);
-        //
-        //        /*
-        //         * Erstellen der Query:
-        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-        //         */
-        //        final var completionSuggester = new CompletionSuggester.Builder()
-        //                .field("suggest")
-        //                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
-        //                .skipDuplicates(true)
-        //                .size(3)
-        //                .build();
-        //        final var fieldSuggester = new FieldSuggester.Builder()
-        //                .prefix(query)
-        //                .completion(completionSuggester)
-        //                .build();
-        //        final var suggester = new Suggester.Builder()
-        //                .suggesters("zaehlstelle-suggest", fieldSuggester)
-        //                .build();
-        //        final var searchRequest = new SearchRequest.Builder()
-        //                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
-        //                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
-        //                .suggest(suggester)
-        //                .build();
-        //
-        //        /*
-        //         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
-        //         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-        //         *
-        //         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
-        //         * Completion-Suggester ab.
-        //         */
-        //        return elasticsearchClient
-        //                .search(searchRequest, CustomSuggest.class)
-        //                .suggest()
-        //                .values()
-        //                .stream()
-        //                .filter(CollectionUtils::isNotEmpty)
-        //                .flatMap(Collection::stream)
-        //                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
-        //                .map(CompletionSuggestOption::text)
-        //                .filter(StringUtils::isNotEmpty)
-        //                .filter(suggestedText -> {
-        //                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
-        //                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
-        //                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
-        //                        return suggestedDate.isAfter(prefixDate);
-        //                    }
-        //                    return true;
-        //                })
-        //                .map(suggestedText -> prefix + suggestedText)
-        //                .map(SucheWordSuggestDTO::new)
-        //                .toList();
+        return this.customSuggestRepository.findSuggestionsStartingWith(escapedQuery, PageRequest.of(0, 3))
+                .stream()
+                .filter(StringUtils::isNotEmpty)
+                .map(suggestedText -> prefix + suggestedText)
+                .map(SucheWordSuggestDTO::new)
+                .toList();
 
-    }
-
-    /**
-     * Hilfmethode, um zu testen, ob es sich um eine Suggestion nach einem Datumsbereich handelt.
-     * Kriterien:
-     * - Exakt 3 Suchbegriffe enthalten
-     * - 'von' und 'bis' müssen enthalten sein
-     * - 'von' ist Begriff 1, 'bis' ist Begriff 3
-     * - Begriffe 2 ist ein Datum
-     *
-     * @param query Suchanfrage
-     * @return true/false
-     */
-    private boolean isDatumsbereichSuggestion(final String query) {
-        final String[] split = query.trim().split(StringUtils.SPACE);
-        if (query.contains("von") && query.contains("bis") && split.length == 3) {
-            return split[0].trim().equalsIgnoreCase("von") && split[2].trim().equalsIgnoreCase("bis") && this.isDate(split[1]);
-        }
-        return false;
     }
 
     /**
@@ -609,9 +467,8 @@ public class SucheService {
 
     /**
      * Check die Zählstelle, ob sich darin Zählungen befinden, die direkt angezeigt werden können. Im
-     * ersten Schritt werden hierfür das Datum und der
-     * Projektname hergenommen. Bei Bedarf können diese zwei Parameter auch durch weitere Attrubute
-     * erweitert werden.
+     * ersten Schritt werden hierfür Projektname hergenommen. Bei Bedarf kann der Parameter
+     * auch durch weitere Attrubute erweitert werden.
      *
      * @param zaehlstelle zu pruefen
      * @param query Suchwoerter
@@ -639,9 +496,8 @@ public class SucheService {
      */
     public boolean filterZaehlung(final List<String> words, final ZaehlungEntity z) {
         final Optional<String> finding = words.stream()
-                .filter(
-                        w -> z.getDatum().format(DATE_TIME_FORMATTER).startsWith(this.cleanseDateAndReturnIfWordIsDateOrJustReturnWord(w)) ||
-                                z.getSuchwoerter().stream().anyMatch(s -> StringUtils.startsWithIgnoreCase(s, w)))
+                .filter(w -> z.getSuchwoerter().stream()
+                        .anyMatch(suchwort -> StringUtils.startsWithIgnoreCase(suchwort, w)))
                 .findAny();
         return finding.isPresent();
     }
@@ -657,64 +513,9 @@ public class SucheService {
     public String createQueryString(final String query) {
         final var wildcard = "* ";
         final String[] words = query.split(StringUtils.SPACE);
-        return Stream.of(words)
-                /*
-                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-                 * und dann entsprechend aufbereitet, dass damit
-                 * gesucht werden kann.
-                 */
-                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-                .collect(Collectors.joining(wildcard))
+        return String.join(wildcard, words)
                 .concat(wildcard)
                 .trim();
-    }
-
-    /**
-     * Checkt, ob ein Suchstring ein Datum ist.
-     *
-     * @param x Suchstring
-     * @return Datum oder nicht
-     */
-    public boolean isDate(final String x) {
-        return DE_DATE.matcher(x).matches();
-    }
-
-    /**
-     * Fügt in ein Datum führende Nullen ein und ergänzt das Jahr ggf. um die Tausender. Wenn es sich
-     * nicht um ein Datum handelt, dann wird einfach der String
-     * wieder zurück gegeben.
-     *
-     * @param word Suchwort
-     * @return korrigiertes Datum oder ursprüngliches Wort
-     */
-    public String cleanseDateAndReturnIfWordIsDateOrJustReturnWord(final String word) {
-
-        if (this.isDate(word)) {
-            final String[] x = word.split("\\.");
-            final StringBuilder result = new StringBuilder();
-
-            if (x.length > 0) {
-                final String d = x[0].length() < 2 ? 0 + x[0] : x[0];
-                result.append(d).append(".");
-            }
-
-            if (x.length > 1) {
-                final String m = x[1].length() < 2 ? 0 + x[1] : x[1];
-                result.append(m).append(".");
-            }
-
-            if (x.length > 2) {
-                int yearPrefix = 20;
-                if (Integer.parseInt(x[2]) > 88) {
-                    yearPrefix = 19;
-                }
-                final String y = x[2].length() < 4 ? yearPrefix + x[2] : x[2];
-                result.append(y);
-            }
-            return result.toString();
-        } else {
-            return word;
-        }
     }
 
     /**

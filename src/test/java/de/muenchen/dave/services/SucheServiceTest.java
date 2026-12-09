@@ -5,14 +5,21 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.sameInstance;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.google.common.collect.Lists;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.CustomSuggestRepository;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,11 +34,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.data.domain.PageRequest;
 
 @Slf4j
 public class SucheServiceTest {
 
     private final SucheService service = new SucheService(
+            null,
             null,
             null,
             null,
@@ -90,55 +99,39 @@ public class SucheServiceTest {
     }
 
     @Test
-    public void testIsDate() {
-        assertThat(this.service.isDate("01.01.01"), is(true));
-        assertThat(this.service.isDate("01.01.2001"), is(true));
-        assertThat(this.service.isDate("01.1.01"), is(true));
-        assertThat(this.service.isDate("01.1.2001"), is(true));
-        assertThat(this.service.isDate("1.01.01"), is(true));
-        assertThat(this.service.isDate("1.01.2001"), is(true));
-        assertThat(this.service.isDate("1.1.01"), is(true));
-        assertThat(this.service.isDate("1.1.2001"), is(true));
-
-        assertThat(this.service.isDate("1.1.2011"), is(true));
-        assertThat(this.service.isDate("1.12.11"), is(true));
-        assertThat(this.service.isDate("Datum"), is(false));
-    }
-
-    @Test
     public void testCreateQueryString() {
         assertThat(this.service.createQueryString("foo bar"), is(equalTo("foo* bar*")));
-        assertThat(this.service.createQueryString("foo bar 1.12"), is(equalTo("foo* bar* 01.12.*")));
+        assertThat(this.service.createQueryString("foo bar 112"), is(equalTo("foo* bar* 112*")));
     }
 
     @Test
-    public void testCleanseDateAndReturnIfWordIsDateOrJustReturnWord() {
-        String d1 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("12.1.16");
-        assertThat(d1, is(equalTo("12.01.2016")));
+    public void testGetWordSuggestions() {
+        final CustomSuggestRepository customSuggestRepository = mock(CustomSuggestRepository.class);
+        when(customSuggestRepository.findSuggestionsStartingWith(eq("Mar"), eq(PageRequest.of(0, 3))))
+                .thenReturn(List.of("Marienplatz", "Mariahilfplatz"));
+        final SucheService sucheService = new SucheService(
+                null,
+                null,
+                null,
+                customSuggestRepository,
+                null,
+                null,
+                null,
+                null,
+                null);
 
-        String d2 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("foo");
-        assertThat(d2, is(equalTo("foo")));
+        final var suggestions = sucheService.getComplexSuggest("München Mar", new SearchAndFilterOptionsDTO(), false)
+                .getWordSuggests();
 
-        String d3 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("12.3");
-        assertThat(d3, is(equalTo("12.03.")));
-
-        String d4 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("12");
-        assertThat(d4, is(equalTo("12")));
-
-        String d5 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("1");
-        assertThat(d5, is(equalTo("1")));
-
-        String d6 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("3.");
-        assertThat(d6, is(equalTo("03.")));
-
-        String d7 = this.service.cleanseDateAndReturnIfWordIsDateOrJustReturnWord("12.1.90");
-        assertThat(d7, is(equalTo("12.01.1990")));
+        assertThat(suggestions, is(List.of(
+                new SucheWordSuggestDTO("München Marienplatz"),
+                new SucheWordSuggestDTO("München Mariahilfplatz"))));
+        verify(customSuggestRepository).findSuggestionsStartingWith("Mar", PageRequest.of(0, 3));
     }
 
     @Test
     public void testFilterZaehlung() {
         ZaehlungEntity z1 = new ZaehlungEntity();
-        z1.setDatum(LocalDate.parse("2017-04-03"));
         z1.setProjektName("Foobla");
         z1.setWetter(Wetter.SUNNY);
         z1.setGeographie(List.of());
@@ -147,14 +140,9 @@ public class SucheServiceTest {
         ArrayList<String> w1 = Lists.newArrayList("Moosach", "Foo");
         assertThat(this.service.filterZaehlung(w1, z1), is(true));
 
-        ArrayList<String> w2 = Lists.newArrayList("Moosach", "Bar", "3.");
-        assertThat(this.service.filterZaehlung(w2, z1), is(true));
+        ArrayList<String> w2 = Lists.newArrayList("Moosach", "Bar");
+        assertThat(this.service.filterZaehlung(w2, z1), is(false));
 
-        ArrayList<String> w3 = Lists.newArrayList("Moosach", "Bar", "3");
-        assertThat(this.service.filterZaehlung(w3, z1), is(false));
-
-        ArrayList<String> w4 = Lists.newArrayList("Moosach", "Bar", "4.");
-        assertThat(this.service.filterZaehlung(w4, z1), is(false));
     }
 
     @Test
@@ -176,14 +164,8 @@ public class SucheServiceTest {
         z3.setSuchwoerter(new ArrayList<>(SuchwortUtil.generateSuchworteOfZaehlung(z3)));
         zs1.setZaehlungen(Lists.newArrayList(z1, z2, z3));
 
-        // Test mit Datum
-        Optional<ZaehlungEntity> optionalZaehlung1 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg 20 bla");
-        assertThat(optionalZaehlung1.isPresent(), is(true));
-        assertThat(optionalZaehlung1.get(), is(equalTo(z2)));
-
-        // Test mit falschem Datum
-        Optional<ZaehlungEntity> optionalZaehlung2 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg 27.03.2018");
-        assertThat(optionalZaehlung2.isPresent(), is(false));
+        Optional<ZaehlungEntity> optionalZaehlung1 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg bla");
+        assertThat(optionalZaehlung1.isPresent(), is(false));
 
         // Test mit "Foo" (groß)
         Optional<ZaehlungEntity> optionalZaehlung3 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg Foo Bla");

@@ -85,7 +85,7 @@ public class SuchwoerterNeuUtil {
         return String.join(" ", suchwoerter);
     }
 
-    private static String getKnotenarmSuchwort(final int anzahlKnotenarme) {
+    private static String getKnotenarmSuchwort(final int anzahlKnotenarme) { // TODO: use CustomSuggestGenerator
         return switch (anzahlKnotenarme) {
         case 2 -> "Querschnitt zweiarmig";
         case 3 -> "Einmündung dreiarmig";
