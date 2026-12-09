@@ -491,7 +491,8 @@ public class SucheService {
      * Holt die Suggestions passend zur Query.
      * <p>
      * Es findet die Verwendung des Completion Suggester Anwendung:
-     * <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester">...</a>
+     * <a href=
+     * "https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester">...</a>
      *
      * @param q text
      * @return Liste an Vorschlaegen
