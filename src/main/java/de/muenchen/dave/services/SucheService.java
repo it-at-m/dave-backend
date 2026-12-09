@@ -61,11 +61,11 @@ public class SucheService {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
-    private final ZaehlstellenRepository zaehlstelleRepository;
+    private final ZaehlstellenRepository zaehlstellenRepository;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
-    private final MessstellenRepository messstelleRepository;
+    private final MessstellenRepository messstellenRepository;
 
     private final MessstelleMapper messstelleMapper;
 
@@ -166,7 +166,7 @@ public class SucheService {
 
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
             // Zählstellen
-            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleRepository.suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
+            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)
@@ -293,14 +293,14 @@ public class SucheService {
         final List<ZaehlstelleEntity> zaehlstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
-            zaehlstellen = this.zaehlstelleRepository.findAll();
+            zaehlstellen = this.zaehlstellenRepository.findAll();
         } else {
             if (this.isDatumsbereichSuche(query)) {
                 final String[] words = query.split(StringUtils.SPACE);
                 final LocalDate startDate = this.getLocalDateOfString(words[1]);
                 final LocalDate endDate = this.getLocalDateOfString(words[3]);
                 // Extraktion aller Zählstellen welche Zählungen im Zeitraum gegeben in der Suchquery besitzen.
-                zaehlstellen = this.zaehlstelleRepository.findAll()
+                zaehlstellen = this.zaehlstellenRepository.findAll()
                         .stream()
                         .filter(zaehlstelle -> zaehlstelle.getZaehlungen()
                                 .stream()
@@ -309,7 +309,7 @@ public class SucheService {
                         .toList();
             } else {
                 final String q = this.createQueryString(query);
-                zaehlstellen = this.zaehlstelleRepository.suggestSearch(q, searchAndFilterOptions, pageable);
+                zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
             }
         }
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
@@ -324,7 +324,7 @@ public class SucheService {
      * @return passende Messstellenvorschläge
      */
     private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final List<MessstelleEntity> messstellen = this.messstelleRepository.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
+        final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
                         .contains(messstelle.getDetektierteVerkehrsart()))
@@ -345,11 +345,11 @@ public class SucheService {
         final List<MessstelleEntity> messstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
-            messstellen = this.messstelleRepository.findAll();
+            messstellen = this.messstellenRepository.findAll();
         } else {
             final String q = this.createQueryString(query);
             log.debug("query '{}'", q);
-            messstellen = this.messstelleRepository.suggestSearch(q, searchAndFilterOptions, pageable);
+            messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         }
         final var filteredMessstellen = messstellen.stream().filter(
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
