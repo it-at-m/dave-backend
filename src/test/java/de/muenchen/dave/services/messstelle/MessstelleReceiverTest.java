@@ -184,6 +184,7 @@ public class MessstelleReceiverTest {
         updatedMessstelle.setMessquerschnitte(List.of());
         updatedMessstelle.setMessfaehigkeiten(List.of());
         updatedMessstelle.setSuchwoerter(List.of("1"));
+        updatedMessstelle.setSuchwoerterNeu("1");
         updatedMessstelle.setLageplanVorhanden(true);
 
         final var savedMessstelle = new MessstelleEntity();
@@ -241,6 +242,7 @@ public class MessstelleReceiverTest {
         updatedMessstelle.setMessquerschnitte(List.of());
         updatedMessstelle.setMessfaehigkeiten(List.of());
         updatedMessstelle.setSuchwoerter(List.of("1"));
+        updatedMessstelle.setSuchwoerterNeu("1");
         updatedMessstelle.setLageplanVorhanden(true);
 
         final var savedMessstelle = new MessstelleEntity();
@@ -250,6 +252,7 @@ public class MessstelleReceiverTest {
         savedMessstelle.setMessquerschnitte(List.of());
         savedMessstelle.setMessfaehigkeiten(List.of());
         savedMessstelle.setSuchwoerter(List.of("1"));
+        updatedMessstelle.setSuchwoerterNeu("1");
         savedMessstelle.setLageplanVorhanden(true);
         Mockito.when(messstelleIndexService.saveMessstelleWithDetectors(updatedMessstelle)).thenReturn(savedMessstelle);
 
