@@ -1,7 +1,6 @@
 package de.muenchen.dave.services.persist;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -13,9 +12,9 @@ import de.muenchen.dave.domain.dtos.PkwEinheitDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.mapper.ZaehlungMapperImpl;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.repositories.HochrechnungsfaktorRepository;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
@@ -27,7 +26,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.SessionFactory;
@@ -67,7 +65,7 @@ class ZaehlungKopierenPersistenzTest {
             final var originalBeziehung = new VerkehrsbeziehungEntity();
             originalBeziehung.setCreatedTime(LocalDateTime.now());
             originalBeziehung.setVon(1);
-            originalBeziehung.setHochrechnungsfaktor(faktor);
+            originalBeziehung.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(faktor));
             original.beziehungen.add(originalBeziehung);
             session.persist(original);
             transaction.commit();
@@ -117,9 +115,9 @@ class ZaehlungKopierenPersistenzTest {
             assertThat(kopieNachher.getId()).isNotNull().isNotEqualTo(originalBeziehungId);
             assertThat(originalNachher.getId()).isEqualTo(originalBeziehungId);
             assertThat(originalNachher.getVon()).isEqualTo(kopieNachher.getVon());
-            assertThat(originalNachher.getHochrechnungsfaktor().getId()).isEqualTo(faktorId);
-            assertThat(kopieNachher.getHochrechnungsfaktor().getId()).isEqualTo(faktorId);
-            assertThat(kopierteBeziehungen).allSatisfy(beziehung -> assertThat(beziehung.getHochrechnungsfaktor().getId()).isEqualTo(faktorId));
+            assertThat(originalNachher.getHochrechnungsfaktor().getKfz()).isEqualTo(2.0);
+            assertThat(kopieNachher.getHochrechnungsfaktor().getKfz()).isEqualTo(2.0);
+            assertThat(kopierteBeziehungen).allSatisfy(beziehung -> assertThat(beziehung.getHochrechnungsfaktor().getMatrix()).isEqualTo("Original"));
             assertThat(session.find(Hochrechnungsfaktor.class, faktorId).getMatrix()).isEqualTo("Original");
             assertThat(session.find(Hochrechnungsfaktor.class, faktorId).isActive()).isFalse();
             assertThat(session.createQuery("select count(f) from Hochrechnungsfaktor f", Long.class).getSingleResult()).isEqualTo(1L);
@@ -128,7 +126,7 @@ class ZaehlungKopierenPersistenzTest {
     }
 
     @Test
-    void fehlenderFaktorRolltBereitsGespeicherteAenderungenZurueck() throws Exception {
+    void bearbeitungBestehenderBeziehungFragtKeineStammdatenAb() throws Exception {
         final var config = new Configuration()
                 .addAnnotatedClass(TestZaehlung.class)
                 .addAnnotatedClass(VerkehrsbeziehungEntity.class)
@@ -156,10 +154,6 @@ class ZaehlungKopierenPersistenzTest {
 
             final var entityManager = SharedEntityManagerCreator.createSharedEntityManager(factory);
             final var repository = mock(HochrechnungsfaktorRepository.class);
-            when(repository.findByMatrix("Unbekannt")).thenAnswer(invocation -> {
-                entityManager.flush();
-                return Optional.empty();
-            });
             final var synchronisierung = new BewegungsbeziehungSynchronisierungsService(new ZaehlungMapperImpl(), repository);
             final var indexService = mock(ZaehlstelleIndexService.class);
             when(indexService.erneuereZaehlung(any(BearbeiteZaehlungDTO.class), any(UUID.class))).thenAnswer(invocation -> {
@@ -191,10 +185,11 @@ class ZaehlungKopierenPersistenzTest {
             dto.setPkwEinheit(new PkwEinheitDTO());
             dto.setVerkehrsbeziehungen(List.of(beziehungDto));
 
-            assertThatThrownBy(() -> service.saveZaehlung(dto, UUID.randomUUID()))
-                    .isInstanceOf(DataNotFoundException.class).hasMessageContaining("Unbekannt");
+            service.saveZaehlung(dto, UUID.randomUUID());
+            org.mockito.Mockito.verifyNoInteractions(repository);
             try (var session = factory.openSession()) {
-                assertThat(session.find(VerkehrsbeziehungEntity.class, beziehungId).getVon()).isEqualTo(1);
+                assertThat(session.find(VerkehrsbeziehungEntity.class, beziehungId).getVon()).isEqualTo(99);
+                assertThat(session.find(VerkehrsbeziehungEntity.class, beziehungId).getHochrechnungsfaktor().getMatrix()).isEqualTo("Unbekannt");
             }
         }
     }

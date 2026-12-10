@@ -32,6 +32,8 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 @Slf4j
 @ExtendWith(MockitoExtension.class)
@@ -58,6 +60,9 @@ public class MessstelleReceiverTest {
     @Mock
     private MessstelleApi messstelleApi;
 
+    @Mock
+    private PlatformTransactionManager transactionManager;
+
     private MessstelleReceiverMapper messstelleReceiverMapper;
 
     private MessstelleReceiver messstelleReceiver;
@@ -68,6 +73,7 @@ public class MessstelleReceiverTest {
         FieldUtils.writeField(messstelleReceiverMapper, "fahrzeugklassenMapper", new FahrzeugklassenMapperImpl(), true);
         FieldUtils.writeField(messstelleReceiverMapper, "verkehrsartMapper", new VerkehrsartMapperImpl(), true);
         Mockito.reset(messstelleIndexService, customSuggestService, lageplanService, emailSendService, messstelleApi);
+        Mockito.when(transactionManager.getTransaction(Mockito.any())).thenAnswer(invocation -> new SimpleTransactionStatus());
         messstelleReceiver = new MessstelleReceiver(
                 messstelleIndexService,
                 customSuggestService,
@@ -75,6 +81,7 @@ public class MessstelleReceiverTest {
                 lageplanService,
                 emailSendService,
                 sanitizationService,
+                transactionManager,
                 messstelleApi,
                 messstelleReceiverMapper);
     }

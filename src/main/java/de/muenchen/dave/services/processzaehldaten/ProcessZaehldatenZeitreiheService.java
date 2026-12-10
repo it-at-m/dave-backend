@@ -76,7 +76,7 @@ public class ProcessZaehldatenZeitreiheService {
         // Im Fall der Zaehlart FJS, QU und QJS müssen die Bewegungsbeziehungen identisch sein
         if (List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart())) {
             return hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(zaehlung, currentZaehlung);
-        } else if (Boolean.TRUE.equals(options.getFussverkehr()) && zaehlung.getKategorien().contains(Fahrzeug.FUSS.getName()) && !zaehlung.getKreisverkehr()
+        } else if (Boolean.TRUE.equals(options.getFussverkehr()) && zaehlung.getKategorien().contains(Fahrzeug.FUSS) && !zaehlung.getKreisverkehr()
                 && !hasEqualVerkehrsbeziehungen(zaehlung, currentZaehlung)) {
                     // Wenn Fußverkehr ausgewählt ist, müssen die Verkehrsbeziehungen identisch sein
                     return false;
@@ -116,38 +116,38 @@ public class ProcessZaehldatenZeitreiheService {
             final OptionsDTO options,
             final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreiheDTO,
             final LadeZaehldatumDTO ladeZaehldatumDTO,
-            final Set<String> kategorien) {
+            final Set<Fahrzeug> kategorien) {
         if (options.getKraftfahrzeugverkehr()) {
             // Wenn Kategorie KFZ nicht vorhanden ist, null liefern statt 0
-            ladeZaehldatenZeitreiheDTO.getKfz().add(kategorien.contains(Fahrzeug.KFZ.getName())
+            ladeZaehldatenZeitreiheDTO.getKfz().add(kategorien.contains(Fahrzeug.KFZ)
                     ? ladeZaehldatumDTO.getKfz()
                     : null);
         }
         if (options.getSchwerverkehr()) {
-            ladeZaehldatenZeitreiheDTO.getSv().add(kategorien.contains(Fahrzeug.SV.getName()) ? ladeZaehldatumDTO.getSchwerverkehr() : null);
+            ladeZaehldatenZeitreiheDTO.getSv().add(kategorien.contains(Fahrzeug.SV) ? ladeZaehldatumDTO.getSchwerverkehr() : null);
         }
         if (options.getGueterverkehr()) {
-            ladeZaehldatenZeitreiheDTO.getGv().add(kategorien.contains(Fahrzeug.GV.getName()) ? ladeZaehldatumDTO.getGueterverkehr() : null);
+            ladeZaehldatenZeitreiheDTO.getGv().add(kategorien.contains(Fahrzeug.GV) ? ladeZaehldatumDTO.getGueterverkehr() : null);
         }
         if (options.getFussverkehr()) {
-            ladeZaehldatenZeitreiheDTO.getFuss().add(kategorien.contains(Fahrzeug.FUSS.getName()) ? ladeZaehldatumDTO.getFussgaenger() : null);
+            ladeZaehldatenZeitreiheDTO.getFuss().add(kategorien.contains(Fahrzeug.FUSS) ? ladeZaehldatumDTO.getFussgaenger() : null);
         }
         if (options.getRadverkehr()) {
-            ladeZaehldatenZeitreiheDTO.getRad().add(kategorien.contains(Fahrzeug.RAD.getName()) ? ladeZaehldatumDTO.getFahrradfahrer() : null);
+            ladeZaehldatenZeitreiheDTO.getRad().add(kategorien.contains(Fahrzeug.RAD) ? ladeZaehldatumDTO.getFahrradfahrer() : null);
         }
         if (options.getSchwerverkehrsanteilProzent()) {
             ladeZaehldatenZeitreiheDTO.getSvAnteilInProzent()
-                    .add(kategorien.contains(Fahrzeug.SV_P.getName()) ? ladeZaehldatumDTO.getAnteilSchwerverkehrAnKfzProzent() : null);
+                    .add(kategorien.contains(Fahrzeug.SV_P) ? ladeZaehldatumDTO.getAnteilSchwerverkehrAnKfzProzent() : null);
         }
         if (options.getGueterverkehrsanteilProzent()) {
             ladeZaehldatenZeitreiheDTO.getGvAnteilInProzent()
-                    .add(kategorien.contains(Fahrzeug.GV_P.getName()) ? ladeZaehldatumDTO.getAnteilGueterverkehrAnKfzProzent() : null);
+                    .add(kategorien.contains(Fahrzeug.GV_P) ? ladeZaehldatumDTO.getAnteilGueterverkehrAnKfzProzent() : null);
         }
         if (options.getZeitreiheGesamt()) {
             ladeZaehldatenZeitreiheDTO.getGesamt()
                     .add(calculateGesamt(
-                            kategorien.contains(Fahrzeug.KFZ.getName()) ? ladeZaehldatumDTO.getKfz() : null,
-                            kategorien.contains(Fahrzeug.RAD.getName()) ? ladeZaehldatumDTO.getFahrradfahrer() : null));
+                            kategorien.contains(Fahrzeug.KFZ) ? ladeZaehldatumDTO.getKfz() : null,
+                            kategorien.contains(Fahrzeug.RAD) ? ladeZaehldatumDTO.getFahrradfahrer() : null));
         }
     }
 
@@ -401,27 +401,27 @@ public class ProcessZaehldatenZeitreiheService {
      * @param kategorien beauftragte Fahrzeugkategorien
      * @return Nicht-vorhanden-Nachricht
      */
-    private static String getMissingValuesMessage(final OptionsDTO options, final Set<String> kategorien) {
+    private static String getMissingValuesMessage(final OptionsDTO options, final Set<Fahrzeug> kategorien) {
         int missing = 0;
-        if (options.getRadverkehr() && !kategorien.contains(Fahrzeug.RAD.getName())) {
+        if (options.getRadverkehr() && !kategorien.contains(Fahrzeug.RAD)) {
             missing++;
         }
-        if (options.getFussverkehr() && !kategorien.contains(Fahrzeug.FUSS.getName())) {
+        if (options.getFussverkehr() && !kategorien.contains(Fahrzeug.FUSS)) {
             missing++;
         }
-        if (options.getKraftfahrzeugverkehr() && !kategorien.contains(Fahrzeug.KFZ.getName())) {
+        if (options.getKraftfahrzeugverkehr() && !kategorien.contains(Fahrzeug.KFZ)) {
             missing++;
         }
-        if (options.getGueterverkehr() && !kategorien.contains(Fahrzeug.GV.getName())) {
+        if (options.getGueterverkehr() && !kategorien.contains(Fahrzeug.GV)) {
             missing++;
         }
-        if (options.getSchwerverkehr() && !kategorien.contains(Fahrzeug.SV.getName())) {
+        if (options.getSchwerverkehr() && !kategorien.contains(Fahrzeug.SV)) {
             missing++;
         }
-        if (options.getSchwerverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.SV_P.getName())) {
+        if (options.getSchwerverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.SV_P)) {
             missing++;
         }
-        if (options.getGueterverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.GV_P.getName())) {
+        if (options.getGueterverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.GV_P)) {
             missing++;
         }
 
@@ -431,25 +431,25 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Sonst Einzelausgabe
-        if (options.getRadverkehr() && !kategorien.contains(Fahrzeug.RAD.getName())) {
+        if (options.getRadverkehr() && !kategorien.contains(Fahrzeug.RAD)) {
             return String.format(NICHT_VORH, ChartLegendUtil.RAD);
         }
-        if (options.getFussverkehr() && !kategorien.contains(Fahrzeug.FUSS.getName())) {
+        if (options.getFussverkehr() && !kategorien.contains(Fahrzeug.FUSS)) {
             return String.format(NICHT_VORH, ChartLegendUtil.FUSSGAENGER);
         }
-        if (options.getKraftfahrzeugverkehr() && !kategorien.contains(Fahrzeug.KFZ.getName())) {
+        if (options.getKraftfahrzeugverkehr() && !kategorien.contains(Fahrzeug.KFZ)) {
             return String.format(NICHT_VORH, ChartLegendUtil.KFZ);
         }
-        if (options.getGueterverkehr() && !kategorien.contains(Fahrzeug.GV.getName())) {
+        if (options.getGueterverkehr() && !kategorien.contains(Fahrzeug.GV)) {
             return String.format(NICHT_VORH, ChartLegendUtil.GUETERVERKEHR);
         }
-        if (options.getSchwerverkehr() && !kategorien.contains(Fahrzeug.SV.getName())) {
+        if (options.getSchwerverkehr() && !kategorien.contains(Fahrzeug.SV)) {
             return String.format(NICHT_VORH, ChartLegendUtil.SCHWERVERKEHR);
         }
-        if (options.getSchwerverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.SV_P.getName())) {
+        if (options.getSchwerverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.SV_P)) {
             return String.format(NICHT_VORH, ChartLegendUtil.SCHWERVERKEHR_ANTEIL_PROZENT);
         }
-        if (options.getGueterverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.GV_P.getName())) {
+        if (options.getGueterverkehrsanteilProzent() && !kategorien.contains(Fahrzeug.GV_P)) {
             return String.format(NICHT_VORH, ChartLegendUtil.GUETERVERKEHR_ANTEIL_PROZENT);
         }
         return "";
@@ -517,7 +517,7 @@ public class ProcessZaehldatenZeitreiheService {
     private static List<Fahrzeug> getNichtVorhandeneTageswerte(
             final OptionsDTO options,
             final Zeitintervall zeitintervall,
-            final Set<String> kategorien) {
+            final Set<Fahrzeug> kategorien) {
         final List<Fahrzeug> result = new ArrayList<>();
 
         final boolean isTageswert = Zeitauswahl.TAGESWERT.getCapitalizedName()
@@ -528,7 +528,7 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Rad hinzufügen, wenn kein Tageswert vorhanden ist
-        final boolean radExists = kategorien.contains(Fahrzeug.RAD.getName());
+        final boolean radExists = kategorien.contains(Fahrzeug.RAD);
         final boolean radMissingTageswert = !Zaehldauer.DAUER_24_STUNDEN.equals(options.getZaehldauer())
                 && zeitintervall.getHochrechnung().getHochrechnungRad() == null;
 
@@ -537,7 +537,7 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Fuß immer hinzufügen wenn es gezählt wurde und wenn Tageswert ausgewählt ist, da für Fuß keine Hochrechnung existiert.
-        final boolean fussExists = kategorien.contains(Fahrzeug.FUSS.getName());
+        final boolean fussExists = kategorien.contains(Fahrzeug.FUSS);
         if (!Zaehldauer.DAUER_24_STUNDEN.equals(options.getZaehldauer()) && fussExists) {
             result.add(Fahrzeug.FUSS);
         }

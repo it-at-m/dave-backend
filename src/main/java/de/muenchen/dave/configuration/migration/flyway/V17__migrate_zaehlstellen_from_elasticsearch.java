@@ -1,7 +1,6 @@
 package de.muenchen.dave.configuration.migration.flyway;
 
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -346,10 +345,7 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
                 .geographie(source.getGeographie())
                 .kategorien(source.getKategorien() == null
                         ? null
-                        : source.getKategorien().stream()
-                        .filter(Objects::nonNull)
-                        .map(Fahrzeug::getName)
-                        .toList())
+                        : source.getKategorien().stream().map(this::enumName).toList())
                 .unreadMessagesMobilitaetsreferat(source.getUnreadMessagesMobilitaetsreferat())
                 .unreadMessagesDienstleister(source.getUnreadMessagesDienstleister())
                 .dienstleisterkennung(source.getDienstleisterkennung())
@@ -357,6 +353,9 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
         return target;
     }
 
+    private String enumName(final Enum<?> value) {
+        return value == null ? null : value.name();
+    }
 
     private <T> List<T> nullSafe(final List<T> source) {
         return source == null ? List.of() : source;

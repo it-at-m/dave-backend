@@ -94,7 +94,7 @@ class ZaehldatenProcessingUtilTest {
     @Test
     public void createHardcodedOptions() {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
-        zaehlung.setKategorien(new HashSet<String>(Arrays.asList(Fahrzeug.KFZ.getName(), Fahrzeug.RAD.getName(), Fahrzeug.FUSS.getName())));
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS)));
         zaehlung.setZaehldauer(Zaehldauer.DAUER_2_X_4_STUNDEN);
 
         final OptionsDTO expected = new OptionsDTO();

@@ -20,7 +20,6 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class ZaehlungRandomFactory {
 
@@ -77,7 +76,7 @@ public class ZaehlungRandomFactory {
      *
      * @return
      */
-    private static Set<String> generateKategorien() {
+    private static Set<Fahrzeug> generateKategorien() {
         final int x = Faker.instance().number().numberBetween(1, 10);
         final Set<Fahrzeug> k = new HashSet<>();
 
@@ -85,9 +84,7 @@ public class ZaehlungRandomFactory {
             k.add(Fahrzeug.valueOf(Faker.instance(new Locale.Builder().setLanguage("test").build()).resolve("zaehlung.kategorie")));
         }
 
-        return (new HashSet<>(k)).stream()
-                .map(Fahrzeug::name)
-                .collect(Collectors.toSet());
+        return new HashSet<>(k);
     }
 
 }

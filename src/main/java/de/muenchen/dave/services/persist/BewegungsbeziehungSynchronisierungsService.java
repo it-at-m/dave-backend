@@ -1,6 +1,5 @@
 package de.muenchen.dave.services.persist;
 
-import de.muenchen.dave.domain.Hochrechnungsfaktor;
 import de.muenchen.dave.domain.dtos.HochrechnungsfaktorDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteQuerungsverkehrDTO;
@@ -8,6 +7,7 @@ import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
@@ -22,6 +22,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+/**
+ * Bei einer neuen Zählung werden die Stammdaten anhand von ID oder Matrix geladen und
+ * kopiert. Bei der Bearbeitung einer bestehenden Zählung werden die DTO-Werte für neue und
+ * bestehende Bewegungsbeziehungen kopiert. Ein null-Faktor entfernt eine vorhandene Kopie.
+ *
+ * Die Stammdatentabelle wird damit nur bei der Neuanlage einer Zählung als Kopierquelle verwendet.
+ * Eine spätere Stammdatenänderung verändert keine Kopie.
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -82,9 +90,11 @@ public class BewegungsbeziehungSynchronisierungsService {
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
-                    updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(
-                                    lDto.getHochrechnungsfaktor()));
+                    if (newZaehlung) {
+                        updateEntity.setHochrechnungsfaktor(copyHochrechnungsfaktorMasterData(lDto.getHochrechnungsfaktor()));
+                    } else {
+                        updateEntity.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(lDto.getHochrechnungsfaktor()));
+                    }
                 }
             }
         } else if (Zaehlart.QU.name().equals(dto.getZaehlart())) {
@@ -119,9 +129,11 @@ public class BewegungsbeziehungSynchronisierungsService {
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
-                    updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(
-                                    lDto.getHochrechnungsfaktor()));
+                    if (newZaehlung) {
+                        updateEntity.setHochrechnungsfaktor(copyHochrechnungsfaktorMasterData(lDto.getHochrechnungsfaktor()));
+                    } else {
+                        updateEntity.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(lDto.getHochrechnungsfaktor()));
+                    }
                 }
             }
         } else {
@@ -156,31 +168,33 @@ public class BewegungsbeziehungSynchronisierungsService {
                     }
                     this.zaehlungMapper.updateEntity(lDto, updateEntity);
 
-                    updateEntity.setHochrechnungsfaktor(
-                            synchronizeHochrechnungsfaktor(
-                                    lDto.getHochrechnungsfaktor()));
+                    if (newZaehlung) {
+                        updateEntity.setHochrechnungsfaktor(copyHochrechnungsfaktorMasterData(lDto.getHochrechnungsfaktor()));
+                    } else {
+                        updateEntity.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(lDto.getHochrechnungsfaktor()));
+                    }
                 }
             }
         }
     }
 
-    private Hochrechnungsfaktor synchronizeHochrechnungsfaktor(
+    private HochrechnungsfaktorCopy copyHochrechnungsfaktorMasterData(
             final HochrechnungsfaktorDTO dto) throws DataNotFoundException {
         if (dto == null) {
             return null;
         }
 
         if (dto.getId() != null) {
-            return hochrechnungsfaktorRepository.findById(dto.getId())
+            return HochrechnungsfaktorCopy.from(hochrechnungsfaktorRepository.findById(dto.getId())
                     .orElseThrow(() -> new DataNotFoundException(
-                            "Hochrechnungsfaktor nicht gefunden: " + dto.getId()));
+                            "Hochrechnungsfaktor nicht gefunden: " + dto.getId())));
         }
         if (StringUtils.isBlank(dto.getMatrix())) {
             throw new DataNotFoundException("Hochrechnungsfaktor benötigt eine ID oder Matrix.");
         }
-        return hochrechnungsfaktorRepository.findByMatrix(dto.getMatrix())
+        return HochrechnungsfaktorCopy.from(hochrechnungsfaktorRepository.findByMatrix(dto.getMatrix())
                 .orElseThrow(() -> new DataNotFoundException(
-                        "Hochrechnungsfaktor für Matrix nicht gefunden: " + dto.getMatrix()));
+                        "Hochrechnungsfaktor für Matrix nicht gefunden: " + dto.getMatrix())));
     }
 
 }

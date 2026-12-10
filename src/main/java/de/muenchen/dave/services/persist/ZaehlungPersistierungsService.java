@@ -172,7 +172,7 @@ public abstract class ZaehlungPersistierungsService {
      * @param zeitintervalle zur Ermittlung der Fahrzeugklassen und Fahrzeugkategorien.
      * @return die Fahrzeugklassen und Fahrzeugkategorien abhängig von den {@link Zeitintervall}en.
      */
-    public Set<String> getFahrzeugKategorienAndFahrzeugklassen(final List<Zeitintervall> zeitintervalle) {
+    public Set<Fahrzeug> getFahrzeugKategorienAndFahrzeugklassen(final List<Zeitintervall> zeitintervalle) {
         final Set<Fahrzeug> fahrzeugkategorien = new HashSet<>();
         zeitintervalle.forEach(zeitintervall -> {
             if (ObjectUtils.isNotEmpty(zeitintervall.getPkw())) {
@@ -197,9 +197,7 @@ public abstract class ZaehlungPersistierungsService {
                 fahrzeugkategorien.add(Fahrzeug.FUSS);
             }
         });
-        return getFahrzeugklassen(new HashSet<>(fahrzeugkategorien)).stream()
-                .map(Fahrzeug::toString)
-                .collect(Collectors.toSet());
+        return getFahrzeugklassen(new HashSet<>(fahrzeugkategorien));
     }
 
     /**

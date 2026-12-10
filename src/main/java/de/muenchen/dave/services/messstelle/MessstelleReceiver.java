@@ -25,12 +25,21 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Die Klasse {@link MessstelleReceiver} holt alle relevanten Messstellen aus MobidaM und vergibt
  * diese dem {@link MessstelleService} zur weiteren Verarbeitung.
  * Soll nicht auf den externen Umgebungen laufen.
+ * <p>
+ * Der parallele Import verarbeitet Messstellen in verschiedenen Threads. Da Spring-Transaktionen
+ * threadgebunden sind, wird für die Verarbeitung jeder Messstelle ein {@link TransactionTemplate}
+ * verwendet. Dadurch erfolgen das Speichern der Messstelle und ihrer Vorschläge gemeinsam in einer
+ * Transaktion; eine bereits aktive Transaktion des jeweiligen Threads wird übernommen.
+ * Der E-Mail-Versand erfolgt erst nach erfolgreichem Commit.
  */
 @Slf4j
 @Service
@@ -44,6 +53,7 @@ public class MessstelleReceiver {
     private final LageplanService lageplanService;
     private final EmailSendService emailSendService;
     private final SanitizationService sanitizationService;
+    private final PlatformTransactionManager transactionManager;
     private MessstelleApi messstelleApi;
     private MessstelleReceiverMapper messstelleReceiverMapper;
 
@@ -55,7 +65,6 @@ public class MessstelleReceiver {
      */
     @Scheduled(cron = "${dave.messstelle.cron}")
     @SchedulerLock(name = "loadMessstellenCron", lockAtMostFor = "${dave.messstelle.shedlock}", lockAtLeastFor = "${dave.messstelle.shedlock}")
-    @Transactional
     @LogExecutionTime
     public void loadMessstellenCron() {
         // To assert that the lock is held (prevents misconfiguration errors)
@@ -78,14 +87,15 @@ public class MessstelleReceiver {
 
     protected void processingMessstellen(final List<MessstelleDto> messstellen) {
         log.debug("#processingMessstellenCron");
+        final var transactionTemplate = new TransactionTemplate(transactionManager);
         // Daten aus Dave laden
-        messstellen.parallelStream().forEach(messstelleDto -> {
+        messstellen.parallelStream().forEach(messstelleDto -> transactionTemplate.executeWithoutResult(status -> {
             log.debug("#findById");
             messstelleIndexService.findByMstId(messstelleDto.getMstId())
                     .ifPresentOrElse(
                             found -> this.updateMessstelle(found, messstelleDto),
                             () -> this.createMessstelle(messstelleDto));
-        });
+        }));
     }
 
     /**
@@ -186,6 +196,19 @@ public class MessstelleReceiver {
             final String mstId,
             final MessstelleStatus statusAlt,
             final MessstelleStatus statusNeu) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    sendMail(id, mstId, statusAlt, statusNeu);
+                }
+            });
+        } else {
+            sendMail(id, mstId, statusAlt, statusNeu);
+        }
+    }
+
+    private void sendMail(final String id, final String mstId, final MessstelleStatus statusAlt, final MessstelleStatus statusNeu) {
         final var messstelleChangeMessage = new MessstelleChangeMessage();
         messstelleChangeMessage.setTechnicalIdMst(id);
         messstelleChangeMessage.setMstId(mstId);
