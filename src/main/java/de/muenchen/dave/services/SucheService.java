@@ -515,7 +515,7 @@ public class SucheService {
      * @return Suchquery mit Wildcards
      */
     public String createQueryString(final String query) {
-        final var wildcard = "* ";
+        final var wildcard = ":* "; // PostgreSQL-Präfixsyntax
         final String[] words = query.split(StringUtils.SPACE);
         return String.join(wildcard, words)
                 .concat(wildcard)
