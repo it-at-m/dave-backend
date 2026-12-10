@@ -207,6 +207,7 @@ class SanitizationServiceTest {
         // Schädlicher / nicht erlaubter HTML-Input wird entfernt
         MessstelleEntity messstelle = new MessstelleEntity();
         messstelle.setName(NOT_ALLOWED_HTML_1);
+        messstelle.setMstId("mst-1");
         messstelle.setBemerkung(NOT_ALLOWED_HTML_2);
         messstelle.setHersteller(NOT_ALLOWED_HTML_4);
         messstelle.setKommentar(NOT_ALLOWED_HTML_1);
@@ -225,6 +226,7 @@ class SanitizationServiceTest {
         assertThat(messstelle.getSuchwoerter().getFirst(), is(EXPECTED_3));
         assertThat(messstelle.getCustomSuchwoerter().size(), is(1));
         assertThat(messstelle.getCustomSuchwoerter().getFirst(), is(EXPECTED_4));
+        assertThat(messstelle.getSuchwoerterNeu(), is("mst-1 " + EXPECTED_1 + " " + EXPECTED_4));
     }
 
     @Test

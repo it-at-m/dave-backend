@@ -15,7 +15,6 @@ import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
-import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.DaveConstants;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.time.LocalDate;
@@ -67,6 +66,7 @@ public interface MessstelleMapper {
     @Mapping(target = "fahrzeugklasse", ignore = true)
     @Mapping(target = "detektierteVerkehrsart", ignore = true)
     @Mapping(target = "suchwoerter", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     @Mapping(target = "messquerschnitte", ignore = true)
     @Mapping(target = "messfaehigkeiten", ignore = true)
     @Mapping(target = "lageplanVorhanden", ignore = true)
@@ -103,9 +103,6 @@ public interface MessstelleMapper {
         actual.setLatitude(dto.getLatitude());
         actual.setLongitude(dto.getLongitude());
 
-        // suchwoerter_neu setzen
-        final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(actual);
-        actual.setSuchwoerterNeu(generatedSuchwoerterNeu);
     }
 
     ReadMessquerschnittDTO bean2readDto(MessquerschnittEntity bean);

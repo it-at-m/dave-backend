@@ -14,7 +14,6 @@ import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.geodateneai.gen.model.UnauffaelligerTagDto;
-import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +38,7 @@ public interface MessstelleReceiverMapper {
 
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     MessstelleEntity createMessstelle(MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
 
     @Mapping(target = "latitude", ignore = true)
@@ -99,9 +99,6 @@ public interface MessstelleReceiverMapper {
             bean.setMessquerschnitte(new ArrayList<>());
         }
 
-        // suchwoerter_neu setzen
-        final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(bean);
-        bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
     }
 
     @AfterMapping
@@ -128,6 +125,7 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "fahrzeugklasse", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity existing, MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
 
     @Mapping(target = "id", ignore = true)
