@@ -26,6 +26,7 @@ import de.muenchen.dave.repositories.CustomSuggestRepository;
 import de.muenchen.dave.repositories.MessstellenRepository;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -495,11 +496,14 @@ public class SucheService {
      * @return gefunden = true
      */
     public boolean filterZaehlung(final List<String> words, final ZaehlungEntity z) {
-        final Optional<String> finding = words.stream()
-                .filter(w -> z.getSuchwoerter().stream()
-                        .anyMatch(suchwort -> StringUtils.startsWithIgnoreCase(suchwort, w)))
-                .findAny();
-        return finding.isPresent();
+        final String[] searchableWords = StringUtils.split(z.getSuchwoerterNeu());
+        if (ArrayUtils.isEmpty(searchableWords)) {
+            return false;
+        }
+        return words.stream()
+                .filter(StringUtils::isNotBlank)
+                .anyMatch(word -> Arrays.stream(searchableWords)
+                        .anyMatch(searchableWord -> StringUtils.startsWithIgnoreCase(searchableWord, word)));
     }
 
     /**
