@@ -68,7 +68,7 @@ class SuchwoerterNeuUtilTest {
         zaehlung.setKnotenarme(List.of(ersterKnotenarm, zweiterKnotenarm));
 
         assertEquals(
-                "benutzerdefiniert Geographie Projekt P1 Kreuzung Zählungskommentar Situation Erweiterte Situation Straße 1 Straße 2 Querschnitt zweiarmig",
+                "benutzerdefiniert Projekt P1 Kreuzung Zählungskommentar Situation Erweiterte Situation Straße 1 Straße 2 Querschnitt zweiarmig",
                 SuchwoerterNeuUtil.generateSuchwoerterNeu(zaehlung));
     }
 
