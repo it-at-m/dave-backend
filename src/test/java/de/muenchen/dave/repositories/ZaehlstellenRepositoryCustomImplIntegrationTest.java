@@ -156,6 +156,51 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
 
     }
 
+    @Test
+    void testSuggestSearch_FindsZaehlstelleByKommentarAndCustomSuchwoerter() {
+        var SEARCH_QUERY = "Brunnenweg Sonnenblume";
+        ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
+        zaehlstelle.setKommentar("Brunnenweg");
+        zaehlstelle.setCustomSuchwoerter(List.of("Sonnenblume"));
+        updateSuchwoerterNeu(zaehlstelle);
+        UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
+
+        ZaehlstelleEntity zaehlstelleOhneAlleSuchbegriffe = createDefaultZaehlstelle();
+        zaehlstelleOhneAlleSuchbegriffe.setKommentar("Brunnenweg");
+        updateSuchwoerterNeu(zaehlstelleOhneAlleSuchbegriffe);
+        zaehlstellenRepository.saveAndFlush(zaehlstelleOhneAlleSuchbegriffe);
+
+        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
+        options.setSearchInZaehlstellen(true);
+        options.setSearchInMessstellen(false);
+        List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
+
+        assertNotNull(results);
+        assertEquals(1, results.size());
+        assertEquals(zaehlstelleId, results.getFirst().getId());
+    }
+
+    @Test
+    void testSuggestSearch_FindsZaehlstelleByProjektnameKreuzungsnameAndStrassenname() {
+        var SEARCH_QUERY = "Morgenstern Eichenallee Lerchenweg";
+        ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
+        ZaehlungEntity zaehlung = zaehlstelle.getZaehlungen().getFirst();
+        zaehlung.setProjektName("Projekt Morgenstern");
+        zaehlung.setKreuzungsname("Eichenallee");
+        zaehlung.getKnotenarme().getFirst().setStrassenname("Lerchenweg");
+        updateSuchwoerterNeu(zaehlstelle);
+        UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
+
+        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
+        options.setSearchInZaehlstellen(true);
+        options.setSearchInMessstellen(false);
+        List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
+
+        assertNotNull(results);
+        assertEquals(1, results.size());
+        assertEquals(zaehlstelleId, results.getFirst().getId());
+    }
+
     private void updateSuchwoerterNeu(ZaehlstelleEntity zaehlstelle) {
         zaehlstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(zaehlstelle));
         for (ZaehlungEntity z : zaehlstelle.getZaehlungen())
