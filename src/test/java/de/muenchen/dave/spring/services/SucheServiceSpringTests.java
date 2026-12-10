@@ -9,15 +9,11 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import co.elastic.clients.elasticsearch.core.SearchRequest;
-import co.elastic.clients.elasticsearch.core.SearchResponse;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.configuration.CachingConfiguration;
@@ -27,7 +23,6 @@ import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
-import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
@@ -39,9 +34,7 @@ import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.services.SucheService;
-import java.io.IOException;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -54,8 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
-import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -73,6 +65,7 @@ public class SucheServiceSpringTests {
     private static final UUID ZAEHLSTELLE_4_ID = UUID.fromString("00000000-0000-4000-8000-000000000004");
     private static final UUID ZAEHLSTELLE_5_ID = UUID.fromString("00000000-0000-4000-8000-000000000005");
 
+    // Being tested
     @Autowired
     SucheService service;
     @Autowired
@@ -84,20 +77,15 @@ public class SucheServiceSpringTests {
     private MessstelleIndex elasticsearchMessstelleIndex;
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
-    @MockitoBean
-    private ElasticsearchOperations elasticsearchOperations;
-    @MockitoBean
-    private ElasticsearchClient elasticsearchClient;
 
-    // Being tested
-    @MockitoBean
-    private MessstellenRepository messstelleIndex;
-    @MockitoBean
-    private ZaehlstellenRepository zaehlstelleIndex;
     @MockitoBean
     private PkwEinheit pkwEinheit;
     @MockitoBean
     private SecurityContextInformationExtractorService securityContextInformationExtractorService;
+    @MockitoBean
+    private ZaehlstellenRepository zaehlstellenRepository;
+    @MockitoBean
+    private MessstellenRepository messstellenRepository;
 
     @Test
     public void testSucheErhebungsstellenCachesResultsByFachadminRole() {
@@ -105,21 +93,21 @@ public class SucheServiceSpringTests {
 
         final SearchAndFilterOptionsDTO searchAndFilterOptions = new SearchAndFilterOptionsDTO();
         searchAndFilterOptions.setSearchInZaehlstellen(true);
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of(this.createSampleData().getFirst()));
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of(this.createSampleData().getFirst()));
 
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
         this.service.sucheErhebungsstellenForKarteDatenportal("Z01", searchAndFilterOptions);
 
-        clearInvocations(zaehlstelleIndex);
+        clearInvocations(zaehlstellenRepository);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(false);
         this.service.sucheErhebungsstellenForKarteDatenportal("Z01", searchAndFilterOptions);
 
-        verify(zaehlstelleIndex).suggestSearch(any(), any(), any());
+        verify(zaehlstellenRepository).suggestSearch(any(), any(), any());
     }
 
     @Test
     @WithMockUser(roles = { "FACHADMIN" })
-    public void testComplexSuggest() throws IOException {
+    public void testComplexSuggest() {
         final SearchAndFilterOptionsDTO searchAndFilterOptions = new SearchAndFilterOptionsDTO();
         searchAndFilterOptions.setSearchInZaehlstellen(true);
         searchAndFilterOptions.setSearchInMessstellen(true);
@@ -127,17 +115,8 @@ public class SucheServiceSpringTests {
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(
                 this.createSampleData().get(0),
                 this.createSampleData().get(4));
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
-        when(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class)).thenReturn(IndexCoordinates.of("the-index"));
-        when(elasticsearchClient.search(any(SearchRequest.class), eq(CustomSuggest.class)))
-                .thenReturn(SearchResponse.of(
-                        builder -> builder
-                                .suggest(new HashMap<>())
-                                .took(200)
-                                .timedOut(false)
-                                .shards(shardsBuilder -> shardsBuilder.failed(0).successful(1).total(1).failures(List.of()))
-                                .hits(hitsBuilder -> hitsBuilder.hits(List.of()))));
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(messstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of());
 
         SucheComplexSuggestsDTO dto1 = this.service.getComplexSuggest("Moo", searchAndFilterOptions, false);
         assertThat(dto1.getZaehlstellenSuggests(), is(not(empty())));
@@ -148,21 +127,21 @@ public class SucheServiceSpringTests {
                 this.createSampleData().get(0),
                 this.createSampleData().get(2),
                 this.createSampleData().get(3));
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
-        SucheComplexSuggestsDTO dto2 = this.service.getComplexSuggest("7.", searchAndFilterOptions, false);
+        SucheComplexSuggestsDTO dto2 = this.service.getComplexSuggest("fo", searchAndFilterOptions, false);
         assertThat(dto2.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto2.getZaehlstellenSuggests(), containsInAnyOrder(
                 Matchers.hasProperty("id", is(ZAEHLSTELLE_1_ID.toString())),
                 Matchers.hasProperty("id", is(ZAEHLSTELLE_3_ID.toString())),
                 Matchers.hasProperty("id", is(ZAEHLSTELLE_4_ID.toString()))));
         assertThat(dto2.getZaehlungenSuggests(), is(not(empty())));
-        assertThat(dto2.getZaehlungenSuggests().size(), is(equalTo(3)));
+        assertThat(dto2.getZaehlungenSuggests().size(), is(equalTo(1)));
 
         resultComplexSuggest = List.of(this.createSampleData().get(2));
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
-        SucheComplexSuggestsDTO dto3 = this.service.getComplexSuggest("7. Fo", searchAndFilterOptions, false);
+        SucheComplexSuggestsDTO dto3 = this.service.getComplexSuggest("Fo", searchAndFilterOptions, false);
         assertThat(dto3.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto3.getZaehlstellenSuggests(), containsInAnyOrder(
                 Matchers.hasProperty("id", is(ZAEHLSTELLE_3_ID.toString()))));
@@ -172,9 +151,9 @@ public class SucheServiceSpringTests {
 
         resultComplexSuggest = List.of(
                 this.createSampleData().get(3));
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
 
-        SucheComplexSuggestsDTO dto5 = this.service.getComplexSuggest("13.11 Ga", searchAndFilterOptions, false);
+        SucheComplexSuggestsDTO dto5 = this.service.getComplexSuggest("Ga", searchAndFilterOptions, false);
         assertThat(dto5.getZaehlstellenSuggests(), is(not(empty())));
         assertThat(dto5.getZaehlungenSuggests(), is(not(empty())));
         assertThat(dto5.getZaehlungenSuggests(), containsInAnyOrder(
@@ -194,8 +173,8 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInMessstellen(true);
 
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
+        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(messstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of());
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
                 false);
@@ -233,8 +212,8 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInMessstellen(true);
 
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
-        when(zaehlstelleIndex.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
-        when(messstelleIndex.suggestSearch(any(), any(), any())).thenReturn(List.of());
+        when(zaehlstellenRepository.suggestSearch(anyString(), any(SearchAndFilterOptionsDTO.class), any(Pageable.class))).thenReturn(resultComplexSuggest);
+        when(messstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of());
         when(securityContextInformationExtractorService.isAnwender()).thenReturn(true);
 
         final Set<ErhebungsstelleKarteDTO> erhebungsstelleKarteDTOS = this.service.sucheErhebungsstellenForKarte("Z01", searchAndFilterOptions,
@@ -276,6 +255,7 @@ public class SucheServiceSpringTests {
         z1_1.setSonderzaehlung(true);
         z1_1.setStatus(Status.ACTIVE);
         z1_1.setSuchwoerter(List.of("Moosach", "Projektz11"));
+        z1_1.setSuchwoerterNeu("Projektz11");
 
         ZaehlungEntity z1_2 = new ZaehlungEntity();
         z1_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000102"));
@@ -287,6 +267,7 @@ public class SucheServiceSpringTests {
         z1_2.setSonderzaehlung(false);
         z1_2.setStatus(Status.ACTIVE);
         z1_2.setSuchwoerter(List.of("Moosach", "Projektz12"));
+        z1_2.setSuchwoerterNeu("Projektz12");
 
         z1.setZaehlungen(Lists.newArrayList(z1_1, z1_2));
 
@@ -309,6 +290,7 @@ public class SucheServiceSpringTests {
         z2_1.setSonderzaehlung(false);
         z2_1.setStatus(Status.ACTIVE);
         z2_1.setSuchwoerter(List.of("Sendling", "Projektz21"));
+        z2_1.setSuchwoerterNeu("Projektz21");
 
         z2.setZaehlungen(Lists.newArrayList(z2_1));
 
@@ -331,6 +313,7 @@ public class SucheServiceSpringTests {
         z3_1.setSonderzaehlung(false);
         z3_1.setStatus(Status.ACTIVE);
         z3_1.setSuchwoerter(List.of("Schwabing", "Foop"));
+        z3_1.setSuchwoerterNeu("Foop");
 
         ZaehlungEntity z3_2 = new ZaehlungEntity();
         z3_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000302"));
@@ -342,6 +325,7 @@ public class SucheServiceSpringTests {
         z3_2.setSonderzaehlung(false);
         z3_2.setStatus(Status.ACTIVE);
         z3_2.setSuchwoerter(List.of("Schwabing", "Projektz32"));
+        z3_2.setSuchwoerterNeu("Projektz32");
 
         z3.setZaehlungen(Lists.newArrayList(z3_1, z3_2));
 
@@ -365,6 +349,7 @@ public class SucheServiceSpringTests {
         z4_1.setSonderzaehlung(false);
         z4_1.setStatus(Status.ACTIVE);
         z4_1.setSuchwoerter(List.of("Bogenhausen", "Hans"));
+        z4_1.setSuchwoerterNeu("Hans");
 
         ZaehlungEntity z4_2 = new ZaehlungEntity();
         z4_2.setId(UUID.fromString("00000000-0000-4000-8000-000000000402"));
@@ -376,6 +361,7 @@ public class SucheServiceSpringTests {
         z4_2.setSonderzaehlung(false);
         z4_2.setStatus(Status.ACTIVE);
         z4_2.setSuchwoerter(List.of("Bogenhausen", "Petra"));
+        z4_2.setSuchwoerterNeu("Petra");
 
         ZaehlungEntity z4_3 = new ZaehlungEntity();
         z4_3.setId(UUID.fromString("00000000-0000-4000-8000-000000000403"));
@@ -387,6 +373,7 @@ public class SucheServiceSpringTests {
         z4_3.setSonderzaehlung(false);
         z4_3.setStatus(Status.ACTIVE);
         z4_3.setSuchwoerter(List.of("Bogenhausen", "Gabi"));
+        z4_3.setSuchwoerterNeu("Gabi");
 
         z4.setZaehlungen(Lists.newArrayList(z4_1, z4_2, z4_3));
 
