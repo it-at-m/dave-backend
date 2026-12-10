@@ -14,16 +14,15 @@ import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.util.List;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Pageable;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -58,7 +57,8 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
             .withUsername("dave")
             .withPassword("dave");
 
-    private static DriverManagerDataSource dataSource;
+    @Autowired
+    private DataSource dataSource;
 
     @MockitoBean
     private ZaehlstelleIndex zaehlstelleIndex;
@@ -70,72 +70,18 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
     private PkwEinheit pkwEinheit;
 
     /**
-     * Erstellt das Datenbankschema und die Quelltabellen für die Integrationstests.
-     *
-     * @throws Exception wenn die Datenbankinitialisierung fehlschlägt
+     * Wendet die vorhandenen SQL-Migrationen auf die Testdatenbank an. Java-Migrationen
+     * werden hier nicht geladen, da einige davon einen laufenden Elasticsearchdienst benötigen.
      */
     @BeforeAll
-    static void setUpDatabase() throws Exception {
-        dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V20__create_customsuggest.sql"))
-                .execute(dataSource);
-
-        try (Connection connection = dataSource.getConnection(); var statement = connection.createStatement()) {
-            statement.execute("""
-                    CREATE TABLE zaehlstelle (
-                        id varchar(36) PRIMARY KEY,
-                        created_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                        version bigint,
-                        nummer varchar(255),
-                        stadtbezirk varchar(255),
-                        stadtbezirk_nummer integer,
-                        kommentar varchar(255),
-                        latitude double precision,
-                        longitude double precision,
-                        letzte_zaehlung_monat_nummer integer,
-                        letzte_zaehlung_monat varchar(255),
-                        letzte_zaehlung_jahr integer,
-                        grund_letzte_zaehlung varchar(255),
-                        sichtbar_datenportal boolean,
-                        custom_suchwoerter text[],
-                        suchwoerter text[],
-                        suchwoerter_neu tsvector
-                    )
-                    """);
-            statement.execute("""
-                    CREATE TABLE zaehlung (
-                        id varchar(36) PRIMARY KEY,
-                        projekt_name varchar(255),
-                        projekt_nummer varchar(255),
-                        kreuzungsname varchar(255),
-                        kommentar varchar(255),
-                        zaehlsituation varchar(255),
-                        zaehlsituation_erweitert varchar(255),
-                        custom_suchwoerter text[],
-                        geographie text[],
-                        suchwoerter text[],
-                        zaehlstelle_id varchar(36),
-                        suchwoerter_neu tsvector
-                    )
-                    """);
-            statement.execute("""
-                    CREATE TABLE knotenarm (
-                        id varchar(36) PRIMARY KEY,
-                        zaehlung_id varchar(36) NOT NULL,
-                        nummer integer NOT NULL,
-                        strassenname varchar(255)
-                    )
-                    """);
-            statement.execute("""
-                    CREATE TABLE messstelle (
-                        id varchar(36) PRIMARY KEY,
-                        mst_id varchar(255),
-                        name varchar(255),
-                        custom_suchwoerter text[],
-                        suchwoerter text[]
-                    )
-                    """);
-        }
+    static void migrateDatabase() {
+        Flyway.configure()
+                .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+                .locations("classpath:db/migration")
+                .schemas("public")
+                .defaultSchema("public")
+                .load()
+                .migrate();
     }
 
     /**
@@ -146,36 +92,37 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
     @BeforeEach
     void clearDatabaseAndInsertSources() throws Exception {
         try (Connection connection = dataSource.getConnection(); var statement = connection.createStatement()) {
-            statement.execute("TRUNCATE TABLE custom_suggest, knotenarm, zaehlung, zaehlstelle, messstelle");
+            statement.execute("TRUNCATE TABLE custom_suggest, knotenarm, laengsverkehr, querungsverkehr, "
+                    + "verkehrsbeziehung, zaehlung, zaehlstelle, messfaehigkeit, messquerschnitt, messstelle");
             statement.execute("""
-                    INSERT INTO zaehlstelle (id, nummer, kommentar, custom_suchwoerter, suchwoerter)
+                    INSERT INTO zaehlstelle (id, created_time, nummer, kommentar, custom_suchwoerter, suchwoerter)
                     VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a01', 'Z-123', 'Brücke über die Isar',
+                        '00000aaa-00aa-0000-a00a-aa0aa0000a01', CURRENT_TIMESTAMP, 'Z-123', 'Brücke über die Isar',
                         ARRAY['eigener Zählstellenbegriff'], ARRAY['Altstadt', 'Filterwort']
                     )
                     """);
             statement.execute("""
                     INSERT INTO zaehlung (
-                        id, projekt_name, projekt_nummer, kreuzungsname, kommentar,
+                        id, created_time, projekt_name, projekt_nummer, kreuzungsname, kommentar,
                         zaehlsituation, zaehlsituation_erweitert, custom_suchwoerter,
                         geographie, suchwoerter, zaehlstelle_id
                     ) VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a02', 'Projekt Isar', 'P-42',
+                        '00000aaa-00aa-0000-a00a-aa0aa0000a02', CURRENT_TIMESTAMP, 'Projekt Isar', 'P-42',
                         'Isarstraße und Brienner Straße', 'Hinweis Zählung', 'Anfahrender Verkehr',
                         'mit Radverkehr', ARRAY['eigener Zählungsbegriff'], ARRAY['Zählart Filter'],
                         ARRAY['Winter', 'Filterwort'], '00000aaa-00aa-0000-a00a-aa0aa0000a01'
                     )
                     """);
             statement.execute("""
-                    INSERT INTO knotenarm (id, zaehlung_id, nummer, strassenname)
+                    INSERT INTO knotenarm (id, created_time, zaehlung_id, nummer, strassenname)
                     VALUES
-                        ('00000aaa-00aa-0000-a00a-aa0aa0000a11', '00000aaa-00aa-0000-a00a-aa0aa0000a02', 1, 'Isarstraße'),
-                        ('00000aaa-00aa-0000-a00a-aa0aa0000a12', '00000aaa-00aa-0000-a00a-aa0aa0000a02', 2, 'Brienner Straße')
+                        ('00000aaa-00aa-0000-a00a-aa0aa0000a11', CURRENT_TIMESTAMP, '00000aaa-00aa-0000-a00a-aa0aa0000a02', 1, 'Isarstraße'),
+                        ('00000aaa-00aa-0000-a00a-aa0aa0000a12', CURRENT_TIMESTAMP, '00000aaa-00aa-0000-a00a-aa0aa0000a02', 2, 'Brienner Straße')
                     """);
             statement.execute("""
-                    INSERT INTO messstelle (id, mst_id, name, custom_suchwoerter, suchwoerter)
+                    INSERT INTO messstelle (id, created_time, mst_id, name, custom_suchwoerter, suchwoerter)
                     VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a03', 'MST-123', 'Messstelle Isartor',
+                        '00000aaa-00aa-0000-a00a-aa0aa0000a03', CURRENT_TIMESTAMP, 'MST-123', 'Messstelle Isartor',
                         ARRAY['eigener Messstellenbegriff'], ARRAY['Altstadt', 'Filterwort']
                     )
                     """);
