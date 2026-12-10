@@ -46,8 +46,6 @@ public class SuchwoerterNeuUtil {
         final Set<String> suchwoerter = new LinkedHashSet<>();
         CollectionUtils.emptyIfNull(zaehlung.getCustomSuchwoerter())
                 .forEach(suchwort -> addSuchwort(suchwoerter, suchwort));
-        CollectionUtils.emptyIfNull(zaehlung.getGeographie())
-                .forEach(geographie -> addSuchwort(suchwoerter, geographie));
         addSuchwort(suchwoerter, zaehlung.getProjektName());
         addSuchwort(suchwoerter, zaehlung.getProjektNummer());
         addSuchwort(suchwoerter, zaehlung.getKreuzungsname());
