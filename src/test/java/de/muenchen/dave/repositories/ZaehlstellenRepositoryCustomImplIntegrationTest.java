@@ -2,18 +2,26 @@ package de.muenchen.dave.repositories;
 
 import static de.muenchen.dave.TestConstants.SPRING_NO_SECURITY_PROFILE;
 import static de.muenchen.dave.TestConstants.SPRING_TEST_PROFILE;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.BaseEntity;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import java.sql.Connection;
+import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -41,7 +49,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class ZaehlstellenRepositoryCustomImplIntegrationTest {
 
     @Autowired
-    private ZaehlstellenRepositoryCustomImpl repo;
+    private ZaehlstellenRepository zaehlstellenRepository;
 
     /**
      * {@code @ServiceConnection} stellt Spring Boot PostgreSQL-Verbindungsdetails für
@@ -91,80 +99,106 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
      */
     @BeforeEach
     void clearDatabaseAndInsertSources() throws Exception {
-        try (Connection connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("TRUNCATE TABLE custom_suggest, knotenarm, laengsverkehr, querungsverkehr, "
                     + "verkehrsbeziehung, zaehlung, zaehlstelle, messfaehigkeit, messquerschnitt, messstelle");
-            statement.execute("""
-                    INSERT INTO zaehlstelle (id, created_time, nummer, kommentar, custom_suchwoerter, suchwoerter)
-                    VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a01', CURRENT_TIMESTAMP, 'Z-123', 'Brücke über die Isar',
-                        ARRAY['eigener Zählstellenbegriff'], ARRAY['Altstadt', 'Filterwort']
-                    )
-                    """);
-            statement.execute("""
-                    INSERT INTO zaehlung (
-                        id, created_time, projekt_name, projekt_nummer, kreuzungsname, kommentar,
-                        zaehlsituation, zaehlsituation_erweitert, custom_suchwoerter,
-                        geographie, suchwoerter, zaehlstelle_id
-                    ) VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a02', CURRENT_TIMESTAMP, 'Projekt Isar', 'P-42',
-                        'Isarstraße und Brienner Straße', 'Hinweis Zählung', 'Anfahrender Verkehr',
-                        'mit Radverkehr', ARRAY['eigener Zählungsbegriff'], ARRAY['Zählart Filter'],
-                        ARRAY['Winter', 'Filterwort'], '00000aaa-00aa-0000-a00a-aa0aa0000a01'
-                    )
-                    """);
-            statement.execute("""
-                    INSERT INTO knotenarm (id, created_time, zaehlung_id, nummer, strassenname)
-                    VALUES
-                        ('00000aaa-00aa-0000-a00a-aa0aa0000a11', CURRENT_TIMESTAMP, '00000aaa-00aa-0000-a00a-aa0aa0000a02', 1, 'Isarstraße'),
-                        ('00000aaa-00aa-0000-a00a-aa0aa0000a12', CURRENT_TIMESTAMP, '00000aaa-00aa-0000-a00a-aa0aa0000a02', 2, 'Brienner Straße')
-                    """);
-            statement.execute("""
-                    INSERT INTO messstelle (id, created_time, mst_id, name, custom_suchwoerter, suchwoerter)
-                    VALUES (
-                        '00000aaa-00aa-0000-a00a-aa0aa0000a03', CURRENT_TIMESTAMP, 'MST-123', 'Messstelle Isartor',
-                        ARRAY['eigener Messstellenbegriff'], ARRAY['Altstadt', 'Filterwort']
-                    )
-                    """);
-            statement.executeUpdate("""
-                    UPDATE zaehlstelle
-                    SET suchwoerter_neu = to_tsvector(
-                        'simple', concat_ws(' ', nummer, kommentar, array_to_string(custom_suchwoerter, ' '))
-                    )
-                    """);
-            statement.executeUpdate("""
-                    UPDATE zaehlung
-                    SET suchwoerter_neu = to_tsvector(
-                        'simple', concat_ws(
-                            ' ', projekt_name, projekt_nummer, kreuzungsname, kommentar,
-                            zaehlsituation, zaehlsituation_erweitert,
-                            array_to_string(custom_suchwoerter, ' '), array_to_string(geographie, ' ')
-                        )
-                    )
-                    """);
         }
     }
 
     @Test
-    void testSuggestSearch_WithZaehlstelleNummmerCaseInsensitive() {
+    void testSuggestSearch_FindsZaehlstelleByNummmerCaseInsensitive() {
 
-        //        String query = "Brücke";
+        ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
+        updateSuchwoerterNeu(zaehlstelle);
+        UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
+
         String query = "Z-123";
         SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
         options.setSearchInZaehlstellen(true);
         options.setSearchInMessstellen(false);
-        List<ZaehlstelleEntity> results1 = repo.suggestSearch(query, options, Pageable.ofSize(1));
+        List<ZaehlstelleEntity> results1 = zaehlstellenRepository.suggestSearch(query, options, Pageable.ofSize(10));
 
         assertNotNull(results1);
         assertEquals(1, results1.size());
-        assertEquals("00000aaa-00aa-0000-a00a-aa0aa0000a01", results1.getFirst().getId().toString());
+        assertEquals(zaehlstelleId.toString(), results1.getFirst().getId().toString());
 
         query = "z-123";
-        List<ZaehlstelleEntity> results2 = repo.suggestSearch(query, options, Pageable.ofSize(1));
+        List<ZaehlstelleEntity> results2 = zaehlstellenRepository.suggestSearch(query, options, Pageable.ofSize(10));
 
         assertNotNull(results2);
         assertEquals(1, results2.size());
-        assertEquals("00000aaa-00aa-0000-a00a-aa0aa0000a01", results2.getFirst().getId().toString());
+        assertEquals(zaehlstelleId.toString(), results2.getFirst().getId().toString());
+    }
+
+    @Test
+    public void testSuggestSearch_FindsZaehlstellenByKommentarOrZaehlungProjektname() {
+        var SEARCH_QUERY = "Ludwigstr";
+        ZaehlstelleEntity zaehlstelle1 = createDefaultZaehlstelle();
+        zaehlstelle1.setKommentar(SEARCH_QUERY);
+        updateSuchwoerterNeu(zaehlstelle1);
+        UUID zaehlstelleId1 = zaehlstellenRepository.saveAndFlush(zaehlstelle1).getId();
+
+        ZaehlstelleEntity zaehlstelle2 = createDefaultZaehlstelle();
+        zaehlstelle2.getZaehlungen().getFirst().setProjektName(SEARCH_QUERY);
+        updateSuchwoerterNeu(zaehlstelle2);
+        UUID zaehlstelleId2 = zaehlstellenRepository.saveAndFlush(zaehlstelle2).getId();
+
+        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
+        options.setSearchInZaehlstellen(true);
+        options.setSearchInMessstellen(false);
+        List<ZaehlstelleEntity> results1 = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
+
+        assertNotNull(results1);
+        assertEquals(2, results1.size());
+        assertThat(results1.stream().map(BaseEntity::getId).toList().containsAll(List.of(zaehlstelleId1, zaehlstelleId2)));
+        assertThat(results1.stream().map(BaseEntity::getId).toList().contains(zaehlstelle1.getZaehlungen().getFirst().getId()));
+        assertThat(results1.stream().map(BaseEntity::getId).toList().contains(zaehlstelle2.getZaehlungen().getFirst().getId()));
+
+    }
+
+    private void updateSuchwoerterNeu(ZaehlstelleEntity zaehlstelle) {
+        zaehlstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(zaehlstelle));
+        for (ZaehlungEntity z : zaehlstelle.getZaehlungen())
+            z.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(z));
+    }
+
+    private ZaehlstelleEntity createDefaultZaehlstelle() {
+        ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.setCreatedTime(LocalDateTime.now());
+        zaehlstelle.setNummer("Z-123");
+        zaehlstelle.setKommentar("Brücke über die Isar");
+        zaehlstelle.setCustomSuchwoerter(List.of("eigener Zählstellenbegriff"));
+        zaehlstelle.setZaehlungen(List.of(createDefaultZaehlung()));
+        return zaehlstelle;
+    }
+
+    private ZaehlungEntity createDefaultZaehlung() {
+        String[] customSuchwoerter = { "eigener Zählungsbegriff" };
+        String[] geographie = { "Winter", "Filterwort" };
+        String[] suchwoerter = { "Zählart Filter" };
+
+        ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setCreatedTime(LocalDateTime.now());
+        zaehlung.setProjektName("Projekt Isar");
+        zaehlung.setProjektNummer("P-42");
+        zaehlung.setKreuzungsname("Isarstraße und Brienner Straße");
+        zaehlung.setKommentar("Hinweis Zählung");
+        zaehlung.setZaehlsituation("Anfahrender Verkehr");
+        zaehlung.setZaehlsituationErweitert("mit Radverkehr");
+        zaehlung.setCustomSuchwoerter(List.of(customSuchwoerter));
+        zaehlung.setGeographie(List.of(geographie));
+        zaehlung.setSuchwoerter(List.of(suchwoerter));
+
+        KnotenarmEntity knotenarm1 = new KnotenarmEntity();
+        knotenarm1.setCreatedTime(LocalDateTime.now());
+        knotenarm1.setNummer(1);
+        knotenarm1.setStrassenname("Isarstraße");
+        KnotenarmEntity knotenarm2 = new KnotenarmEntity();
+        knotenarm2.setCreatedTime(LocalDateTime.now());
+        knotenarm2.setNummer(2);
+        knotenarm2.setStrassenname("Brienner Straße");
+        zaehlung.setKnotenarme(List.of(knotenarm1, knotenarm2));
+        return zaehlung;
     }
 
 }
