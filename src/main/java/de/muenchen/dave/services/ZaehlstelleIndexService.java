@@ -254,8 +254,7 @@ public class ZaehlstelleIndexService {
      * Erneuert die {@link ZaehlungEntity} welche an der {@link ZaehlstelleEntity}
      * - identifiziert entsprechend des Parameters zaehlstelleId - angefügt ist.
      * <p>
-     * Falls die zu erneuernde {@link ZaehlungEntity} mehr Suchwörter beinhaltet als die bisherige
-     * persistierte Zählung, so werden die neuen Suchwörter persistiert.
+     * Aktualisiert auch die Suchvorschläge der Zählung.
      *
      * @param zl zur Erneuerung in der {@link ZaehlstelleEntity}.
      * @param zaehlstelleId zur Identifikation der {@link ZaehlstelleEntity}.
@@ -266,23 +265,13 @@ public class ZaehlstelleIndexService {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zst = zsto.get();
-            final List<String> persistedSuchwoerter = new ArrayList<>();
             for (int index = 0; index < zst.getZaehlungen().size(); index++) {
                 // Ersetze bisherige Zählung durch erneuerte Zählung
                 if (zst.getZaehlungen().get(index).getId().equals(zl.getId())) {
-                    final List<String> suchwoerter = zst.getZaehlungen().get(index).getSuchwoerter();
-                    if (CollectionUtils.isNotEmpty(suchwoerter)) {
-                        persistedSuchwoerter.addAll(suchwoerter);
-                    }
                     zst.getZaehlungen().set(index, zl);
                 }
             }
-            // Persistiere zusätzliche Suchwörter ohne die Suchwörter in "zl" zu verändern.
-            final List<String> suchwoerterToUpdate = new ArrayList<>(zl.getSuchwoerter());
-            suchwoerterToUpdate.removeIf(persistedSuchwoerter::contains);
-            if (CollectionUtils.isNotEmpty(suchwoerterToUpdate)) {
-                customSuggestService.updateSuggestionsForZaehlung(zl);
-            }
+            customSuggestService.updateSuggestionsForZaehlung(zl);
             // Speichere Zählstelle mit erneuerter Zählung
             this.speichereZaehlstelleInDatenbank(zst);
         }

@@ -6,8 +6,6 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.CustomSuggestRepository;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -30,11 +28,7 @@ public class CustomSuggestService {
      * @param zaehlstelle neue zu verschlagwortende ZaehlstelleEntity
      */
     public void createSuggestionsForZaehlstelle(final ZaehlstelleEntity zaehlstelle) {
-        final UUID suggestId = zaehlstelle.getId();
-        // In den Suchwörtern stehen alle Suggestions für die Zählstelle
-        if (CollectionUtils.isNotEmpty(zaehlstelle.getSuchwoerter())) {
-            this.createSuggestionsFromSuchwoerter(zaehlstelle.getSuchwoerter(), suggestId);
-        }
+        this.createSuggestions(zaehlstelle.getId(), CustomSuggestGenerator.forZaehlstelle(zaehlstelle));
     }
 
     /**
@@ -43,9 +37,7 @@ public class CustomSuggestService {
      * @param zaehlung neue zu verschlagwortende ZaehlungEntity
      */
     public void createSuggestionsForZaehlung(final ZaehlungEntity zaehlung) {
-        final UUID suggestId = zaehlung.getId();
-        // In den Suchwörtern stehen alle Suggestions für die Zählung
-        this.createSuggestionsFromSuchwoerter(zaehlung.getSuchwoerter(), suggestId);
+        this.createSuggestions(zaehlung.getId(), CustomSuggestGenerator.forZaehlung(zaehlung));
     }
 
     /**
@@ -54,11 +46,7 @@ public class CustomSuggestService {
      * @param messstelle neue zu verschlagwortende Messstelle
      */
     public void createSuggestionsForMessstelle(final MessstelleEntity messstelle) {
-        final UUID suggestId = messstelle.getId();
-        // In den Suchwörtern stehen alle Suggestions für die Zählstelle
-        if (CollectionUtils.isNotEmpty(messstelle.getSuchwoerter())) {
-            this.createSuggestionsFromSuchwoerter(messstelle.getSuchwoerter(), suggestId);
-        }
+        this.createSuggestions(messstelle.getId(), CustomSuggestGenerator.forMessstelle(messstelle));
     }
 
     /**
@@ -105,24 +93,24 @@ public class CustomSuggestService {
     }
 
     /**
-     * Erzeugt für die Suchwörter ein Set an Vorschlägen.
+     * Persistiert die übergebenen Suchvorschläge für den zugehörigen Datensatz. Für jeden
+     * Vorschlag wird ein {@link CustomSuggest}-Eintrag mit der übergebenen ID als Fremdschlüssel
+     * angelegt. Ist die Vorschlagsmenge leer, werden keine Einträge gespeichert.
      *
-     * @param suchwoerter Suchwörter einer Zählstelle oder Zählung
-     * @param suggestId ID der zugehörigen Zählstelle oder Zählung
+     * @param suggestId ID des Datensatzes, zu dem die Vorschläge gehören
+     * @param suggestions vollständige Texte der zu speichernden Vorschläge
      */
-    private void createSuggestionsFromSuchwoerter(final List<String> suchwoerter, final UUID suggestId) {
-        if (CollectionUtils.isNotEmpty(suchwoerter)) {
-            final List<CustomSuggest> suggestionList = new ArrayList<>();
-            final Set<String> suchwoerterAsSet = new HashSet<>(suchwoerter);
-            suchwoerterAsSet.forEach(element -> {
-                var customSuggest = new CustomSuggest();
+    private void createSuggestions(final UUID suggestId, final Set<String> suggestions) {
+        if (CollectionUtils.isNotEmpty(suggestions)) {
+            final var suggestionEntities = new ArrayList<CustomSuggest>();
+            suggestions.forEach(suggestion -> {
+                final var customSuggest = new CustomSuggest();
                 customSuggest.setFkid(suggestId);
                 customSuggest.setName(SUCHWORT);
-                customSuggest.setSuggest(element);
-                suggestionList.add(customSuggest);
+                customSuggest.setSuggest(suggestion);
+                suggestionEntities.add(customSuggest);
             });
-            this.customSuggestRepository.saveAll(suggestionList);
+            this.customSuggestRepository.saveAll(suggestionEntities);
         }
-
     }
 }
