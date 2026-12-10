@@ -14,7 +14,6 @@ import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +39,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Testcontainers
-@Slf4j
 class ZaehlstellenRepositoryCustomImplIntegrationTest {
 
     @Autowired
@@ -201,16 +199,25 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
     }
 
     @Test
-    void testSuggestSearch() {
+    void testSuggestSearch_WithZaehlstelleNummmerCaseInsensitive() {
 
-        String query = "Brücke";
+        //        String query = "Brücke";
+        String query = "Z-123";
         SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
         options.setSearchInZaehlstellen(true);
         options.setSearchInMessstellen(false);
-        List<ZaehlstelleEntity> results = repo.suggestSearch(query, options, Pageable.ofSize(1));
+        List<ZaehlstelleEntity> results1 = repo.suggestSearch(query, options, Pageable.ofSize(1));
 
-        assertNotNull(results);
-        assertEquals(1, results.size());
+        assertNotNull(results1);
+        assertEquals(1, results1.size());
+        assertEquals("00000aaa-00aa-0000-a00a-aa0aa0000a01", results1.getFirst().getId().toString());
+
+        query = "z-123";
+        List<ZaehlstelleEntity> results2 = repo.suggestSearch(query, options, Pageable.ofSize(1));
+
+        assertNotNull(results2);
+        assertEquals(1, results2.size());
+        assertEquals("00000aaa-00aa-0000-a00a-aa0aa0000a01", results2.getFirst().getId().toString());
     }
 
 }
