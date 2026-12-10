@@ -178,10 +178,10 @@ public class MessstelleReceiverTest {
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
         Mockito.doAnswer(invocation -> {
-                    final MessstelleEntity messstelle = invocation.getArgument(0);
-                    messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
-                    return null;
-                })
+            final MessstelleEntity messstelle = invocation.getArgument(0);
+            messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
+            return null;
+        })
                 .when(sanitizationService)
                 .sanitizeMessstelle(Mockito.any(MessstelleEntity.class));
 
@@ -243,10 +243,10 @@ public class MessstelleReceiverTest {
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
         Mockito.doAnswer(invocation -> {
-                    final MessstelleEntity messstelle = invocation.getArgument(0);
-                    messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
-                    return null;
-                })
+            final MessstelleEntity messstelle = invocation.getArgument(0);
+            messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
+            return null;
+        })
                 .when(sanitizationService)
                 .sanitizeMessstelle(Mockito.any(MessstelleEntity.class));
 
