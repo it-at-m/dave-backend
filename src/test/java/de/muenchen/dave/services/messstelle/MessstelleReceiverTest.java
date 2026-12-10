@@ -15,6 +15,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.services.email.EmailSendService;
 import de.muenchen.dave.services.lageplan.LageplanService;
 import java.util.ArrayList;
@@ -176,6 +177,13 @@ public class MessstelleReceiverTest {
         existingMessstelle.setStatus(MessstelleStatus.IN_PLANUNG);
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
+        Mockito.doAnswer(invocation -> {
+                    final MessstelleEntity messstelle = invocation.getArgument(0);
+                    messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
+                    return null;
+                })
+                .when(sanitizationService)
+                .sanitizeMessstelle(Mockito.any(MessstelleEntity.class));
 
         final var updatedMessstelle = new MessstelleEntity();
         updatedMessstelle.setId(id);
@@ -234,6 +242,13 @@ public class MessstelleReceiverTest {
         existingMessstelle.setStatus(MessstelleStatus.IN_BESTAND);
 
         Mockito.when(lageplanService.lageplanVorhanden("1")).thenReturn(true);
+        Mockito.doAnswer(invocation -> {
+                    final MessstelleEntity messstelle = invocation.getArgument(0);
+                    messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
+                    return null;
+                })
+                .when(sanitizationService)
+                .sanitizeMessstelle(Mockito.any(MessstelleEntity.class));
 
         final var updatedMessstelle = new MessstelleEntity();
         updatedMessstelle.setId(id);
@@ -252,7 +267,7 @@ public class MessstelleReceiverTest {
         savedMessstelle.setMessquerschnitte(List.of());
         savedMessstelle.setMessfaehigkeiten(List.of());
         savedMessstelle.setSuchwoerter(List.of("1"));
-        updatedMessstelle.setSuchwoerterNeu("1");
+        savedMessstelle.setSuchwoerterNeu("1");
         savedMessstelle.setLageplanVorhanden(true);
         Mockito.when(messstelleIndexService.saveMessstelleWithDetectors(updatedMessstelle)).thenReturn(savedMessstelle);
 
