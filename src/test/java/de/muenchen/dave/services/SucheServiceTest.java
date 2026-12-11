@@ -98,8 +98,8 @@ public class SucheServiceTest {
 
     @Test
     public void testCreateQueryString() {
-        assertThat(this.service.createQueryString("foo bar"), is(equalTo("foo* bar*")));
-        assertThat(this.service.createQueryString("foo bar 112"), is(equalTo("foo* bar* 112*")));
+        assertThat(this.service.createQueryString("foo bar"), is(equalTo("foo:* bar:*")));
+        assertThat(this.service.createQueryString("foo bar 112"), is(equalTo("foo:* bar:* 112:*")));
     }
 
     @Test
