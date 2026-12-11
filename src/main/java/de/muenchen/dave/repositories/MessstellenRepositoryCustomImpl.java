@@ -1,6 +1,6 @@
 package de.muenchen.dave.repositories;
 
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsMessstelle;
+import de.muenchen.dave.domain.suche.SearchAndFilterOptionsMessstelle;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;

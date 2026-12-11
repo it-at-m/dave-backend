@@ -1,4 +1,4 @@
-package de.muenchen.dave.domain.dtos.suche;
+package de.muenchen.dave.domain.suche;
 
 import de.muenchen.dave.domain.enums.*;
 import java.util.List;

@@ -1,6 +1,7 @@
 package de.muenchen.dave.repositories;
 
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsZaehlstelle;
+import de.muenchen.dave.domain.suche.SearchAndFilterOptionsZaehlstelle;
+import de.muenchen.dave.domain.suche.ZaehlstelleSuggestSearchResult;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import java.util.List;
 import org.springframework.data.domain.Pageable;

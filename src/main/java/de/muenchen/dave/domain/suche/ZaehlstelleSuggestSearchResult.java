@@ -1,4 +1,4 @@
-package de.muenchen.dave.repositories;
+package de.muenchen.dave.domain.suche;
 
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
