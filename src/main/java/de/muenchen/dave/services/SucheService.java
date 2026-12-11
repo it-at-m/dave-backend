@@ -104,8 +104,7 @@ public class SucheService {
 
     /**
      * Ermittelt Suchvorschläge für das Datenportal und entfernt alle explizit als nicht sichtbar
-     * markierten
-     * Zählstellen-, Zählungs- und Messstellenvorschläge.
+     * markierten Zählstellen-, Zählungs- und Messstellenvorschläge.
      *
      * @param query Suchquery
      * @param searchAndFilterOptions Filteroptionen
@@ -312,8 +311,6 @@ public class SucheService {
     private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
         final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
-                .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
-                        .contains(messstelle.getDetektierteVerkehrsart()))
                 .map(this.messstelleMapper::bean2SucheMessstelleSuggestDto)
                 .collect(Collectors.toList());
         log.debug("Found {} messstelle(n)", sucheMessstelleSuggestDTOS.size());
@@ -337,10 +334,7 @@ public class SucheService {
             log.debug("query '{}'", q);
             messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         }
-        final var filteredMessstellen = messstellen.stream().filter(
-                messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
-                .toList();
-        return sucheMapper.messstelleToMessstelleKarteDTO(filteredMessstellen, stadtbezirkMapper);
+        return sucheMapper.messstelleToMessstelleKarteDTO(messstellen, stadtbezirkMapper);
     }
 
     /**
@@ -461,12 +455,12 @@ public class SucheService {
     /**
      * Findet alle Zählungen, die zur Suchanfrage passen könnten.
      *
-     * @param pz zeahlstellen
+     * @param zaehlstellen zeahlstellen
      * @param query suchanfrage
      * @return liste zaehlungen
      */
-    private List<ZaehlungEntity> findZaehlung(final List<ZaehlstelleEntity> pz, final String query) {
-        return pz.stream()
+    private List<ZaehlungEntity> findZaehlung(final List<ZaehlstelleEntity> zaehlstellen, final String query) {
+        return zaehlstellen.stream()
                 .map(zst -> this.checkZaehlstelleForZaehlung(zst, query))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
@@ -474,9 +468,9 @@ public class SucheService {
     }
 
     /**
-     * Check die Zählstelle, ob sich darin Zählungen befinden, die direkt angezeigt werden können. Im
-     * ersten Schritt werden hierfür Projektname hergenommen. Bei Bedarf kann der Parameter
-     * auch durch weitere Attrubute erweitert werden.
+     * Checkt die Zählstelle, ob sich darin Zählungen befinden, die direkt angezeigt werden können. Im
+     * ersten Schritt wird hierfür projektname hergenommen. Bei Bedarf kann der Parameter
+     * auch durch weitere Attribute erweitert werden.
      *
      * @param zaehlstelle zu pruefen
      * @param query Suchwoerter
