@@ -169,6 +169,11 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * - Die UUID der {@link Verkehrsbeziehung}
      * - Die {@link Hochrechnung}
      * - Die {@link de.muenchen.dave.domain.Verkehrsbeziehung}
+     * <p>
+     * Für die Berechnung wird die gespeicherte Faktorkopie der zur Zählung
+     * gehörenden Bewegungsbeziehung verwendet (und nicht die per DTO vom Frontend übermitelte);
+     * der im DTO übermittelte Faktor wird ignoriert.
+     * Unterschiedliche Werte können daher zu abweichenden Hochrechnungsergebnissen führen.
      *
      * @param zeitintervall in welchem die zusätzlichen Informationen gesetzt werden sollen.
      * @param zaehlung zum Setzen der zusätzlichen Daten.
@@ -182,9 +187,14 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         zeitintervall.setZaehlungId(zaehlung.getId());
         zeitintervall.setBewegungsbeziehungId(UUID.fromString(externalBewegungsbeziehung.getId()));
 
+        final var bewegungsbeziehung = getAllBewegungsbeziehungenFromZaehlung(zaehlung).stream()
+                .filter(beziehung -> zeitintervall.getBewegungsbeziehungId().equals(beziehung.getId()))
+                .findFirst()
+                .orElseThrow(() -> new InvalidExternalZaehlungException("Bewegungsbeziehung nicht in der Zählung gefunden."));
+
         final Hochrechnung hochrechnung = this.createHochrechnung(
                 zeitintervall,
-                externalBewegungsbeziehung.getHochrechnungsfaktor(),
+                bewegungsbeziehung.getHochrechnungsfaktor() == null ? null : bewegungsbeziehung.getHochrechnungsfaktor().asDto(),
                 String.valueOf(zaehlung.getZaehldauer()));
         zeitintervall.setHochrechnung(hochrechnung);
 

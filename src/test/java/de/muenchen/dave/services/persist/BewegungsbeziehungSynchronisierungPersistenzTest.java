@@ -10,6 +10,7 @@ import de.muenchen.dave.domain.dtos.HochrechnungsfaktorDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.HochrechnungsfaktorRepository;
@@ -96,7 +97,7 @@ class BewegungsbeziehungSynchronisierungPersistenzTest {
             transaction = session.beginTransaction();
             assertThat(session.find(VerkehrsbeziehungEntity.class, behaltenId)).isNull();
             assertThat(session.find(TestZaehlung.class, ersteId).beziehungen).isEmpty();
-            assertThat(session.find(TestZaehlung.class, zweiteId).beziehungen.getFirst().getHochrechnungsfaktor().getId()).isEqualTo(faktorId);
+            assertThat(session.find(TestZaehlung.class, zweiteId).beziehungen.getFirst().getHochrechnungsfaktor().getMatrix()).isEqualTo("Testmatrix");
             assertThat(session.find(Hochrechnungsfaktor.class, faktorId)).isNotNull();
             transaction.commit();
         }
@@ -105,7 +106,7 @@ class BewegungsbeziehungSynchronisierungPersistenzTest {
     private static VerkehrsbeziehungEntity beziehung(final Hochrechnungsfaktor faktor, final int von) {
         final var beziehung = new VerkehrsbeziehungEntity();
         beziehung.setCreatedTime(LocalDateTime.now());
-        beziehung.setHochrechnungsfaktor(faktor);
+        beziehung.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(faktor));
         beziehung.setVon(von);
         return beziehung;
     }

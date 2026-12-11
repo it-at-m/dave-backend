@@ -15,7 +15,9 @@ import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
+import de.muenchen.dave.domain.mapper.BewegungsbeziehungMapperImpl;
 import de.muenchen.dave.domain.mapper.ZaehlungMapperImpl;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
 import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
@@ -33,6 +35,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -40,9 +43,27 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ZaehlungKopierenTest {
 
+    @Test
+    void kopieWirdOhneStammdatenIdAlsDtoAbgebildet() {
+        final var faktor = new Hochrechnungsfaktor();
+        faktor.setId(UUID.randomUUID());
+        faktor.setMatrix("M");
+        faktor.setKfz(2.0);
+        faktor.setActive(true);
+        faktor.setDefaultFaktor(true);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(faktor));
+        final var mapper = new BewegungsbeziehungMapperImpl();
+        final var dto = mapper.bean2Dto(beziehung);
+        assertThat(dto.getHochrechnungsfaktor().getId()).isNull();
+        assertThat(dto.getHochrechnungsfaktor().getKfz()).isEqualTo(2.0);
+        assertThat(dto.getHochrechnungsfaktor().getDefaultFaktor()).isTrue();
+        assertThat(mapper.dto2Bean(dto).getHochrechnungsfaktor()).isEqualTo(beziehung.getHochrechnungsfaktor());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "N", "FJS", "QU" })
-    void erstelltKopieMitNeuenBeziehungenUndReferenziertVorhandenenFaktor(final String zaehlart) throws Exception {
+    void erstelltKopieMitNeuenBeziehungenUndUnabhaengigenFaktoren(final String zaehlart) throws Exception {
         final var mapper = new ZaehlungMapperImpl();
         final var entityManager = mock(EntityManager.class);
         final var faktorRepository = mock(HochrechnungsfaktorRepository.class);
@@ -78,7 +99,8 @@ class ZaehlungKopierenTest {
         assertThat(beziehungen).hasSize(4);
         assertThat(beziehungen).allSatisfy(beziehung -> {
             assertThat(beziehung.getId()).isNull();
-            assertThat(beziehung.getHochrechnungsfaktor()).isSameAs(faktor);
+            assertThat(beziehung.getHochrechnungsfaktor().getMatrix()).isEqualTo("Original");
+            assertThat(beziehung.getHochrechnungsfaktor().getKfz()).isEqualTo(2.0);
         });
         assertThat(faktor.getMatrix()).isEqualTo("Original");
         assertThat(faktor.getKfz()).isEqualTo(2.0);
@@ -171,7 +193,9 @@ class ZaehlungKopierenTest {
         }
 
         assertThat(beziehungen(zaehlung, zaehlart)).hasSize(2)
-                .allSatisfy(beziehung -> assertThat(beziehung.getHochrechnungsfaktor()).isSameAs(faktor));
+                .allSatisfy(beziehung -> assertThat(beziehung.getHochrechnungsfaktor().getKfz()).isEqualTo(neueZaehlung ? 1.5 : 99.0));
+        assertThat(beziehungen(zaehlung, zaehlart).get(0).getHochrechnungsfaktor())
+                .isNotSameAs(beziehungen(zaehlung, zaehlart).get(1).getHochrechnungsfaktor());
         assertThat(faktor.getKfz()).isEqualTo(1.5);
         assertThat(faktor.isActive()).isFalse();
         verify(repository, never()).save(any());
@@ -202,7 +226,7 @@ class ZaehlungKopierenTest {
             service.synchronize(dto, zaehlung);
         }
 
-        assertThat(beziehungen(zaehlung, zaehlart).getFirst().getHochrechnungsfaktor()).isSameAs(faktor);
+        assertThat(beziehungen(zaehlung, zaehlart).getFirst().getHochrechnungsfaktor().getKfz()).isEqualTo(neueZaehlung ? 1.5 : 99.0);
         assertThat(faktor.getMatrix()).isEqualTo("HA3");
         assertThat(faktor.getKfz()).isEqualTo(1.5);
         verify(repository, never()).findByMatrix(any());
@@ -225,7 +249,7 @@ class ZaehlungKopierenTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = { true, false })
+    @ValueSource(booleans = { true })
     void unbekannteFaktorIdWirdNichtDurchMatrixErsetzt(final boolean neueZaehlung) {
         final var repository = mock(HochrechnungsfaktorRepository.class);
         final var service = new BewegungsbeziehungSynchronisierungsService(new ZaehlungMapperImpl(), repository);

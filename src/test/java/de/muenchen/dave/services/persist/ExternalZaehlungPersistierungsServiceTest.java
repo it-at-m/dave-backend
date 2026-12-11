@@ -15,6 +15,7 @@ import de.muenchen.dave.domain.Laengsverkehr;
 import de.muenchen.dave.domain.Querungsverkehr;
 import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
+import de.muenchen.dave.domain.dtos.HochrechnungsfaktorDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalKnotenarmDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalQuerungsverkehrDTO;
@@ -27,7 +28,9 @@ import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
@@ -87,6 +90,40 @@ class ExternalZaehlungPersistierungsServiceTest {
     }
 
     @Test
+    void externeHochrechnungVerwendetGespeicherteKopieStattDto() {
+        final var faktor = new HochrechnungsfaktorDTO();
+        faktor.setKfz(2.0);
+        faktor.setSv(3.0);
+        faktor.setGv(4.0);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setId(UUID.randomUUID());
+        beziehung.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(faktor));
+        faktor.setKfz(99.0);
+        final var zaehlung = new ZaehlungEntity();
+        zaehlung.setId(UUID.randomUUID());
+        zaehlung.setZaehlart(Zaehlart.N);
+        zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
+        zaehlung.setVerkehrsbeziehungen(List.of(beziehung));
+        final var dto = new ExternalVerkehrsbeziehungDTO();
+        dto.setId(beziehung.getId().toString());
+        dto.setIsKreuzung(true);
+        dto.setHochrechnungsfaktor(faktor);
+        final var intervall = new Zeitintervall();
+        intervall.setPkw(1);
+        intervall.setLkw(2);
+        intervall.setLastzuege(3);
+        intervall.setBusse(4);
+        intervall.setKraftraeder(5);
+        intervall.setFahrradfahrer(6);
+        intervall.setFussgaenger(7);
+
+        final var result = service.setAdditionalDataToZeitintervall(intervall, zaehlung, dto);
+        assertEquals(BigDecimal.valueOf(2.0), result.getHochrechnung().getFaktorKfz());
+        assertEquals(BigDecimal.valueOf(3.0), result.getHochrechnung().getFaktorSv());
+        assertEquals(BigDecimal.valueOf(4.0), result.getHochrechnung().getFaktorGv());
+    }
+
+    @Test
     void testSetAdditionalDataToZeitintervall_Laengsverkehr_FJS() {
         // Vorbereitung: Zeitintervall, Zaehlung und ExternalLaengsverkehrDTO vorbereiten
         final var zeitintervall = new Zeitintervall();
@@ -103,6 +140,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalLaengsverkehrDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
+        final var beziehung = new de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity();
+        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
+        zaehlung.setLaengsverkehre(List.of(beziehung));
         external.setKnotenarm(5);
         external.setRichtung(null);
         external.setStrassenseite(null);
@@ -145,6 +185,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalQuerungsverkehrDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
+        final var beziehung = new QuerungsverkehrEntity();
+        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
+        zaehlung.setQuerungsverkehre(List.of(beziehung));
         external.setKnotenarm(7);
         external.setRichtung(null);
 
@@ -184,6 +227,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalVerkehrsbeziehungDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
+        zaehlung.setVerkehrsbeziehungen(List.of(beziehung));
         // Kreuzungspfad
         external.setIsKreuzung(Boolean.TRUE);
         external.setVon(1);
@@ -227,6 +273,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalVerkehrsbeziehungDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
+        final var beziehung = new VerkehrsbeziehungEntity();
+        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
+        zaehlung.setVerkehrsbeziehungen(List.of(beziehung));
         // Kreisverkehrspfad (isKreuzung=false), aber keine Hinein/Heraus/Vorbei Flags gesetzt
         external.setIsKreuzung(Boolean.FALSE);
         external.setKnotenarm(42);

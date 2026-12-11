@@ -36,6 +36,7 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.mapper.PkwEinheitMapper;
+import de.muenchen.dave.domain.zaehlstellen.HochrechnungsfaktorCopy;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
@@ -141,6 +142,8 @@ class ZaehlungPersistierungsServiceTest {
         hochrechnungsfaktorDto.setKfz(2.0);
         hochrechnungsfaktorDto.setSv(3.0);
         hochrechnungsfaktorDto.setGv(4.0);
+        verkehrsbeziehung1.setHochrechnungsfaktor(HochrechnungsfaktorCopy.from(hochrechnungsfaktorDto));
+        hochrechnungsfaktorDto.setKfz(99.0);
 
         final BearbeiteVerkehrsbeziehungDTO verkehrsbeziehungDto = new BearbeiteVerkehrsbeziehungDTO();
         verkehrsbeziehungDto.setIsKreuzung(true);
