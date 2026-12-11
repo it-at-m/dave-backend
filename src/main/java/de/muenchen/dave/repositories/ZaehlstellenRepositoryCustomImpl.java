@@ -1,6 +1,6 @@
 package de.muenchen.dave.repositories;
 
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import jakarta.persistence.EntityManager;
@@ -56,7 +56,7 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
     @Transactional(readOnly = true)
     public List<ZaehlstelleEntity> suggestSearch(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
             final Pageable pageable) {
         final List<UUID> matchingIds = this.findIdsMatchingFullText(query);
         if (matchingIds.isEmpty()) {
@@ -136,7 +136,7 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
      * @param options Such- und Filteroptionen
      * @return {@code true}, wenn mindestens ein Zählungsfilter aktiv ist
      */
-    private static boolean hasZaehlungFilters(final SearchAndFilterOptionsDTO options) {
+    private static boolean hasZaehlungFilters(final SearchAndFilterOptionsZaehlstelle options) {
         return options.isKreisverkehr()
                 || options.isSonderzaehlung()
                 || isNotEmpty(options.getZaehlarten())
@@ -160,7 +160,7 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
     private static void addZaehlungPredicates(
             final CriteriaBuilder criteriaBuilder,
             final Join<ZaehlstelleEntity, ZaehlungEntity> zaehlung,
-            final SearchAndFilterOptionsDTO options,
+            final SearchAndFilterOptionsZaehlstelle options,
             final List<Predicate> predicates) {
         if (options.isKreisverkehr()) {
             predicates.add(criteriaBuilder.isTrue(zaehlung.get("kreisverkehr")));

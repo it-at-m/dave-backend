@@ -1,6 +1,6 @@
 package de.muenchen.dave.repositories;
 
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsMessstelle;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -53,7 +53,7 @@ public class MessstellenRepositoryCustomImpl implements MessstellenRepositoryCus
     @Transactional(readOnly = true)
     public List<MessstelleEntity> suggestSearch(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsMessstelle searchAndFilterOptions,
             final Pageable pageable) {
         final List<UUID> matchingIds = this.findIdsMatchingFullText(query);
         if (matchingIds.isEmpty()) {
@@ -119,7 +119,7 @@ public class MessstellenRepositoryCustomImpl implements MessstellenRepositoryCus
      */
     private static List<Predicate> createPredicates(
             final Root<MessstelleEntity> messstelle,
-            final SearchAndFilterOptionsDTO options,
+            final SearchAndFilterOptionsMessstelle options,
             final List<UUID> matchingIds) {
         final List<Predicate> predicates = new ArrayList<>();
         predicates.add(messstelle.get("id").in(matchingIds));

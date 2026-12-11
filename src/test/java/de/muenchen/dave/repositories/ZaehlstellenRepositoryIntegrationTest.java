@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.BaseEntity;
 import de.muenchen.dave.domain.PkwEinheit;
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
@@ -46,7 +46,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Testcontainers
-class ZaehlstellenRepositoryCustomImplIntegrationTest {
+class ZaehlstellenRepositoryIntegrationTest {
 
     @Autowired
     private ZaehlstellenRepository zaehlstellenRepository;
@@ -113,9 +113,7 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
         UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
 
         String query = "Z-123";
-        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
-        options.setSearchInZaehlstellen(true);
-        options.setSearchInMessstellen(false);
+        var options = new SearchAndFilterOptionsZaehlstelle();
         List<ZaehlstelleEntity> results1 = zaehlstellenRepository.suggestSearch(query, options, Pageable.ofSize(10));
 
         assertNotNull(results1);
@@ -143,9 +141,7 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
         updateSuchwoerterNeu(zaehlstelle2);
         UUID zaehlstelleId2 = zaehlstellenRepository.saveAndFlush(zaehlstelle2).getId();
 
-        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
-        options.setSearchInZaehlstellen(true);
-        options.setSearchInMessstellen(false);
+        var options = new SearchAndFilterOptionsZaehlstelle();
         List<ZaehlstelleEntity> results1 = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
 
         assertNotNull(results1);
@@ -170,9 +166,7 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
         updateSuchwoerterNeu(zaehlstelleOhneAlleSuchbegriffe);
         zaehlstellenRepository.saveAndFlush(zaehlstelleOhneAlleSuchbegriffe);
 
-        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
-        options.setSearchInZaehlstellen(true);
-        options.setSearchInMessstellen(false);
+        var options = new SearchAndFilterOptionsZaehlstelle();
         List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
 
         assertNotNull(results);
@@ -191,9 +185,7 @@ class ZaehlstellenRepositoryCustomImplIntegrationTest {
         updateSuchwoerterNeu(zaehlstelle);
         UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
 
-        SearchAndFilterOptionsDTO options = new SearchAndFilterOptionsDTO();
-        options.setSearchInZaehlstellen(true);
-        options.setSearchInMessstellen(false);
+        var options = new SearchAndFilterOptionsZaehlstelle();
         List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch(SEARCH_QUERY, options, Pageable.ofSize(10));
 
         assertNotNull(results);

@@ -6,14 +6,10 @@ import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
+import de.muenchen.dave.domain.dtos.suche.*;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.mapper.SearchAndFilterOptionsMapper;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.SucheMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
@@ -66,6 +62,8 @@ public class SucheService {
     private final ZaehlungMapper zaehlungMapper;
 
     private final SucheMapper sucheMapper;
+
+    private final SearchAndFilterOptionsMapper searchAndFilterOptionsMapper;
 
     private final StadtbezirkMapper stadtbezirkMapper;
 
@@ -144,23 +142,26 @@ public class SucheService {
      * Vorschläge für eine bestimmte Zählung.
      *
      * @param query Suchquery
-     * @param searchAndFilterOptions Filteroptionen
+     * @param searchAndFilterOptionsDto Filteroptionen
      * @param isForAdminportal Ist true, wenn die Anfrage für das Adminportal ausgeführt wird, sonst
      *            false
      * @return DTO mit alle Suchvorschlaegen
      */
     public SucheComplexSuggestsDTO getComplexSuggest(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
         final String q = this.createQueryString(query);
         log.debug("query '{}'", q);
 
         final SucheComplexSuggestsDTO dto = new SucheComplexSuggestsDTO();
 
-        if (searchAndFilterOptions.isSearchInZaehlstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInZaehlstellen()) {
             // Zählstellen
-            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
+            final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
+                    .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
+            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository
+                    .suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)
@@ -193,8 +194,10 @@ public class SucheService {
         // Wörter
         dto.setWordSuggests(this.getWordSuggestions(query));
 
-        if (searchAndFilterOptions.isSearchInMessstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
             // Messstellen
+            final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
+                    searchAndFilterOptionsDto.getFahrzeugklassen(), searchAndFilterOptionsDto.getMessstelleVerkehrsart());
             dto.setMessstellenSuggests(getMessstellenSuggest(q, searchAndFilterOptions));
         }
 
@@ -242,7 +245,7 @@ public class SucheService {
      *
      * @param query Suchanfrage; bei einer leeren Suchanfrage werden alle Erhebungsstellen
      *            berücksichtigt
-     * @param searchAndFilterOptions Auswahl der zu durchsuchenden Erhebungsstellenarten und
+     * @param searchAndFilterOptionsDto Auswahl der zu durchsuchenden Erhebungsstellenarten und
      *            Verkehrsarten der Messstellen
      * @param isForAdminportal {@code true}, wenn die Anfrage für das Adminportal ausgeführt wird,
      *            sonst {@code false}
@@ -258,15 +261,19 @@ public class SucheService {
     )
     public Set<ErhebungsstelleKarteDTO> sucheErhebungsstellenForKarte(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
         log.debug("Zugriff auf den Service #sucheErhebungsstelle");
         final Set<ErhebungsstelleKarteDTO> searchResult = new HashSet<>();
-        if (searchAndFilterOptions.isSearchInMessstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
+            final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
+                    searchAndFilterOptionsDto.getFahrzeugklassen(), searchAndFilterOptionsDto.getVerkehrsarten());
             final Set<MessstelleKarteDTO> messstellen = sucheMessstellenForKarte(query, searchAndFilterOptions);
             searchResult.addAll(messstellen);
         }
-        if (searchAndFilterOptions.isSearchInZaehlstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInZaehlstellen()) {
+            final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
+                    .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
             final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, searchAndFilterOptions, isForAdminportal);
             searchResult.addAll(zaehlstellen);
         }
@@ -281,7 +288,7 @@ public class SucheService {
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
      * @return Karten-DTOs der passenden Zählstellen
      */
-    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions,
+    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
             final boolean isForAdminportal) {
         final List<ZaehlstelleEntity> zaehlstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
@@ -302,7 +309,7 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return passende Messstellenvorschläge
      */
-    private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+    private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
         final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
@@ -320,7 +327,7 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return Karten-DTOs der passenden Messstellen
      */
-    private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+    private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
         final List<MessstelleEntity> messstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {

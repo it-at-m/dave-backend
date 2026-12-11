@@ -22,6 +22,7 @@ import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
@@ -212,7 +213,8 @@ public class SucheServiceSpringTests {
         searchAndFilterOptions.setSearchInMessstellen(true);
 
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(this.createSampleData().getFirst());
-        when(zaehlstellenRepository.suggestSearch(anyString(), any(SearchAndFilterOptionsDTO.class), any(Pageable.class))).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearch(anyString(), any(SearchAndFilterOptionsZaehlstelle.class), any(Pageable.class)))
+                .thenReturn(resultComplexSuggest);
         when(messstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of());
         when(securityContextInformationExtractorService.isAnwender()).thenReturn(true);
 

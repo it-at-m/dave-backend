@@ -46,6 +46,7 @@ public class SucheServiceTest {
             null,
             null,
             null,
+            null,
             null);
 
     @Test
@@ -112,6 +113,7 @@ public class SucheServiceTest {
                 null,
                 null,
                 customSuggestRepository,
+                null,
                 null,
                 null,
                 null,
