@@ -215,7 +215,7 @@ public class SucheService {
         if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
             // Messstellen
             final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
-                    searchAndFilterOptionsDto.getFahrzeugklassen(), searchAndFilterOptionsDto.getMessstelleVerkehrsart());
+                    searchAndFilterOptionsDto.getFahrzeugklassen());
             dto.setMessstellenSuggests(getMessstellenSuggest(q, searchAndFilterOptions));
         }
 
@@ -285,7 +285,7 @@ public class SucheService {
         final Set<ErhebungsstelleKarteDTO> searchResult = new HashSet<>();
         if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
             final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
-                    searchAndFilterOptionsDto.getFahrzeugklassen(), searchAndFilterOptionsDto.getVerkehrsarten());
+                    searchAndFilterOptionsDto.getFahrzeugklassen());
             final Set<MessstelleKarteDTO> messstellen = sucheMessstellenForKarte(query, searchAndFilterOptions);
             searchResult.addAll(messstellen);
         }

@@ -126,8 +126,8 @@ public class MessstellenRepositoryCustomImpl implements MessstellenRepositoryCus
         if (isNotEmpty(options.getStadtbezirkNummern())) {
             predicates.add(messstelle.get("stadtbezirkNummer").in(options.getStadtbezirkNummern()));
         }
-        if (isNotEmpty(options.getMessstelleVerkehrsart())) {
-            predicates.add(messstelle.get("detektierteVerkehrsart").in(options.getMessstelleVerkehrsart()));
+        if (isNotEmpty(options.getFahrzeugklassen())) {
+            predicates.add(messstelle.get("fahrzeugklasse").in(options.getFahrzeugklassen()));
         }
         return predicates;
     }

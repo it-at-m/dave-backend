@@ -72,7 +72,7 @@ public class SucheServiceSpringTests {
     SucheService service;
     @Autowired
     CacheManager cacheManager;
-    // Necessary for initialization migration beans of the test
+    // Necessary to mock ElasticSearch Connection
     @MockitoBean
     private ZaehlstelleIndex elasticsearchZaehlstelleIndex;
     @MockitoBean

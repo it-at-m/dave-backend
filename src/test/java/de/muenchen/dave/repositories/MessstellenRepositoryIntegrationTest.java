@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsMessstelle;
-import de.muenchen.dave.domain.enums.Verkehrsart;
+import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
@@ -58,12 +58,14 @@ class MessstellenRepositoryIntegrationTest {
     @Autowired
     private DataSource dataSource;
 
+    // Necessary to mock ElasticSearch Connection
     @MockitoBean
     private ZaehlstelleIndex zaehlstelleIndex;
     @MockitoBean
     private MessstelleIndex messstelleIndex;
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+
     @MockitoBean
     private PkwEinheit pkwEinheit;
 
@@ -100,7 +102,7 @@ class MessstellenRepositoryIntegrationTest {
         MessstelleEntity messstelle = createMessstelle("MST123", "Muenchner Ring", List.of("Fahrradzaehlung"));
         UUID messstelleId = messstellenRepository.saveAndFlush(messstelle).getId();
 
-        var options = new SearchAndFilterOptionsMessstelle(null, null, null);
+        var options = new SearchAndFilterOptionsMessstelle(null, null);
         List<MessstelleEntity> results = messstellenRepository.suggestSearch(
                 "mst123 MUENCHNER fahrradzaehlung", options, Pageable.ofSize(10));
 
@@ -113,20 +115,20 @@ class MessstellenRepositoryIntegrationTest {
 
         MessstelleEntity matchingMessstelle = createMessstelle("MST-FILTER-1", QUERY_STRING, List.of());
         matchingMessstelle.setStadtbezirkNummer(1);
-        matchingMessstelle.setDetektierteVerkehrsart(Verkehrsart.KFZ);
+        matchingMessstelle.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         UUID matchingId = messstellenRepository.saveAndFlush(matchingMessstelle).getId();
 
         MessstelleEntity mstWithOtherStadtbezirk = createMessstelle("MST-FILTER-2", QUERY_STRING, List.of());
         mstWithOtherStadtbezirk.setStadtbezirkNummer(2);
-        mstWithOtherStadtbezirk.setDetektierteVerkehrsart(Verkehrsart.KFZ);
+        mstWithOtherStadtbezirk.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messstellenRepository.saveAndFlush(mstWithOtherStadtbezirk);
 
         MessstelleEntity mstWithOtherVerkehrsart = createMessstelle("MST-FILTER-3", QUERY_STRING, List.of());
         mstWithOtherVerkehrsart.setStadtbezirkNummer(1);
-        mstWithOtherVerkehrsart.setDetektierteVerkehrsart(Verkehrsart.RAD);
+        mstWithOtherVerkehrsart.setFahrzeugklasse(Fahrzeugklasse.RAD);
         messstellenRepository.saveAndFlush(mstWithOtherVerkehrsart);
 
-        var options = new SearchAndFilterOptionsMessstelle(List.of(1), null, List.of(Verkehrsart.KFZ));
+        var options = new SearchAndFilterOptionsMessstelle(List.of(1), List.of(Fahrzeugklasse.SUMME_KFZ));
         List<MessstelleEntity> results = messstellenRepository.suggestSearch(QUERY_STRING, options, Pageable.ofSize(10));
 
         assertThat(results).extracting(MessstelleEntity::getId).containsExactly(matchingId);

@@ -68,12 +68,14 @@ class ZaehlstellenRepositoryIntegrationTest {
     @Autowired
     private DataSource dataSource;
 
+    // Necessary to mock ElasticSearch Connection
     @MockitoBean
     private ZaehlstelleIndex zaehlstelleIndex;
     @MockitoBean
     private MessstelleIndex messstelleIndex;
     @MockitoBean
     private CustomSuggestIndex customSuggestIndex;
+
     @MockitoBean
     private PkwEinheit pkwEinheit;
 

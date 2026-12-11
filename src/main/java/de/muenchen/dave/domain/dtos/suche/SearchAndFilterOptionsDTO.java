@@ -6,7 +6,6 @@ import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.Data;
@@ -33,6 +32,4 @@ public class SearchAndFilterOptionsDTO {
     private List<Wetter> wetter;
     private List<Verkehrsart> verkehrsarten;
     private List<Fahrzeugklasse> fahrzeugklassen;
-    @NotNull
-    private List<Verkehrsart> messstelleVerkehrsart;
 }

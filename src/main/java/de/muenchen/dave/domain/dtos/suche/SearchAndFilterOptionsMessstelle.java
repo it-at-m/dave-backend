@@ -11,5 +11,4 @@ public class SearchAndFilterOptionsMessstelle {
 
     private List<Integer> stadtbezirkNummern;
     private List<Fahrzeugklasse> fahrzeugklassen;
-    private List<Verkehrsart> messstelleVerkehrsart;
 }
