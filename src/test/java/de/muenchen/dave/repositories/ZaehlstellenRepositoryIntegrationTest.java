@@ -153,6 +153,31 @@ class ZaehlstellenRepositoryIntegrationTest {
     }
 
     @Test
+    void testSuggestSearchWithMatchingZaehlungen_ReturnsOnlyZaehlungenMatchingAllSearchTerms() {
+        final ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
+        final ZaehlungEntity matchingZaehlung = zaehlstelle.getZaehlungen().getFirst();
+        matchingZaehlung.setProjektName("Morgenstern Eichenallee");
+
+        final ZaehlungEntity partialMatch = createDefaultZaehlung();
+        partialMatch.setProjektName("Morgenstern");
+        zaehlstelle.setZaehlungen(List.of(matchingZaehlung, partialMatch));
+        updateSuchwoerterNeu(zaehlstelle);
+        final UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
+        final UUID matchingZaehlungId = matchingZaehlung.getId();
+
+        final List<ZaehlstelleSuggestSearchResult> results = zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(
+                "Morgenstern:* Eichenallee:*",
+                new SearchAndFilterOptionsZaehlstelle(),
+                Pageable.ofSize(10));
+
+        assertThat(results).hasSize(1);
+        assertThat(results.getFirst().getZaehlstelle().getId()).isEqualTo(zaehlstelleId);
+        assertThat(results.getFirst().getMatchingZaehlungen())
+                .extracting(ZaehlungEntity::getId)
+                .containsExactly(matchingZaehlungId);
+    }
+
+    @Test
     void testSuggestSearch_FindsZaehlstelleByKommentarAndCustomSuchwoerter() {
         var SEARCH_QUERY = "Brunnenweg Sonnenblume";
         ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();

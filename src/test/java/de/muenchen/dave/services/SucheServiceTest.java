@@ -10,13 +10,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.Lists;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.CustomSuggestRepository;
 import java.time.LocalDate;
@@ -24,7 +22,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.extern.slf4j.Slf4j;
@@ -127,57 +124,6 @@ public class SucheServiceTest {
                 new SucheWordSuggestDTO("München Marienplatz"),
                 new SucheWordSuggestDTO("München Mariahilfplatz"))));
         verify(customSuggestRepository).findSuggestionsStartingWith("Mar", PageRequest.of(0, 3));
-    }
-
-    @Test
-    public void testFilterZaehlung() {
-        ZaehlungEntity z1 = new ZaehlungEntity();
-        z1.setProjektName("Foobla");
-        z1.setSuchwoerter(new ArrayList<>(List.of("Moosach")));
-        z1.setSuchwoerterNeu("Foobla");
-
-        ArrayList<String> w1 = Lists.newArrayList("Moosach", "Foo");
-        assertThat(this.service.filterZaehlung(w1, z1), is(true));
-
-        ArrayList<String> w2 = Lists.newArrayList("Moosach", "Bar");
-        assertThat(this.service.filterZaehlung(w2, z1), is(false));
-        assertThat(this.service.filterZaehlung(List.of("Moosach"), z1), is(false));
-
-    }
-
-    @Test
-    public void testCheckZaehlstelleForZaehlung() {
-        ZaehlstelleEntity zs1 = new ZaehlstelleEntity();
-        ZaehlungEntity z1 = new ZaehlungEntity();
-        z1.setDatum(LocalDate.parse("2017-04-03"));
-        z1.setProjektName("Foobla");
-        z1.setSuchwoerterNeu("Foobla");
-        ZaehlungEntity z2 = new ZaehlungEntity();
-        z2.setDatum(LocalDate.parse("2014-07-20"));
-        z2.setProjektName("foo");
-        z2.setSuchwoerterNeu("foo");
-        ZaehlungEntity z3 = new ZaehlungEntity();
-        z3.setDatum(LocalDate.parse("2019-08-04"));
-        z3.setProjektName("bar");
-        z3.setSuchwoerterNeu("bar");
-        zs1.setZaehlungen(Lists.newArrayList(z1, z2, z3));
-
-        Optional<ZaehlungEntity> optionalZaehlung1 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg bla");
-        assertThat(optionalZaehlung1.isPresent(), is(false));
-
-        // Test mit "Foo" (groß)
-        Optional<ZaehlungEntity> optionalZaehlung3 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg Foo Bla");
-        assertThat(optionalZaehlung3.isPresent(), is(true));
-        assertThat(optionalZaehlung3.get(), is(equalTo(z1)));
-
-        // Test mit "foo" (klein)
-        Optional<ZaehlungEntity> optionalZaehlung4 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg foo Bla");
-        assertThat(optionalZaehlung4.isPresent(), is(true));
-        assertThat(optionalZaehlung4.get(), is(equalTo(z1)));
-
-        // Test mit falschem Text
-        Optional<ZaehlungEntity> optionalZaehlung5 = this.service.checkZaehlstelleForZaehlung(zs1, "Nymphenburg Foobar Bla");
-        assertThat(optionalZaehlung5.isPresent(), is(false));
     }
 
     @ParameterizedTest

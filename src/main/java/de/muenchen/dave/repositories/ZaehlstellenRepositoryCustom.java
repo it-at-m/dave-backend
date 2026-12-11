@@ -9,4 +9,9 @@ public interface ZaehlstellenRepositoryCustom {
 
     List<ZaehlstelleEntity> suggestSearch(String query, SearchAndFilterOptionsZaehlstelle searchAndFilterOptions, Pageable pageable);
 
+    List<ZaehlstelleSuggestSearchResult> suggestSearchWithMatchingZaehlungen(
+            String query,
+            SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
+            Pageable pageable);
+
 }

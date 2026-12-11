@@ -4,6 +4,7 @@ import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -13,7 +14,9 @@ import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
@@ -101,6 +104,63 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
     }
 
     /**
+     * Sucht Zählstellen wie {@link #suggestSearch(String, SearchAndFilterOptionsZaehlstelle, Pageable)}
+     * und ermittelt zusätzlich die Zählungen, deren Volltextvektor selbst zum Suchausdruck passt.
+     *
+     * @param query Suchausdruck im PostgreSQL-tsquery-Format
+     * @param searchAndFilterOptions optionale Filter für Stadtbezirk und Zählungen
+     * @param pageable Seitengröße, Offset und Sortierung
+     * @return gefundene Zählstellen samt passenden Zählungen
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ZaehlstelleSuggestSearchResult> suggestSearchWithMatchingZaehlungen(
+            final String query,
+            final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
+            final Pageable pageable) {
+        final List<ZaehlstelleEntity> zaehlstellen = this.suggestSearch(query, searchAndFilterOptions, pageable);
+        if (zaehlstellen.isEmpty()) {
+            return List.of();
+        }
+
+        final List<UUID> matchingZaehlungIds = this.findIdsMatchingZaehlungenFullText(query);
+        if (matchingZaehlungIds.isEmpty()) {
+            return zaehlstellen.stream()
+                    .map(zaehlstelle -> new ZaehlstelleSuggestSearchResult(zaehlstelle, List.of()))
+                    .toList();
+        }
+
+        // Lädt die passenden Zählungen, die
+        // 1) zu den bereits paginierten Zählstellen passen,
+        // 2) den Volltexttreffer enthalten
+        // 3) die Zählungsfilter erfüllen
+        final CriteriaBuilder criteriaBuilder = this.entityManager.getCriteriaBuilder();
+        final CriteriaQuery<Tuple> criteriaQuery = criteriaBuilder.createTupleQuery();
+        final Root<ZaehlstelleEntity> zaehlstelle = criteriaQuery.from(ZaehlstelleEntity.class);
+        final Join<ZaehlstelleEntity, ZaehlungEntity> zaehlung = zaehlstelle.join("zaehlungen", JoinType.INNER);
+        final List<Predicate> predicates = new ArrayList<>();
+        // Treffer muss Teil der in suggestSearch gefundenen Zählstellen sein
+        predicates.add(zaehlstelle.get("id").in(zaehlstellen.stream().map(ZaehlstelleEntity::getId).toList()));
+        // Treffer muss Teil der matchingZaehlungIds sein
+        predicates.add(zaehlung.get("id").in(matchingZaehlungIds));
+        addZaehlungPredicates(criteriaBuilder, zaehlung, searchAndFilterOptions, predicates);
+        criteriaQuery.multiselect(zaehlstelle.get("id"), zaehlung)
+                .where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
+
+        // Gruppiert die passenden Zählungen nach der ID ihrer Zählstelle.
+        final Map<UUID, List<ZaehlungEntity>> matchingZaehlungenByZaehlstelle = new HashMap<>();
+        this.entityManager.createQuery(criteriaQuery).getResultList().forEach(result -> matchingZaehlungenByZaehlstelle
+                .computeIfAbsent(result.get(0, UUID.class), ignored -> new ArrayList<>())
+                .add(result.get(1, ZaehlungEntity.class)));
+
+        return zaehlstellen.stream()
+                .map(zaehlstelleEntity -> new ZaehlstelleSuggestSearchResult(
+                        zaehlstelleEntity,
+                        matchingZaehlungenByZaehlstelle.getOrDefault(zaehlstelleEntity.getId(), List.of())))
+                .toList();
+    }
+
+    /**
      * Ermittelt die IDs der Zählstellen, deren Volltextvektor oder zugehörige Zählungen zum
      * Suchausdruck passen. Das Schema wird aus der Anwendungskonfiguration verwendet.
      * Für tssearch ist eine native Query besser geeignet als die Criteria API
@@ -122,6 +182,26 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
                          AND za.suchwoerter_neu @@ to_tsquery('simple', regexp_replace(:query, '[[:space:]]+', ' & ', 'g'))
                    )
                 """.formatted(this.schema, this.schema);
+        final List<?> results = this.entityManager.createNativeQuery(sql)
+                .setParameter("query", query)
+                .getResultList();
+        return results.stream()
+                .map(id -> id instanceof UUID uuid ? uuid : UUID.fromString(id.toString()))
+                .toList();
+    }
+
+    /**
+     * Ermittelt die IDs der Zählungen, deren Volltextvektor zum Suchausdruck passt.
+     *
+     * @param query Suchausdruck im PostgreSQL-tsquery-Format
+     * @return IDs der passenden Zählungen
+     */
+    private List<UUID> findIdsMatchingZaehlungenFullText(final String query) {
+        final String sql = """
+                SELECT za.id::uuid
+                FROM %s.zaehlung za
+                WHERE za.suchwoerter_neu @@ to_tsquery('simple', regexp_replace(:query, '[[:space:]]+', ' & ', 'g'))
+                """.formatted(this.schema);
         final List<?> results = this.entityManager.createNativeQuery(sql)
                 .setParameter("query", query)
                 .getResultList();

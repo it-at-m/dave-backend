@@ -29,6 +29,7 @@ import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstelleSuggestSearchResult;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
@@ -116,7 +117,8 @@ public class SucheServiceSpringTests {
         List<ZaehlstelleEntity> resultComplexSuggest = List.of(
                 this.createSampleData().get(0),
                 this.createSampleData().get(4));
-        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(any(), any(), any()))
+                .thenReturn(toSuggestSearchResults(resultComplexSuggest, null));
         when(messstellenRepository.suggestSearch(any(), any(), any())).thenReturn(List.of());
 
         SucheComplexSuggestsDTO dto1 = this.service.getComplexSuggest("Moo", searchAndFilterOptions, false);
@@ -128,7 +130,8 @@ public class SucheServiceSpringTests {
                 this.createSampleData().get(0),
                 this.createSampleData().get(2),
                 this.createSampleData().get(3));
-        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(any(), any(), any()))
+                .thenReturn(toSuggestSearchResults(resultComplexSuggest, "Foop"));
 
         SucheComplexSuggestsDTO dto2 = this.service.getComplexSuggest("fo", searchAndFilterOptions, false);
         assertThat(dto2.getZaehlstellenSuggests(), is(not(empty())));
@@ -140,7 +143,8 @@ public class SucheServiceSpringTests {
         assertThat(dto2.getZaehlungenSuggests().size(), is(equalTo(1)));
 
         resultComplexSuggest = List.of(this.createSampleData().get(2));
-        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(any(), any(), any()))
+                .thenReturn(toSuggestSearchResults(resultComplexSuggest, "Foop"));
 
         SucheComplexSuggestsDTO dto3 = this.service.getComplexSuggest("Fo", searchAndFilterOptions, false);
         assertThat(dto3.getZaehlstellenSuggests(), is(not(empty())));
@@ -152,7 +156,8 @@ public class SucheServiceSpringTests {
 
         resultComplexSuggest = List.of(
                 this.createSampleData().get(3));
-        when(zaehlstellenRepository.suggestSearch(any(), any(), any())).thenReturn(resultComplexSuggest);
+        when(zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(any(), any(), any()))
+                .thenReturn(toSuggestSearchResults(resultComplexSuggest, "Gabi"));
 
         SucheComplexSuggestsDTO dto5 = this.service.getComplexSuggest("Ga", searchAndFilterOptions, false);
         assertThat(dto5.getZaehlstellenSuggests(), is(not(empty())));
@@ -388,6 +393,26 @@ public class SucheServiceSpringTests {
         z5.setLongitude(5D);
 
         return Lists.newArrayList(z1, z2, z3, z4, z5);
+    }
+
+    /**
+     * Erstellt Suchergebnisse aus den Zählstellen und ihren Zählungen mit passendem Projektnamen.
+     *
+     * @param zaehlstellen Zählstellen, die in Suchergebnisse umgewandelt werden
+     * @param matchingProjektName Projektname, nach dem die Zählungen gefiltert werden
+     * @return Suchergebnisse mit jeweils der Zählstelle und den Zählungen, deren Projektname
+     *         übereinstimmt
+     */
+    private static List<ZaehlstelleSuggestSearchResult> toSuggestSearchResults(
+            final List<ZaehlstelleEntity> zaehlstellen,
+            final String matchingProjektName) {
+        return zaehlstellen.stream()
+                .map(zaehlstelle -> new ZaehlstelleSuggestSearchResult(
+                        zaehlstelle,
+                        zaehlstelle.getZaehlungen().stream()
+                                .filter(zaehlung -> Objects.equals(zaehlung.getProjektName(), matchingProjektName))
+                                .toList()))
+                .toList();
     }
 
 }

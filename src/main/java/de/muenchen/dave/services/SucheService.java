@@ -1,6 +1,5 @@
 package de.muenchen.dave.services;
 
-import com.google.common.collect.Lists;
 import de.muenchen.dave.configuration.CachingConfiguration;
 import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
@@ -20,12 +19,15 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.CustomSuggestRepository;
 import de.muenchen.dave.repositories.MessstellenRepository;
+import de.muenchen.dave.repositories.ZaehlstelleSuggestSearchResult;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -159,8 +161,11 @@ public class SucheService {
             // Zählstellen
             final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
                     .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
-            final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository
-                    .suggestSearch(q, searchAndFilterOptions, PageRequest.of(0, 3));
+            final List<ZaehlstelleSuggestSearchResult> zaehlstellenSuchtreffer = this.zaehlstellenRepository
+                    .suggestSearchWithMatchingZaehlungen(q, searchAndFilterOptions, PageRequest.of(0, 3));
+            final List<ZaehlstelleEntity> zaehlstellen = zaehlstellenSuchtreffer.stream()
+                    .map(ZaehlstelleSuggestSearchResult::getZaehlstelle)
+                    .toList();
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)
@@ -171,21 +176,35 @@ public class SucheService {
             dto.setZaehlstellenSuggests(sucheZaehlstelleSuggestDTOS);
 
             // Zählungen
-            final List<ZaehlungEntity> zaehlungen = this.findZaehlung(zaehlstellen, query);
+            final List<ZaehlungEntity> zaehlungen = new ArrayList<>();
+            final Map<UUID, ZaehlstelleEntity> zaehlstelleByZaehlungId = new HashMap<>();
+            // Ausfiltern der nicht sichtbaren und nicht erlaubten Zählungen:
+            zaehlstellenSuchtreffer.forEach(suchtreffer -> {
+                final ZaehlstelleEntity zaehlstelle = suchtreffer.getZaehlstelle();
+                final Set<UUID> erlaubteZaehlungIds = CollectionUtils.emptyIfNull(zaehlstelle.getZaehlungen())
+                        .stream()
+                        .map(ZaehlungEntity::getId)
+                        .collect(Collectors.toSet());
+                suchtreffer.getMatchingZaehlungen().stream()
+                        .filter(zaehlung -> erlaubteZaehlungIds.contains(zaehlung.getId()))
+                        .findAny()
+                        .ifPresent(zaehlung -> {
+                            zaehlungen.add(zaehlung);
+                            zaehlstelleByZaehlungId.put(zaehlung.getId(), zaehlstelle);
+                        });
+            });
             final List<SucheZaehlungSuggestDTO> sucheZaehlungSuggestDtos = zaehlungen.stream()
                     .map(this.zaehlungMapper::bean2SucheZaehlungSuggestDto)
                     .collect(Collectors.toList());
 
-            sucheZaehlungSuggestDtos.forEach(zaehlung -> zaehlstellen.forEach(zst -> {
-                if (!zst.getZaehlungen().isEmpty()) {
-                    final Optional<ZaehlungEntity> first = zst.getZaehlungen().stream()
-                            .filter(zaehlungFilter -> zaehlungFilter.getId().equals(UUID.fromString(zaehlung.getId()))).findFirst();
-                    if (first.isPresent()) {
-                        zaehlung.setZaehlstelleId(String.valueOf(zst.getId()));
-                        zaehlung.setSichtbarDatenportal(zst.getSichtbarDatenportal());
-                    }
+            // Zählungs-Suggests um deren Zählstellen-Infos anreichern
+            sucheZaehlungSuggestDtos.forEach(zaehlung -> {
+                final ZaehlstelleEntity zaehlstelle = zaehlstelleByZaehlungId.get(UUID.fromString(zaehlung.getId()));
+                if (zaehlstelle != null) {
+                    zaehlung.setZaehlstelleId(String.valueOf(zaehlstelle.getId()));
+                    zaehlung.setSichtbarDatenportal(zaehlstelle.getSichtbarDatenportal());
                 }
-            }));
+            });
 
             dto.setZaehlungenSuggests(sucheZaehlungSuggestDtos);
         }
@@ -450,61 +469,6 @@ public class SucheService {
                 .map(SucheWordSuggestDTO::new)
                 .toList();
 
-    }
-
-    /**
-     * Findet alle Zählungen, die zur Suchanfrage passen könnten.
-     *
-     * @param zaehlstellen zeahlstellen
-     * @param query suchanfrage
-     * @return liste zaehlungen
-     */
-    private List<ZaehlungEntity> findZaehlung(final List<ZaehlstelleEntity> zaehlstellen, final String query) {
-        return zaehlstellen.stream()
-                .map(zst -> this.checkZaehlstelleForZaehlung(zst, query))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Checkt die Zählstelle, ob sich darin Zählungen befinden, die direkt angezeigt werden können. Im
-     * ersten Schritt wird hierfür projektname hergenommen. Bei Bedarf kann der Parameter
-     * auch durch weitere Attribute erweitert werden.
-     *
-     * @param zaehlstelle zu pruefen
-     * @param query Suchwoerter
-     * @return passende ZaehlungEntity
-     */
-    public Optional<ZaehlungEntity> checkZaehlstelleForZaehlung(final ZaehlstelleEntity zaehlstelle, final String query) {
-        final Optional<ZaehlungEntity> optionalZaehlung;
-        if (!zaehlstelle.getZaehlungen().isEmpty()) {
-            final List<String> words = Lists.newArrayList(query.split(StringUtils.SPACE));
-            optionalZaehlung = zaehlstelle.getZaehlungen().stream()
-                    .filter(z -> this.filterZaehlung(words, z))
-                    .findAny();
-        } else {
-            optionalZaehlung = Optional.empty();
-        }
-        return optionalZaehlung;
-    }
-
-    /**
-     * Prüft, ob eines der Suchworte auf die angegebenen Attribute einer Zählung passt.
-     *
-     * @param words Liste der Suchworte
-     * @param z ZaehlungEntity
-     * @return gefunden = true
-     */
-    public boolean filterZaehlung(final List<String> words, final ZaehlungEntity z) {
-        final String[] searchableWords = StringUtils.split(z.getSuchwoerterNeu());
-        if (ArrayUtils.isEmpty(searchableWords)) {
-            return false;
-        }
-        return words.stream()
-                .filter(StringUtils::isNotBlank)
-                .anyMatch(word -> Arrays.stream(searchableWords)
-                        .anyMatch(searchableWord -> StringUtils.startsWithIgnoreCase(searchableWord, word)));
     }
 
     /**
