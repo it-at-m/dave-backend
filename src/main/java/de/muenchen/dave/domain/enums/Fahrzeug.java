@@ -25,6 +25,7 @@ public enum Fahrzeug implements Serializable {
     // Klassen
     PKW("PKW", Arrays.asList("PKW", "Personenkraftwagen")),
     LKW("LKW", Arrays.asList("LKW", "Lastkraftwagen")),
+    LFW("LFW", Arrays.asList("LFW", "Lieferwagen")),
     LZ("LZ", Arrays.asList("LZ", "Lastzug")),
     BUS(
             "BUS",
