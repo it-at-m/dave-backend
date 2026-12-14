@@ -1,6 +1,7 @@
 package de.muenchen.dave.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
@@ -86,5 +87,12 @@ class SuchwoerterNeuUtilTest {
         zaehlung.setKnotenarme(List.of(knotenarm));
 
         assertEquals("Doppelt Benutzerdefiniert Projekt", SuchwoerterNeuUtil.generateSuchwoerterNeu(zaehlung));
+    }
+
+    @Test
+    void testGenerateSuchwoerterNeu_returnsNullForNullEntity() {
+        assertNull(SuchwoerterNeuUtil.generateSuchwoerterNeu((ZaehlstelleEntity) null));
+        assertNull(SuchwoerterNeuUtil.generateSuchwoerterNeu((ZaehlungEntity) null));
+        assertNull(SuchwoerterNeuUtil.generateSuchwoerterNeu((MessstelleEntity) null));
     }
 }

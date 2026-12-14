@@ -4,7 +4,7 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.services.CustomSuggestGenerator;
+import de.muenchen.dave.services.SuchwoerterNeuGenerator;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -85,7 +85,7 @@ public class V21__build_customsuggest_from_postgres extends BaseJavaMigration {
                 zaehlstelle.setCustomSuchwoerter(readStringArray(resultSet, "custom_suchwoerter"));
                 zaehlstelle.setNummer(resultSet.getString("nummer"));
                 zaehlstelle.setKommentar(resultSet.getString("kommentar"));
-                inserter.add(UUID.fromString(resultSet.getString("id")), CustomSuggestGenerator.forZaehlstelle(zaehlstelle));
+                inserter.add(UUID.fromString(resultSet.getString("id")), SuchwoerterNeuGenerator.generateSuchwoerterNeu(zaehlstelle));
             }
             return null;
         });
@@ -104,7 +104,7 @@ public class V21__build_customsuggest_from_postgres extends BaseJavaMigration {
                 zaehlung.setZaehlsituation(resultSet.getString("zaehlsituation"));
                 zaehlung.setZaehlsituationErweitert(resultSet.getString("zaehlsituation_erweitert"));
                 zaehlung.setKnotenarme(readKnotenarme(resultSet, "strassennamen"));
-                inserter.add(UUID.fromString(resultSet.getString("id")), CustomSuggestGenerator.forZaehlung(zaehlung));
+                inserter.add(UUID.fromString(resultSet.getString("id")), SuchwoerterNeuGenerator.generateSuchwoerterNeu(zaehlung));
             }
             return null;
         });
@@ -118,7 +118,7 @@ public class V21__build_customsuggest_from_postgres extends BaseJavaMigration {
                 messstelle.setMstId(resultSet.getString("mst_id"));
                 messstelle.setName(resultSet.getString("name"));
                 messstelle.setCustomSuchwoerter(readStringArray(resultSet, "custom_suchwoerter"));
-                inserter.add(UUID.fromString(resultSet.getString("id")), CustomSuggestGenerator.forMessstelle(messstelle));
+                inserter.add(UUID.fromString(resultSet.getString("id")), SuchwoerterNeuGenerator.generateSuchwoerterNeu(messstelle));
             }
             return null;
         });
