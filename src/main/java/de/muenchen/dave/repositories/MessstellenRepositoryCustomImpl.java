@@ -55,15 +55,16 @@ public class MessstellenRepositoryCustomImpl implements MessstellenRepositoryCus
             final String query,
             final SearchAndFilterOptionsMessstelle searchAndFilterOptions,
             final Pageable pageable) {
-        final List<UUID> matchingIds = this.findIdsMatchingFullText(query);
-        if (matchingIds.isEmpty()) {
+        final boolean hasSearchText = query != null && !query.isBlank();
+        final List<UUID> matchingIds = hasSearchText ? this.findIdsMatchingFullText(query) : List.of();
+        if (hasSearchText && matchingIds.isEmpty()) {
             return List.of();
         }
 
         final CriteriaBuilder criteriaBuilder = this.entityManager.getCriteriaBuilder();
         final CriteriaQuery<MessstelleEntity> criteriaQuery = criteriaBuilder.createQuery(MessstelleEntity.class);
         final Root<MessstelleEntity> messstelle = criteriaQuery.from(MessstelleEntity.class);
-        final List<Predicate> predicates = createPredicates(messstelle, searchAndFilterOptions, matchingIds);
+        final List<Predicate> predicates = createPredicates(messstelle, searchAndFilterOptions, matchingIds, hasSearchText);
 
         criteriaQuery.select(messstelle).where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
 
@@ -120,9 +121,12 @@ public class MessstellenRepositoryCustomImpl implements MessstellenRepositoryCus
     private static List<Predicate> createPredicates(
             final Root<MessstelleEntity> messstelle,
             final SearchAndFilterOptionsMessstelle options,
-            final List<UUID> matchingIds) {
+            final List<UUID> matchingIds,
+            final boolean hasSearchText) {
         final List<Predicate> predicates = new ArrayList<>();
-        predicates.add(messstelle.get("id").in(matchingIds));
+        if (hasSearchText) {
+            predicates.add(messstelle.get("id").in(matchingIds));
+        }
         if (isNotEmpty(options.getStadtbezirkNummern())) {
             predicates.add(messstelle.get("stadtbezirkNummer").in(options.getStadtbezirkNummern()));
         }

@@ -136,6 +136,29 @@ class MessstellenRepositoryIntegrationTest {
     }
 
     @Test
+    void testSuggestSearch_AppliesFiltersWhenQueryIsBlank() {
+        MessstelleEntity matchingMessstelle = createMessstelle("MST-BLANK-1", "Treffer", List.of());
+        matchingMessstelle.setStadtbezirkNummer(1);
+        matchingMessstelle.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
+        UUID matchingId = messstellenRepository.saveAndFlush(matchingMessstelle).getId();
+
+        MessstelleEntity otherStadtbezirk = createMessstelle("MST-BLANK-2", "Treffer", List.of());
+        otherStadtbezirk.setStadtbezirkNummer(2);
+        otherStadtbezirk.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
+        messstellenRepository.saveAndFlush(otherStadtbezirk);
+
+        MessstelleEntity otherFahrzeugklasse = createMessstelle("MST-BLANK-3", "Treffer", List.of());
+        otherFahrzeugklasse.setStadtbezirkNummer(1);
+        otherFahrzeugklasse.setFahrzeugklasse(Fahrzeugklasse.RAD);
+        messstellenRepository.saveAndFlush(otherFahrzeugklasse);
+
+        var options = new SearchAndFilterOptionsMessstelle(List.of(1), List.of(Fahrzeugklasse.SUMME_KFZ));
+        List<MessstelleEntity> results = messstellenRepository.suggestSearch("", options, Pageable.unpaged());
+
+        assertThat(results).extracting(MessstelleEntity::getId).containsExactly(matchingId);
+    }
+
+    @Test
     void testFindByMstId_WithVisibleInDatenportal() {
         MessstelleEntity visibleMessstelle = createMessstelle("MST-VISIBLE", "Sichtbar", List.of());
         visibleMessstelle.setSichtbarDatenportal(true);

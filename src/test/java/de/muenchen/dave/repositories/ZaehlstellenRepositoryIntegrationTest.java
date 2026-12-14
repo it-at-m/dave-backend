@@ -157,6 +157,34 @@ class ZaehlstellenRepositoryIntegrationTest {
     }
 
     @Test
+    void testSuggestSearch_AppliesFiltersWhenQueryIsBlank() {
+        ZaehlstelleEntity matchingZaehlstelle = createDefaultZaehlstelle();
+        matchingZaehlstelle.setStadtbezirkNummer(1);
+        matchingZaehlstelle.getZaehlungen().getFirst().setSonderzaehlung(true);
+        updateSuchwoerterNeu(matchingZaehlstelle);
+        UUID matchingId = zaehlstellenRepository.saveAndFlush(matchingZaehlstelle).getId();
+
+        ZaehlstelleEntity otherDistrict = createDefaultZaehlstelle();
+        otherDistrict.setStadtbezirkNummer(2);
+        otherDistrict.getZaehlungen().getFirst().setSonderzaehlung(true);
+        updateSuchwoerterNeu(otherDistrict);
+        zaehlstellenRepository.saveAndFlush(otherDistrict);
+
+        ZaehlstelleEntity notSonderZaehlung = createDefaultZaehlstelle();
+        notSonderZaehlung.setStadtbezirkNummer(1);
+        notSonderZaehlung.getZaehlungen().getFirst().setSonderzaehlung(false);
+        updateSuchwoerterNeu(notSonderZaehlung);
+        zaehlstellenRepository.saveAndFlush(notSonderZaehlung);
+
+        var options = new SearchAndFilterOptionsZaehlstelle();
+        options.setStadtbezirkNummern(List.of(1));
+        options.setSonderzaehlung(true);
+        List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch("", options, Pageable.unpaged());
+
+        assertThat(results).extracting(ZaehlstelleEntity::getId).containsExactly(matchingId);
+    }
+
+    @Test
     void testSuggestSearchWithMatchingZaehlungen_ReturnsOnlyZaehlungenMatchingAllSearchTerms() {
         final ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
         final ZaehlungEntity matchingZaehlung = zaehlstelle.getZaehlungen().getFirst();

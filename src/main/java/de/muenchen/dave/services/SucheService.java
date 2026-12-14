@@ -46,6 +46,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -310,14 +311,9 @@ public class SucheService {
      */
     private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
             final boolean isForAdminportal) {
-        final List<ZaehlstelleEntity> zaehlstellen;
-        final PageRequest pageable = PageRequest.of(0, 10000);
-        if (StringUtils.isEmpty(query)) {
-            zaehlstellen = this.zaehlstellenRepository.findAll();
-        } else {
-            final String q = this.createQueryString(query);
-            zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
-        }
+        final Pageable pageable = StringUtils.isBlank(query) ? Pageable.unpaged() : PageRequest.of(0, 10000);
+        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
     }
 
@@ -346,15 +342,10 @@ public class SucheService {
      * @return Karten-DTOs der passenden Messstellen
      */
     private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
-        final List<MessstelleEntity> messstellen;
-        final PageRequest pageable = PageRequest.of(0, 10000);
-        if (StringUtils.isEmpty(query)) {
-            messstellen = this.messstellenRepository.findAll();
-        } else {
-            final String q = this.createQueryString(query);
-            log.debug("query '{}'", q);
-            messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
-        }
+        final Pageable pageable = StringUtils.isBlank(query) ? Pageable.unpaged() : PageRequest.of(0, 10000);
+        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        log.debug("query '{}'", q);
+        final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         return sucheMapper.messstelleToMessstelleKarteDTO(messstellen, stadtbezirkMapper);
     }
 

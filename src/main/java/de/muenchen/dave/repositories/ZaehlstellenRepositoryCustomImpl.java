@@ -62,8 +62,9 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
             final String query,
             final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
             final Pageable pageable) {
-        final List<UUID> matchingIds = this.findIdsMatchingFullText(query);
-        if (matchingIds.isEmpty()) {
+        final boolean hasSearchText = query != null && !query.isBlank();
+        final List<UUID> matchingIds = hasSearchText ? this.findIdsMatchingFullText(query) : List.of();
+        if (hasSearchText && matchingIds.isEmpty()) {
             return List.of();
         }
 
@@ -71,7 +72,9 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
         final CriteriaQuery<ZaehlstelleEntity> criteriaQuery = criteriaBuilder.createQuery(ZaehlstelleEntity.class);
         final Root<ZaehlstelleEntity> zaehlstelle = criteriaQuery.from(ZaehlstelleEntity.class);
         final List<Predicate> predicates = new ArrayList<>();
-        predicates.add(zaehlstelle.get("id").in(matchingIds));
+        if (hasSearchText) {
+            predicates.add(zaehlstelle.get("id").in(matchingIds));
+        }
 
         if (searchAndFilterOptions.getStadtbezirkNummern() != null && !searchAndFilterOptions.getStadtbezirkNummern().isEmpty()) {
             predicates.add(zaehlstelle.get("stadtbezirkNummer").in(searchAndFilterOptions.getStadtbezirkNummern()));
