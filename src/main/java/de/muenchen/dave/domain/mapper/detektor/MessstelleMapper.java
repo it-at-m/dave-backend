@@ -102,7 +102,6 @@ public interface MessstelleMapper {
 
         actual.setLatitude(dto.getLatitude());
         actual.setLongitude(dto.getLongitude());
-
     }
 
     ReadMessquerschnittDTO bean2readDto(MessquerschnittEntity bean);

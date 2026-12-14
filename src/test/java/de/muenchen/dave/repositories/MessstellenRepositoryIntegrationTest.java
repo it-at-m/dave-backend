@@ -53,7 +53,8 @@ class MessstellenRepositoryIntegrationTest {
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("dave")
             .withUsername("dave")
-            .withPassword("dave");
+            .withPassword("dave")
+            .withStartupAttempts(5);
 
     @Autowired
     private DataSource dataSource;
