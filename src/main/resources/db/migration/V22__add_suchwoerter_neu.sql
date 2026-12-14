@@ -43,7 +43,6 @@ SET suchwoerter_neu = to_tsvector(
     concat_ws(
         ' ',
         array_to_string(custom_suchwoerter, ' '),
-        array_to_string(geographie, ' '),
         projekt_name,
         projekt_nummer,
         kreuzungsname,
