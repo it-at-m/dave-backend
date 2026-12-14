@@ -25,9 +25,9 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 1. Im Browser http://localhost:5050/ aufrufen (PG4Admin)
 2. Mit der Datenbank dave-db verbinden, Login mit Nutzer **dave**. Passwort **1234**
 3. Unter Schemas das Schema **dave** anlegen
-4. Rechte Maustaste auf das  eue Schema und **Restore** auswählen
+4. Rechte Maustaste auf das neue Schema und **Restore** auswählen
 5. Unter Filename das Icon rechts anklicken, dann auf die 3 Pünktchen gehen und Upload auswählen. 
-6. Hier das Backup-File **backup-prod-25112026** hochladen. 
+6. Hier das Backup-File hochladen. 
 7. Nun das Backup auswählen und im Tab **Data Options** im Abschnitt **Do not save** die Slider für **Owner** und **Privileges** aktivieren.
 8. **Restore** ausführen.
 
