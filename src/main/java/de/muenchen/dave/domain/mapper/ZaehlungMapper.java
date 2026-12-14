@@ -17,7 +17,6 @@ import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
-import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import de.muenchen.dave.util.DaveConstants;
 import de.muenchen.dave.util.SuchwortUtil;
 import de.muenchen.dave.util.ZaehldatenProcessingUtil;
@@ -126,10 +125,7 @@ public abstract class ZaehlungMapper {
         if (CollectionUtils.isNotEmpty(dto.getCustomSuchwoerter())) {
             bean.getSuchwoerter().addAll(dto.getCustomSuchwoerter());
         }
-
-        // suchwoerter_neu setzen
-        final String generatedSuchwoerterNeu = SuchwoerterNeuUtil.generateSuchwoerterNeu(bean);
-        bean.setSuchwoerterNeu(generatedSuchwoerterNeu);
+        // suchwoerter_neu kann erst nach der Synchronisierung der Knotenarme neu gesetzt werden
     }
 
     abstract LadeZaehlungDTO bean2LadeDto(ZaehlungEntity bean);
