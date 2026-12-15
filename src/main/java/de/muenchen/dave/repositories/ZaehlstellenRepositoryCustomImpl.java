@@ -127,8 +127,9 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
             return List.of();
         }
 
-        final List<UUID> matchingZaehlungIds = this.findIdsMatchingZaehlungenFullText(query);
-        if (matchingZaehlungIds.isEmpty()) {
+        final boolean hasSearchText = query != null && !query.isBlank();
+        final List<UUID> matchingZaehlungIds = hasSearchText ? this.findIdsMatchingZaehlungenFullText(query) : List.of();
+        if (hasSearchText && matchingZaehlungIds.isEmpty()) {
             return zaehlstellen.stream()
                     .map(zaehlstelle -> new ZaehlstelleSuggestSearchResult(zaehlstelle, List.of()))
                     .toList();
@@ -145,8 +146,10 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
         final List<Predicate> predicates = new ArrayList<>();
         // Treffer muss Teil der in suggestSearch gefundenen Zählstellen sein
         predicates.add(zaehlstelle.get("id").in(zaehlstellen.stream().map(ZaehlstelleEntity::getId).toList()));
-        // Treffer muss Teil der matchingZaehlungIds sein
-        predicates.add(zaehlung.get("id").in(matchingZaehlungIds));
+        if (hasSearchText) {
+            // Treffer muss Teil der matchingZaehlungIds sein
+            predicates.add(zaehlung.get("id").in(matchingZaehlungIds));
+        }
         addZaehlungPredicates(criteriaBuilder, zaehlung, searchAndFilterOptions, predicates);
         criteriaQuery.multiselect(zaehlstelle.get("id"), zaehlung)
                 .where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));

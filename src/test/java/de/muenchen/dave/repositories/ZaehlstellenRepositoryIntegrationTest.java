@@ -182,6 +182,13 @@ class ZaehlstellenRepositoryIntegrationTest {
         List<ZaehlstelleEntity> results = zaehlstellenRepository.suggestSearch("", options, Pageable.unpaged());
 
         assertThat(results).extracting(ZaehlstelleEntity::getId).containsExactly(matchingId);
+
+        List<ZaehlstelleSuggestSearchResult> suggestResults = zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(
+                "", options, Pageable.unpaged());
+        assertThat(suggestResults).hasSize(1);
+        assertThat(suggestResults.getFirst().getMatchingZaehlungen())
+                .hasSize(1)
+                .allMatch(ZaehlungEntity::getSonderzaehlung);
     }
 
     @Test

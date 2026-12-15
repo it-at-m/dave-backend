@@ -15,8 +15,14 @@ import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.mapper.SearchAndFilterOptionsMapper;
+import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
+import de.muenchen.dave.domain.mapper.ZaehlungMapper;
+import de.muenchen.dave.domain.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.CustomSuggestRepository;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
+import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -124,6 +130,43 @@ public class SucheServiceTest {
                 new SucheWordSuggestDTO("München Marienplatz"),
                 new SucheWordSuggestDTO("München Mariahilfplatz"))));
         verify(customSuggestRepository).findSuggestionsStartingWith("Mar", PageRequest.of(0, 3));
+    }
+
+    /**
+     * Prüft, dass eine reine Whitespace-Query leer an die Repository-Suche übergeben wird und keine
+     * Wortvorschläge erzeugt.
+     */
+    @Test
+    public void testGetComplexSuggest_WithBlankQuery() {
+        final ZaehlstellenRepository zaehlstellenRepository = mock(ZaehlstellenRepository.class);
+        final ZaehlstelleMapper zaehlstelleMapper = mock(ZaehlstelleMapper.class);
+        final ZaehlungMapper zaehlungMapper = mock(ZaehlungMapper.class);
+        final SearchAndFilterOptionsMapper searchAndFilterOptionsMapper = mock(SearchAndFilterOptionsMapper.class);
+        final SecurityContextInformationExtractorService securityContext = mock(SecurityContextInformationExtractorService.class);
+        final SearchAndFilterOptionsDTO optionsDto = new SearchAndFilterOptionsDTO();
+        optionsDto.setSearchInZaehlstellen(true);
+        final SearchAndFilterOptionsZaehlstelle options = new SearchAndFilterOptionsZaehlstelle();
+
+        when(searchAndFilterOptionsMapper.toSearchAndFilterOptionsZaehlstelle(optionsDto)).thenReturn(options);
+        when(zaehlstellenRepository.suggestSearchWithMatchingZaehlungen("", options, PageRequest.of(0, 3)))
+                .thenReturn(List.of());
+
+        final SucheService sucheService = new SucheService(
+                zaehlstellenRepository,
+                zaehlstelleMapper,
+                null,
+                null,
+                null,
+                zaehlungMapper,
+                null,
+                searchAndFilterOptionsMapper,
+                null,
+                securityContext);
+
+        final var result = sucheService.getComplexSuggest("   ", optionsDto, true);
+
+        assertThat(result.getWordSuggests(), is(List.of()));
+        verify(zaehlstellenRepository).suggestSearchWithMatchingZaehlungen("", options, PageRequest.of(0, 3));
     }
 
     @ParameterizedTest

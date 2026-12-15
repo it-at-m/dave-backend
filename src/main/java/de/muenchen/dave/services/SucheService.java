@@ -155,7 +155,7 @@ public class SucheService {
             final String query,
             final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
-        final String q = this.createQueryString(query);
+        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
         log.debug("query '{}'", q);
 
         final SucheComplexSuggestsDTO dto = new SucheComplexSuggestsDTO();
@@ -444,6 +444,10 @@ public class SucheService {
      * @return Liste an Vorschlaegen
      */
     private List<SucheWordSuggestDTO> getWordSuggestions(final String q) {
+        if (StringUtils.isBlank(q)) {
+            return List.of();
+        }
+
         final String[] splittedWords = q.split(StringUtils.SPACE);
         final String query = splittedWords[splittedWords.length - 1];
         final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
