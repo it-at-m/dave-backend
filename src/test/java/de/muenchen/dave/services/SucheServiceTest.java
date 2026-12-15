@@ -104,6 +104,19 @@ public class SucheServiceTest {
     public void testCreateQueryString() {
         assertThat(this.service.createQueryString("foo bar"), is(equalTo("foo:* bar:*")));
         assertThat(this.service.createQueryString("foo bar 112"), is(equalTo("foo:* bar:* 112:*")));
+        assertThat(this.service.createQueryString("bab&"), is(equalTo("bab:*")));
+        assertThat(this.service.createQueryString("foo|bar"), is(equalTo("foo:* bar:*")));
+        assertThat(this.service.createQueryString("&|!():*<>"), is(equalTo("")));
+    }
+
+    @Test
+    public void testGetComplexSuggest_WithOnlyIllegalCharacters() {
+        final var result = this.service.getComplexSuggest("&|!():*<>", new SearchAndFilterOptionsDTO(), false);
+
+        assertThat(result.getWordSuggests(), is(List.of()));
+        assertThat(result.getZaehlstellenSuggests(), is(List.of()));
+        assertThat(result.getZaehlungenSuggests(), is(List.of()));
+        assertThat(result.getMessstellenSuggests(), is(List.of()));
     }
 
     @Test

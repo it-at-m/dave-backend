@@ -155,17 +155,21 @@ public class SucheService {
             final String query,
             final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
-        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
-        log.debug("query '{}'", q);
+        final String formattedQuery = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        log.debug("query '{}'", formattedQuery);
 
+        // query besteht aus nicht gültigen Zeichen
         final SucheComplexSuggestsDTO dto = new SucheComplexSuggestsDTO();
+        if (StringUtils.isNotBlank(query) && formattedQuery.isBlank()) {
+            return dto;
+        }
 
         if (searchAndFilterOptionsDto.isSearchInZaehlstellen()) {
             // Zählstellen
             final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
                     .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
             final List<ZaehlstelleSuggestSearchResult> zaehlstellenSuchtreffer = this.zaehlstellenRepository
-                    .suggestSearchWithMatchingZaehlungen(q, searchAndFilterOptions, PageRequest.of(0, 3));
+                    .suggestSearchWithMatchingZaehlungen(formattedQuery, searchAndFilterOptions, PageRequest.of(0, 3));
             final List<ZaehlstelleEntity> zaehlstellen = zaehlstellenSuchtreffer.stream()
                     .map(ZaehlstelleSuggestSearchResult::getZaehlstelle)
                     .toList();
@@ -219,7 +223,7 @@ public class SucheService {
             // Messstellen
             final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
                     searchAndFilterOptionsDto.getFahrzeugklassen());
-            dto.setMessstellenSuggests(getMessstellenSuggest(q, searchAndFilterOptions));
+            dto.setMessstellenSuggests(getMessstellenSuggest(formattedQuery, searchAndFilterOptions));
         }
 
         return dto;
@@ -286,6 +290,10 @@ public class SucheService {
             final boolean isForAdminportal) {
         log.debug("Zugriff auf den Service #sucheErhebungsstelle");
         final Set<ErhebungsstelleKarteDTO> searchResult = new HashSet<>();
+        // query besteht aus nicht gültigen Zeichen
+        if (StringUtils.isNotBlank(query) && this.createQueryString(query).isBlank()) {
+            return searchResult;
+        }
         if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
             final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
                     searchAndFilterOptionsDto.getFahrzeugklassen());
@@ -470,15 +478,25 @@ public class SucheService {
 
     /**
      * Erstellt den Query String mit suffix Wildcards. Dadurch muss der Anwender sich gar keine Gedanken
-     * machen, ob er jetzt eine Wildcard benötigt, oder
-     * nicht.
+     * machen, ob er jetzt eine Wildcard benötigt, oder nicht. Alle Zeichen außer Unicode-Buchstaben
+     * und Ziffern werden als Trenner behandelt. Damit werden insbesondere die PostgreSQL-tsquery-
+     * Operatoren {@code &}, {@code |}, {@code !}, {@code <->} und {@code <N>} sowie Gruppierungen mit
+     * Klammern und die Operatorzeichen {@code :} und {@code *} nicht als Syntax übernommen.
      *
      * @param query Suchquery
-     * @return Suchquery mit Wildcards
+     * @return bereinigte Suchquery mit Präfix-Wildcards; leer, wenn die Eingabe keine Buchstaben oder
+     *         Ziffern enthält
      */
     public String createQueryString(final String query) {
+        // Nur Buchstaben und Ziffern in die tsquery übernehmen;
+        // Operatorzeichen werden zu Trennern.
+        final String sanitizedQuery = query.replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+        if (sanitizedQuery.isEmpty()) {
+            return StringUtils.EMPTY;
+        }
+
         final var wildcard = ":* "; // PostgreSQL-Präfixsyntax
-        final String[] words = query.split(StringUtils.SPACE);
+        final String[] words = sanitizedQuery.split("\\s+");
         return String.join(wildcard, words)
                 .concat(wildcard)
                 .trim();
