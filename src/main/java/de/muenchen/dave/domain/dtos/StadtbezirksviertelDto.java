@@ -4,12 +4,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Data
-public class StadtbezirkDTO {
+public class StadtbezirksviertelDto {
 
     @NotNull
-    private Integer nummer;
-
-    @NotNull
+    private String nummer;
     private String name;
+    @NotNull
+    private Integer stadtbezirkNummer;
 
 }

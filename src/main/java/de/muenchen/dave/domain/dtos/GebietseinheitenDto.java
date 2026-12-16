@@ -5,12 +5,12 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class GebietseinheitenDTO {
+public class GebietseinheitenDto {
 
     @NotNull
-    private List<StadtbezirkDTO> stadtbezirke;
+    private List<StadtbezirkDto> stadtbezirke;
 
     @NotNull
-    private List<StadtbezirksviertelDTO> stadtbezirksviertel;
+    private List<StadtbezirksviertelDto> stadtbezirksviertel;
 
 }

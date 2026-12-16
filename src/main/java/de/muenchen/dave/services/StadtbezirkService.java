@@ -1,9 +1,9 @@
 package de.muenchen.dave.services;
 
 import de.muenchen.dave.configuration.CachingConfiguration;
-import de.muenchen.dave.domain.dtos.GebietseinheitenDTO;
-import de.muenchen.dave.domain.dtos.StadtbezirkDTO;
-import de.muenchen.dave.domain.dtos.StadtbezirksviertelDTO;
+import de.muenchen.dave.domain.dtos.GebietseinheitenDto;
+import de.muenchen.dave.domain.dtos.StadtbezirkDto;
+import de.muenchen.dave.domain.dtos.StadtbezirksviertelDto;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.StadtbezirksviertelMapper;
 import de.muenchen.dave.repositories.relationaldb.StadtbezirkRepository;
@@ -25,15 +25,15 @@ public class StadtbezirkService {
     private final StadtbezirksviertelMapper stadtbezirksviertelMapper;
     private final ConfigurationService configurationService;
 
-    public List<StadtbezirksviertelDTO> getStadtbezirksviertelByStadt(final String stadt) {
+    public List<StadtbezirksviertelDto> getStadtbezirksviertelByStadt(final String stadt) {
         return stadtbezirksviertelMapper.entities2Dtos(stadtbezirksviertelRepository.findAllByStadtbezirk_Stadt(stadt));
     }
 
-    public List<StadtbezirkDTO> getStadtbezirkByStadt(final String stadt) {
+    public List<StadtbezirkDto> getStadtbezirkByStadt(final String stadt) {
         return stadtbezirkMapper.entities2Dtos(stadtbezirkRepository.findByStadt(stadt));
     }
 
-    public StadtbezirkDTO getStadtbezirkByStadtAndNummer(final String stadt, final Integer stadtbezirkNummer) {
+    public StadtbezirkDto getStadtbezirkByStadtAndNummer(final String stadt, final Integer stadtbezirkNummer) {
         return stadtbezirkMapper.entity2Dto(stadtbezirkRepository.findByStadtAndNummer(stadt, stadtbezirkNummer));
     }
 
@@ -45,18 +45,18 @@ public class StadtbezirkService {
         final String stadt = configurationService.getConfiguration().getTenant().getCity();
         if (stadt == null)
             return STADTBEZIRK_UNBEKANNT;
-        final StadtbezirkDTO stadtbezirk = getStadtbezirkByStadtAndNummer(stadt, stadtbezirkNummer);
+        final StadtbezirkDto stadtbezirk = getStadtbezirkByStadtAndNummer(stadt, stadtbezirkNummer);
         return stadtbezirk != null ? stadtbezirk.getName() : STADTBEZIRK_UNBEKANNT;
     }
 
-    public GebietseinheitenDTO getGebietseinheiten() {
-        var dto = new GebietseinheitenDTO();
+    public GebietseinheitenDto getGebietseinheiten() {
+        var dto = new GebietseinheitenDto();
         final String city = configurationService.getConfiguration().getTenant().getCity();
         if (city != null) {
-            List<StadtbezirkDTO> stadtbezirke = getStadtbezirkByStadt(city);
+            List<StadtbezirkDto> stadtbezirke = getStadtbezirkByStadt(city);
             dto.setStadtbezirke(stadtbezirke);
 
-            List<StadtbezirksviertelDTO> stadtviertel = getStadtbezirksviertelByStadt(city);
+            List<StadtbezirksviertelDto> stadtviertel = getStadtbezirksviertelByStadt(city);
             dto.setStadtbezirksviertel(stadtviertel);
         }
         return dto;
