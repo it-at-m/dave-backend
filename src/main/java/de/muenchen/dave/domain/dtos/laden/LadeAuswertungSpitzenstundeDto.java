@@ -21,8 +21,6 @@ public class LadeAuswertungSpitzenstundeDto extends LadeZaehldatumDto {
     // Info Zählstelle
     private String nummerZaehlstelle;
 
-    private String stadtbezirk;
-
     private Integer stadtbezirkNummer;
 
     // Info Zählung

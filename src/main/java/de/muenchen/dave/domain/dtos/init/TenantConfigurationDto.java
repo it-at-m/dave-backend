@@ -8,6 +8,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class TenantConfigurationDto {
 
+    private String city;
     @NotNull
     private String datenportalHeader;
     @NotNull

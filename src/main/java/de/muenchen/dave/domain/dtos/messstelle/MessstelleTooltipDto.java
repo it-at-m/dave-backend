@@ -14,9 +14,6 @@ public class MessstelleTooltipDto implements ErhebungsstelleTooltipDto {
     private String mstId;
     @NotNull
     private String standort;
-    @NotNull
-    private String stadtbezirk;
-    @NotNull
     private Integer stadtbezirknummer;
     @NotNull
     private String realisierungsdatum;

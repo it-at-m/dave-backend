@@ -18,7 +18,6 @@ public class EditMessstelleDto implements Serializable {
     @NotNull
     private String status;
     private String bemerkung;
-    private String stadtbezirk;
     private Integer stadtbezirkNummer;
 
     private String realisierungsdatum;

@@ -70,7 +70,7 @@ public class ExternalZaehlungDto {
     // Zählstelle
     String zaehlstelleNummer;
 
-    String zaehlstelleStadtbezirk;
+    Integer zaehlstelleStadtbezirkNummer;
 
     GeoPoint zaehlstellePunkt;
 

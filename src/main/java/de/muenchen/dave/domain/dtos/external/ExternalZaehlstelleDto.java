@@ -11,7 +11,7 @@ public class ExternalZaehlstelleDto {
 
     String nummer;
 
-    String stadtbezirk;
+    Integer stadtbezirkNummer;
 
     GeoPoint punkt;
 
