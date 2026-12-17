@@ -19,6 +19,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.services.StadtbezirkService;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,8 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 
 @Slf4j
@@ -202,7 +205,7 @@ class MessstelleReceiverMapperTests {
         expected.setRealisierungsdatum(updatedData.getRealisierungsdatum());
         expected.setAbbaudatum(updatedData.getAbbaudatum());
         expected.setHersteller(updatedData.getHersteller());
-        expected.setFahrzeugklasse(new FahrzeugklassenMapperImpl().map(updatedData.getFahrzeugklasse()));
+        expected.setFahrzeugklasse(bean.getFahrzeugklasse());
         expected.setDetektierteVerkehrsart(new VerkehrsartMapperImpl().map(updatedData.getDetektierteVerkehrsart()));
         expected.setSuchwoerter(new ArrayList<>());
         expected.getSuchwoerter().addAll(bean.getCustomSuchwoerter());
@@ -270,6 +273,34 @@ class MessstelleReceiverMapperTests {
         Assertions.assertThat(actual.getMessfaehigkeiten())
                 .extracting(MessfaehigkeitEntity::getFahrzeugklasse)
                 .containsOnlyNulls();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ACHT_PLUS_EINS, ZWEI_PLUS_EINS, ACHT_PLUS_EINS",
+            "ZWEI_PLUS_EINS, SUMME_KFZ, ZWEI_PLUS_EINS",
+            "SUMME_KFZ, RAD, SUMME_KFZ",
+            "RAD, UNBEKANNT, RAD"
+    })
+    void testUpdateMessstelleUsesHighestFahrzeugklasse(
+            final MessfaehigkeitDto.FahrzeugklasseEnum first,
+            final MessfaehigkeitDto.FahrzeugklasseEnum second,
+            final Fahrzeugklasse expected) {
+        final MessstelleEntity bean = MessstelleRandomFactory.getMessstelle();
+        bean.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
+        final MessstelleDto updatedData = MessstelleRandomFactory.getMessstelleDto();
+        updatedData.setFahrzeugklasse(MessstelleDto.FahrzeugklasseEnum.UNBEKANNT);
+        final MessfaehigkeitDto firstMessfaehigkeit = new MessfaehigkeitDto();
+        firstMessfaehigkeit.setFahrzeugklasse(first);
+        final MessfaehigkeitDto secondMessfaehigkeit = new MessfaehigkeitDto();
+        secondMessfaehigkeit.setFahrzeugklasse(second);
+        updatedData.setMessfaehigkeiten(List.of(firstMessfaehigkeit, secondMessfaehigkeit));
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+
+        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
+
+        Assertions.assertThat(actual.getFahrzeugklasse()).isEqualTo(expected);
     }
 
     @Test
