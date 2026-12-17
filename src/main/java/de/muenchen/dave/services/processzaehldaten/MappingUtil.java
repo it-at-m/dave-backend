@@ -8,8 +8,6 @@ import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
-import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.messstelle.RoundingService;
 import java.util.Comparator;
@@ -62,7 +60,7 @@ public final class MappingUtil {
 
     /**
      * Baut aus einer Liste von {@link Zeitintervall} eine Zuordnung (Map) von
-     * {@link LaengsverkehrEntity} auf
+     * {@link Laengsverkehr} auf
      * {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}.
      * <p>
      *
@@ -71,7 +69,7 @@ public final class MappingUtil {
      *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
-     * @return Eine Map von {@link LaengsverkehrEntity} auf
+     * @return Eine Map von {@link Laengsverkehr} auf
      *         {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}. Nur
      *         Zeitintervalle,
      *         die die Bedingung für Längsverkehre erfüllen, werden berücksichtigt.
@@ -95,7 +93,7 @@ public final class MappingUtil {
 
     /**
      * Baut aus einer Liste von {@link Zeitintervall} eine Zuordnung (Map) von
-     * {@link QuerungsverkehrEntity} auf
+     * {@link Querungsverkehr} auf
      * {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}.
      * <p>
      *
@@ -104,7 +102,7 @@ public final class MappingUtil {
      *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
-     * @return Eine Map von {@link QuerungsverkehrEntity} auf
+     * @return Eine Map von {@link Querungsverkehr} auf
      *         {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}. Nur
      *         Zeitintervalle,
      *         die die Bedingungen für Querungsverkehre erfüllen, werden berücksichtigt.
@@ -143,7 +141,7 @@ public final class MappingUtil {
      * @param keyExtractor Funktion zur Ermittlung der Bewegungsbeziehung aus dem Zeitintervall.
      * @param knotenarmExtractor Funktion zur Ermittlung des Knotenarms aus der
      *            {@link Bewegungsbeziehung} bei
-     *            {@link LaengsverkehrEntity} und {@link QuerungsverkehrEntity}.
+     *            {@link Laengsverkehr} und {@link Querungsverkehr}.
      */
     private static <T extends Bewegungsbeziehung> void calculateZaehldatum(
             final Zeitintervall zi,

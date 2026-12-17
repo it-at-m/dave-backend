@@ -130,11 +130,11 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * Diese Methode setzt zusätzliche Informationen in den {@link Zeitintervall}.
      * <p>
      * - Die UUID der {@link ZaehlungEntity}
-     * - Die UUID der {@link VerkehrsbeziehungEntity}
+     * - Die UUID der {@link MappedBewegungsbeziehung}
      * - Die {@link Hochrechnung}
-     * - Die {@link de.muenchen.dave.domain.Verkehrsbeziehung}, den
-     * {@link LaengsverkehrEntity}
-     * oder den {@link QuerungsverkehrEntity}
+     * - Die {@link Verkehrsbeziehung}, den
+     * {@link Laengsverkehr}
+     * oder den {@link Querungsverkehr}
      *
      * @param zeitintervall in welchem die zusätzlichen Informationen gesetzt werden sollen.
      * @param zaehlung zum Setzen der zusätzlichen Daten.
@@ -298,12 +298,12 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode erstellt die {@link QuerungsverkehrEntity} zum Anfügen
+     * Diese Methode erstellt die {@link Querungsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param bearbeiteQuerungsverkehr aus dem die {@link QuerungsverkehrEntity}
+     * @param bearbeiteQuerungsverkehr aus dem die {@link Querungsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link QuerungsverkehrEntity} zum Anfügen an einen
+     * @return die {@link Querungsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
     public Querungsverkehr createQuerungsverkehrForZeitintervall(final BearbeiteQuerungsverkehrDTO bearbeiteQuerungsverkehr) {
@@ -314,12 +314,12 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode erstellt die {@link LaengsverkehrEntity} zum Anfügen
+     * Diese Methode erstellt die {@link Laengsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param bearbeiteLaengsverkehr aus dem die {@link LaengsverkehrEntity}
+     * @param bearbeiteLaengsverkehr aus dem die {@link Laengsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link LaengsverkehrEntity} zum Anfügen an einen
+     * @return die {@link Laengsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
     public Laengsverkehr createLaengsverkehrForZeitintervall(final BearbeiteLaengsverkehrDTO bearbeiteLaengsverkehr) {

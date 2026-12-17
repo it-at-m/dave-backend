@@ -16,9 +16,7 @@ import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
-import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
@@ -251,12 +249,12 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode erstellt die {@link QuerungsverkehrEntity} zum Anfügen
+     * Diese Methode erstellt die {@link Querungsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param externalQuerungsverkehr aus dem die {@link QuerungsverkehrEntity}
+     * @param externalQuerungsverkehr aus dem die {@link Querungsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link QuerungsverkehrEntity} zum Anfügen an einen
+     * @return die {@link Querungsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
     public Querungsverkehr createQuerungsverkehrForZeitintervall(final ExternalQuerungsverkehrDTO externalQuerungsverkehr) {
@@ -267,12 +265,12 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode erstellt die {@link LaengsverkehrEntity} zum Anfügen
+     * Diese Methode erstellt die {@link Laengsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param externalLaengsverkehr aus dem die {@link LaengsverkehrEntity}
+     * @param externalLaengsverkehr aus dem die {@link Laengsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link LaengsverkehrEntity} zum Anfügen an einen
+     * @return die {@link Laengsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
     public Laengsverkehr createLaengsverkehrForZeitintervall(final ExternalLaengsverkehrDTO externalLaengsverkehr) {
