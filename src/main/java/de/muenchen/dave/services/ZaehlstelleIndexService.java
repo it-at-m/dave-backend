@@ -72,7 +72,7 @@ public class ZaehlstelleIndexService {
             final SanitizationService sanitizationService,
             final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
             final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
-            final EntityManager entityManager ) throws BrokenInfrastructureException {
+            final EntityManager entityManager) throws BrokenInfrastructureException {
 
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;
@@ -526,9 +526,9 @@ public class ZaehlstelleIndexService {
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             zaehlung.setZaehlstelleNummer(zaehlstelle.getNummer());
                         }
-//                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
-//                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirk());
-//                        }
+                        //                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
+                        //                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirk());
+                        //                        }
                         zaehlung.setZaehlstellePunkt(externalZaehlstelle.getPunkt());
                         zaehlungen.add(zaehlung);
                     }

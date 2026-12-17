@@ -11,10 +11,10 @@ import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessquerschnittAuswert
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
-import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.util.DaveConstants;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.time.LocalDate;
@@ -30,7 +30,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface MessstelleMapper {
