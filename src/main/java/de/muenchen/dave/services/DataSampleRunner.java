@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DataSampleRunner implements CommandLineRunner {
 
-    private final ZaehlstellenRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstellenRepository;
 
     @Override
     public void run(String... args) throws Exception {
@@ -22,6 +22,6 @@ public class DataSampleRunner implements CommandLineRunner {
         objectMapper.findAndRegisterModules();
         InputStream stream = this.getClass().getResourceAsStream("/data/sample-data.json");
         ZaehlstelleEntity zaehlstelle = objectMapper.readValue(stream, ZaehlstelleEntity.class);
-        zaehlstelleIndex.save(zaehlstelle);
+        zaehlstellenRepository.save(zaehlstelle);
     }
 }

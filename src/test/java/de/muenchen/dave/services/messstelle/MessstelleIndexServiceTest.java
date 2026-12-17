@@ -27,16 +27,16 @@ import org.mockito.quality.Strictness;
 public class MessstelleIndexServiceTest {
 
     @Mock
-    private MessstellenRepository messstelleIndex;
+    private MessstellenRepository messstellenRepository;
 
     private MessstelleIndexService service;
 
     @BeforeEach
     public void setUp() {
-        Mockito.reset(messstelleIndex);
+        Mockito.reset(messstellenRepository);
         // Standardverhalten: die gespeicherte Messstelle wird 1:1 zurückgegeben
-        when(messstelleIndex.save(any(MessstelleEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        service = new MessstelleIndexService(messstelleIndex);
+        when(messstellenRepository.save(any(MessstelleEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        service = new MessstelleIndexService(messstellenRepository);
     }
 
     @Test
@@ -50,7 +50,7 @@ public class MessstelleIndexServiceTest {
 
         // Assert: die Liste ist leer und save wurde aufgerufen
         assertThat(result.getMessquerschnitte().isEmpty(), is(true));
-        verify(messstelleIndex, times(1)).save(any(MessstelleEntity.class));
+        verify(messstellenRepository, times(1)).save(any(MessstelleEntity.class));
     }
 
     @Test
@@ -82,7 +82,7 @@ public class MessstelleIndexServiceTest {
         // Assert: nur der Messquerschnitt mit 2 Detektoren bleibt
         assertThat(result.getMessquerschnitte().size(), is(1));
         assertThat(result.getMessquerschnitte().getFirst().getMqId(), is(equalTo("mq-two")));
-        verify(messstelleIndex, times(1)).save(any(MessstelleEntity.class));
+        verify(messstellenRepository, times(1)).save(any(MessstelleEntity.class));
     }
 
     @Test
@@ -108,7 +108,7 @@ public class MessstelleIndexServiceTest {
 
         // Assert: beide Messquerschnitte bleiben erhalten
         assertThat(result.getMessquerschnitte().size(), is(2));
-        verify(messstelleIndex, times(1)).save(any(MessstelleEntity.class));
+        verify(messstellenRepository, times(1)).save(any(MessstelleEntity.class));
     }
 
     @Test
@@ -134,6 +134,6 @@ public class MessstelleIndexServiceTest {
 
         // Assert: Liste ist leer
         assertThat(result.getMessquerschnitte().isEmpty(), is(true));
-        verify(messstelleIndex, times(1)).save(any(MessstelleEntity.class));
+        verify(messstellenRepository, times(1)).save(any(MessstelleEntity.class));
     }
 }
