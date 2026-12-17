@@ -33,7 +33,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-class V24MigratePkwEinheitenFromElasticsearchTest {
+class V25MigratePkwEinheitenFromElasticsearchTest {
 
     // Necessary for initialization migration beans of the test
     @MockitoBean
@@ -60,9 +60,9 @@ class V24MigratePkwEinheitenFromElasticsearchTest {
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V1__dave-Initialisierung.sql"))
                 .execute(dataSource);
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V16__create_zaehlstelle.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V17__create_zaehlstelle.sql"))
                 .execute(dataSource);
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V23__add_pkw_einheit_to_zaehlung.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V24__add_pkw_einheit_to_zaehlung.sql"))
                 .execute(dataSource);
     }
 
@@ -96,7 +96,7 @@ class V24MigratePkwEinheitenFromElasticsearchTest {
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
 
-            new V24__migrate_pkw_einheiten_from_elasticsearch(index).migrate(context);
+            new V25__migrate_pkw_einheiten_from_elasticsearch(index).migrate(context);
 
             verify(index).findAll(PageRequest.of(0, 500));
             verifyNoMoreInteractions(index);

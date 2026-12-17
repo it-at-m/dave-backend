@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class V24__migrate_pkw_einheiten_from_elasticsearch extends BaseJavaMigration {
+public class V25__migrate_pkw_einheiten_from_elasticsearch extends BaseJavaMigration {
 
     private static final int PAGE_SIZE = 500;
 

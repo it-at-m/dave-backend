@@ -481,27 +481,6 @@ public class ZaehlstelleIndexService {
         final List<ExternalZaehlungDTO> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
-            final Status[] status = {
-                    Status.COUNTING,
-                    Status.CORRECTION,
-                    Status.INSTRUCTED
-            };
-            final List<Status> statusAsList = Arrays.asList(status);
-
-            // ElasticSearch Syntax zum Suchen nach dem Status
-            // zaehlungen.status:INSTRUCTED OR zaehlungen.status:CORRECTION OR zaehlungen.status:COUNTING
-            // Wird anhand des Arrays status zusammengebaut
-            final String or = " OR ";
-            final String field = "zaehlungen.status:";
-            final StringBuilder query = new StringBuilder();
-            for (int index = 0; index < status.length;) {
-                query.append(field);
-                query.append(status[index].name());
-                index++;
-                if (index < status.length) {
-                    query.append(or);
-                }
-            }
             final List<Status> statusAsList = List.of(
                     Status.COUNTING,
                     Status.CORRECTION,
@@ -516,7 +495,7 @@ public class ZaehlstelleIndexService {
                 final var externalZaehlstelle = this.zaehlstelleMapper.bean2ExternalDto(zaehlstelle);
                 externalZaehlstelle.getZaehlungen().forEach(zaehlung -> {
                     // Wenn Fachadmin, dann anzeigen, sonst anhand der Dienstleisterkennung filtern
-                    if (statusAsList.stream().map(Enum::name).toList().contains(zaehlung.getStatus())
+                    if (statusAsList.contains(zaehlung.getStatus())
                             && (StringUtils.equalsIgnoreCase(dienstleisterkennung, zaehlung.getDienstleisterkennung()) || isFachadmin)) {
                         if (StringUtils.isNotEmpty(zaehlstelle.getKommentar())) {
                             zaehlung.setZaehlstelleKommentar(zaehlstelle.getKommentar());

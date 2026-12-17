@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 /** Baut den PostgreSQL CustomSuggest Bestand aus den relevanten Feldern der Quelltabellen auf. */
 @Component
 @Slf4j
-public class V21__build_customsuggest_from_postgres extends BaseJavaMigration {
+public class V22__build_customsuggest_from_postgres extends BaseJavaMigration {
 
     private static final int BATCH_SIZE = 500;
     private static final long INITIAL_VERSION = 0L;

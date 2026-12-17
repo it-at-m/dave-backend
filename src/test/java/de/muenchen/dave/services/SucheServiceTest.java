@@ -173,8 +173,8 @@ public class SucheServiceTest {
                 zaehlungMapper,
                 null,
                 searchAndFilterOptionsMapper,
-                null,
-                securityContext);
+                securityContext,
+                null);
 
         final var result = sucheService.getComplexSuggest("   ", optionsDto, true);
 

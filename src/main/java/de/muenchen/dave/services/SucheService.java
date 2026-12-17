@@ -9,7 +9,6 @@ import de.muenchen.dave.domain.dtos.suche.*;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.SearchAndFilterOptionsMapper;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.SucheMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
@@ -70,9 +69,9 @@ public class SucheService {
 
     private final SearchAndFilterOptionsMapper searchAndFilterOptionsMapper;
 
-    private final StadtbezirkMapper stadtbezirkMapper;
-
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
+
+    private final StadtbezirkService stadtbezirkService;
 
     /**
      * Bündelt die Kürzel bekannter Zählarten der Zählungen nach deren Koordinaten für die
@@ -354,7 +353,7 @@ public class SucheService {
         final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
         log.debug("query '{}'", q);
         final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
-        return sucheMapper.messstelleToMessstelleKarteDTO(messstellen, stadtbezirkMapper);
+        return sucheMapper.messstelleToMessstelleKarteDTO(messstellen, stadtbezirkService);
     }
 
     /**
@@ -419,7 +418,6 @@ public class SucheService {
                 letzteZaehlungId = letzeZaehlung.getId();
             }
 
-            final String stadtbezirk = zaehlstelle.getStadtbezirk();
             final Integer stadtbezirksnummer = zaehlstelle.getStadtbezirkNummer();
             final String nummer = zaehlstelle.getNummer();
             final Integer anzahlZaehlungen = CollectionUtils.emptyIfNull(zaehlstelle.getZaehlungen()).size();
@@ -429,7 +427,6 @@ public class SucheService {
 
             zaehlstelleKarteDTO.setTooltip(
                     sucheMapper.createZaehlstelleTooltip(
-                            stadtbezirk,
                             stadtbezirksnummer,
                             nummer,
                             anzahlZaehlungen,

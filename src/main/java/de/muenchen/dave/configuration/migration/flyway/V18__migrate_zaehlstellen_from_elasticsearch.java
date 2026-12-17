@@ -36,7 +36,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class V17__migrate_zaehlstellen_from_elasticsearch
+public class V18__migrate_zaehlstellen_from_elasticsearch
         extends BaseJavaMigration {
 
     private static final int PAGE_SIZE = 500;
