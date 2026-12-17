@@ -67,7 +67,7 @@ public interface ZaehlstelleMapper {
         bean.setLatitude(dto.getLat());
         bean.setLongitude(dto.getLng());
 
-        bean.setStadtbezirkNummer(bean.getStadtbezirkNummer());
+        bean.setStadtbezirk(stadtbezirkService.getStadtbezirkName(bean.getStadtbezirkNummer()));
 
         // Suchworte setzen
         final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfZaehlstelle(bean);

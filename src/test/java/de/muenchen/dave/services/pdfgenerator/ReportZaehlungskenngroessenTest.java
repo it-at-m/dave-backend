@@ -1,18 +1,7 @@
 package de.muenchen.dave.services.pdfgenerator;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
-import de.muenchen.dave.domain.elasticsearch.Laengsverkehr;
-import de.muenchen.dave.domain.elasticsearch.PkwEinheit;
-import de.muenchen.dave.domain.elasticsearch.Querungsverkehr;
-import de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.AssetType;
 import de.muenchen.dave.domain.enums.Bewegungsrichtung;
 import de.muenchen.dave.domain.enums.Fahrzeug;
@@ -25,7 +14,12 @@ import de.muenchen.dave.domain.mapper.OptionsMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.domain.pdf.assets.ZaehlungskenngroessenAsset;
-import de.muenchen.dave.repositories.relationaldb.ZeitintervallRepository;
+import de.muenchen.dave.domain.zaehlstellen.EmbeddablePkwEinheit;
+import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.services.ZaehlstelleIndexService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.ladezaehldaten.SpitzenstundeCalculatorService;
@@ -45,10 +39,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 class ReportZaehlungskenngroessenTest {
 
     private UUID id;
-    private Zaehlung zaehlung;
+    private ZaehlungEntity zaehlung;
     private ZeitintervallRepository repository;
     private ReportService reportService;
     private ZaehlungskenngroessenAsset asset;
@@ -56,20 +57,20 @@ class ReportZaehlungskenngroessenTest {
     @BeforeEach
     void setUp() throws Exception {
         id = UUID.randomUUID();
-        zaehlung = new Zaehlung();
-        zaehlung.setId(id.toString());
-        zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN.name());
+        zaehlung = new ZaehlungEntity();
+        zaehlung.setId(id);
+        zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         zaehlung.setKreisverkehr(false);
-        zaehlung.setPkwEinheit(new PkwEinheit());
-        zaehlung.setKategorien(List.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS));
+        zaehlung.setPkwEinheit(new EmbeddablePkwEinheit());
+        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS));
 
         repository = mock(ZeitintervallRepository.class);
         final var index = mock(ZaehlstelleIndexService.class);
-        when(index.getZaehlung(id.toString())).thenReturn(zaehlung);
+        when(index.getZaehlung(id)).thenReturn(zaehlung);
         final var extractor = new ZaehldatenExtractorService(new ZeitintervallExtractorService(repository),
                 new ZeitintervallSummationService(), new SpitzenstundeCalculatorService(Mappers.getMapper(ZeitintervallMapper.class)),
                 Mappers.getMapper(OptionsMapper.class));
-        final var ladeService = new LadeZaehldatenService(index, extractor);
+        final var ladeService = new LadeZaehldatenService(index, extractor, new PkwEinheit());
         final var processService = new ProcessZaehldatenService(ladeService, Mappers.getMapper(ZaehlungMapper.class), null, null, null, null);
         final var generateService = new GeneratePdfService(null, null, null);
         reportService = new ReportService(generateService, null, processService, index,
@@ -78,12 +79,12 @@ class ReportZaehlungskenngroessenTest {
 
         asset = new ZaehlungskenngroessenAsset();
         asset.setType(AssetType.ZAEHLUNGSKENNGROESSEN);
-        asset.setZaehlungId(id.toString());
+        asset.setZaehlungId(id);
     }
 
     @Test
     void reportAggregiertAlleBewegungsbeziehungenFuerN() throws Exception {
-        zaehlung.setZaehlart(Zaehlart.N.name());
+        zaehlung.setZaehlart(Zaehlart.N);
         when(repository.findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndTypeInOrderBySortingIndexAsc(
                 any(), any(), any(), any())).thenAnswer(invocation -> {
                     final Set<TypeZeitintervall> types = invocation.getArgument(3);
@@ -109,12 +110,12 @@ class ReportZaehlungskenngroessenTest {
 
     @Test
     void reportAggregiertAlleBewegungsbeziehungenFuerQjs() throws Exception {
-        zaehlung.setZaehlart(Zaehlart.QJS.name());
-        final var erste = new Verkehrsbeziehung();
+        zaehlung.setZaehlart(Zaehlart.QJS);
+        final var erste = new VerkehrsbeziehungEntity();
         erste.setVon(1);
         erste.setNach(2);
         erste.setStrassenseite(Himmelsrichtung.N);
-        final var zweite = new Verkehrsbeziehung();
+        final var zweite = new VerkehrsbeziehungEntity();
         zweite.setVon(2);
         zweite.setNach(1);
         zweite.setStrassenseite(Himmelsrichtung.S);
@@ -140,16 +141,16 @@ class ReportZaehlungskenngroessenTest {
 
     @Test
     void reportAggregiertAlleBewegungsbeziehungenFuerFjs() throws Exception {
-        zaehlung.setZaehlart(Zaehlart.FJS.name());
-        final var erste = new Laengsverkehr();
+        zaehlung.setZaehlart(Zaehlart.FJS);
+        final var erste = new LaengsverkehrEntity();
         erste.setKnotenarm(1);
         erste.setRichtung(Bewegungsrichtung.EIN);
         erste.setStrassenseite(Himmelsrichtung.N);
-        final var zweite = new Laengsverkehr();
+        final var zweite = new LaengsverkehrEntity();
         zweite.setKnotenarm(2);
         zweite.setRichtung(Bewegungsrichtung.EIN);
         zweite.setStrassenseite(Himmelsrichtung.N);
-        zaehlung.setLaengsverkehr(List.of(erste, zweite));
+        zaehlung.setLaengsverkehre(List.of(erste, zweite));
         when(repository
                 .findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndLaengsverkehrKnotenarmAndLaengsverkehrRichtungAndLaengsverkehrStrassenseiteAndTypeInOrderBySortingIndexAsc(
                         any(), any(), any(), anyInt(), any(), any(), any()))
@@ -171,14 +172,14 @@ class ReportZaehlungskenngroessenTest {
 
     @Test
     void reportAggregiertAlleBewegungsbeziehungenFuerQu() throws Exception {
-        zaehlung.setZaehlart(Zaehlart.QU.name());
-        final var erste = new Querungsverkehr();
+        zaehlung.setZaehlart(Zaehlart.QU);
+        final var erste = new QuerungsverkehrEntity();
         erste.setKnotenarm(1);
         erste.setRichtung(Himmelsrichtung.N);
-        final var zweite = new Querungsverkehr();
+        final var zweite = new QuerungsverkehrEntity();
         zweite.setKnotenarm(2);
         zweite.setRichtung(Himmelsrichtung.N);
-        zaehlung.setQuerungsverkehr(List.of(erste, zweite));
+        zaehlung.setQuerungsverkehre(List.of(erste, zweite));
         when(repository
                 .findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndQuerungsverkehrKnotenarmAndQuerungsverkehrRichtungAndTypeInOrderBySortingIndexAsc(
                         any(), any(), any(), anyInt(), any(), any()))

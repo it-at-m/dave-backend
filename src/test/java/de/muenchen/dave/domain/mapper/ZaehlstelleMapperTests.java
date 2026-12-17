@@ -66,6 +66,22 @@ public class ZaehlstelleMapperTests {
     }
 
     @Test
+    public void testBearbeiteDto2beanUsesStadtbezirkService() {
+        final BearbeiteZaehlstelleDTO dto = new BearbeiteZaehlstelleDTO();
+        dto.setStadtbezirkNummer(12);
+        dto.setStadtbezirk("Abweichender Name");
+        dto.setCustomSuchwoerter(List.of("Eigener Suchbegriff"));
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        Mockito.when(stadtbezirkService.getStadtbezirkName(12)).thenReturn("Schwabing-West");
+
+        final ZaehlstelleEntity bean = mapper.bearbeiteDto2bean(dto, stadtbezirkService);
+
+        assertThat(bean.getStadtbezirk(), is("Schwabing-West"));
+        assertThat(bean.getSuchwoerter(), containsInAnyOrder("Schwabing", "West", "Schwabing-West", "Eigener Suchbegriff"));
+        Mockito.verify(stadtbezirkService).getStadtbezirkName(12);
+    }
+
+    @Test
     public void testBean2BearbeiteDto() {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
 
@@ -87,7 +103,7 @@ public class ZaehlstelleMapperTests {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
         SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
         assertThat(dto, hasProperty("text", equalTo(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk())));
     }
 
@@ -97,7 +113,7 @@ public class ZaehlstelleMapperTests {
         LeseZaehlstelleDTO dto = this.mapper.bean2LeseZaehlstelleDto(bean);
 
         // Check Zählstelle
-        assertThat(dto.getId(), is(equalTo(bean.getId())));
+        assertThat(dto.getId(), is(equalTo(bean.getId().toString())));
         assertThat(dto.getNummer(), is(equalTo(bean.getNummer())));
         assertThat(dto.getStadtbezirk(), is(equalTo(bean.getStadtbezirk())));
         assertThat(dto.getStadtbezirkNummer(), is(equalTo(bean.getStadtbezirkNummer())));

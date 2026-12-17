@@ -185,6 +185,9 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalQuerungsverkehrDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
+        final var beziehung = new QuerungsverkehrEntity();
+        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
+        zaehlung.setQuerungsverkehre(List.of(beziehung));
         external.setKnotenarm(7);
         external.setRichtung(null);
 
@@ -479,7 +482,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         assertNotNull(backend);
         assertEquals(id, backend.getId());
         // Zaehlung in Zaehlstelle sollte aktualisiert worden sein
-        assertEquals(Wetter.SUNNY.name(), zaehlstelle.getZaehlungen().get(0).getWetter());
+        assertEquals(Wetter.SUNNY, zaehlstelle.getZaehlungen().get(0).getWetter());
         assertEquals("normal", zaehlstelle.getZaehlungen().get(0).getZaehlsituation());
 
         // Verifiziere Interaktionen
@@ -611,8 +614,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         armDto.setFilename("neu.csv");
         final var dto = new ExternalZaehlungDTO();
         dto.setId(id);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.SUNNY);
         dto.setKnotenarme(List.of(armDto));
         when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);

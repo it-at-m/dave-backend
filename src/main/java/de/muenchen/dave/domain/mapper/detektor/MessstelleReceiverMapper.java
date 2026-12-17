@@ -126,6 +126,8 @@ public interface MessstelleReceiverMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "standort", ignore = true)
+    @Mapping(target = "latitude", ignore = true)
+    @Mapping(target = "longitude", ignore = true)
     MessquerschnittEntity updateMessquerschnitt(@MappingTarget MessquerschnittEntity existing, MessquerschnittDto dto, @Context StadtbezirkService stadtbezirkService);
 
     default ZaehldatenIntervall map(final MessfaehigkeitDto.IntervallEnum intervall) {

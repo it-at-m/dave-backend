@@ -488,12 +488,12 @@ public class ZaehlstelleIndexService {
         final List<ExternalZaehlungDTO> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
-            final String[] status = {
-                    Status.COUNTING.name(),
-                    Status.CORRECTION.name(),
-                    Status.INSTRUCTED.name()
+            final Status[] status = {
+                    Status.COUNTING,
+                    Status.CORRECTION,
+                    Status.INSTRUCTED
             };
-            final List<String> statusAsList = Arrays.asList(status);
+            final List<Status> statusAsList = Arrays.asList(status);
 
             // ElasticSearch Syntax zum Suchen nach dem Status
             // zaehlungen.status:INSTRUCTED OR zaehlungen.status:CORRECTION OR zaehlungen.status:COUNTING
@@ -503,7 +503,7 @@ public class ZaehlstelleIndexService {
             final StringBuilder query = new StringBuilder();
             for (int index = 0; index < status.length;) {
                 query.append(field);
-                query.append(status[index]);
+                query.append(status[index].name());
                 index++;
                 if (index < status.length) {
                     query.append(or);

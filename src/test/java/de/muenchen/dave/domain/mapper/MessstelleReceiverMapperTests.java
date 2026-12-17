@@ -129,6 +129,64 @@ class MessstelleReceiverMapperTests {
     }
 
     @Test
+    void testUpdateMessquerschnittPreservesExistingCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        existing.setLatitude(48.1);
+        existing.setLongitude(11.5);
+        existing.setStandort("Alter Standort");
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+        dto.setStrassenname("Neue Straße");
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.1);
+        Assertions.assertThat(actual.getLongitude()).isEqualTo(11.5);
+        Assertions.assertThat(actual.getStandort()).isEqualTo("Alter Standort");
+        Assertions.assertThat(actual.getStrassenname()).isEqualTo("Neue Straße");
+    }
+
+    @Test
+    void testUpdateMessquerschnittFillsMissingCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.2);
+        Assertions.assertThat(actual.getLongitude()).isEqualTo(11.6);
+    }
+
+    @Test
+    void testUpdateMessquerschnittDoesNotReplacePartialCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        existing.setLatitude(48.1);
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.1);
+        Assertions.assertThat(actual.getLongitude()).isNull();
+    }
+
+    @Test
+    void testUpdateMessquerschnittDoesNotCopyPartialDtoCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isNull();
+        Assertions.assertThat(actual.getLongitude()).isNull();
+    }
+
+    @Test
     void testUpdateMessstelle() {
         final MessstelleEntity bean = MessstelleRandomFactory.getMessstelle();
 
