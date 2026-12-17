@@ -1,6 +1,12 @@
 package de.muenchen.dave.configuration.migration.flyway;
 
+import de.muenchen.dave.domain.elasticsearch.Hochrechnungsfaktor;
+import de.muenchen.dave.domain.elasticsearch.Knotenarm;
+import de.muenchen.dave.domain.elasticsearch.Laengsverkehr;
+import de.muenchen.dave.domain.elasticsearch.Querungsverkehr;
+import de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
+import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -276,7 +282,7 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
 
     private MapSqlParameterSource createZaehlungParameterSource(
             final Zaehlstelle zaehlstelle,
-            final de.muenchen.dave.domain.elasticsearch.Zaehlung source,
+            final Zaehlung source,
             final Connection connection) throws SQLException {
         final ZaehlungImport importObject = createImportObject(zaehlstelle, source);
         return new MapSqlParameterSource()
@@ -315,7 +321,7 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
                 .addValue("dienstleisterkennung", importObject.getDienstleisterkennung());
     }
 
-    private ZaehlungImport createImportObject(final Zaehlstelle zaehlstelle, final de.muenchen.dave.domain.elasticsearch.Zaehlung source) {
+    private ZaehlungImport createImportObject(final Zaehlstelle zaehlstelle, final Zaehlung source) {
         final var punkt = source.getPunkt();
         var target = ZaehlungImport.builder()
                 .id(UUID.fromString(source.getId()))
@@ -366,8 +372,8 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
     }
 
     private KnotenarmImport createImportObject(
-            final de.muenchen.dave.domain.elasticsearch.Zaehlung zaehlung,
-            final de.muenchen.dave.domain.elasticsearch.Knotenarm source) {
+            final Zaehlung zaehlung,
+            final Knotenarm source) {
         var target = KnotenarmImport.builder()
                 .id(UUID.randomUUID())
                 .createdTime(LocalDateTime.now())
@@ -381,8 +387,8 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
     }
 
     private LaengsverkehrImport createImportObject(
-            final de.muenchen.dave.domain.elasticsearch.Zaehlung zaehlung,
-            final de.muenchen.dave.domain.elasticsearch.Laengsverkehr source,
+            final Zaehlung zaehlung,
+            final Laengsverkehr source,
             final UUID hochrechnungsfaktorId) {
         return LaengsverkehrImport.builder()
                 .id(UUID.fromString(source.getId()))
@@ -397,8 +403,8 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
     }
 
     private QuerungsverkehrImport createImportObject(
-            final de.muenchen.dave.domain.elasticsearch.Zaehlung zaehlung,
-            final de.muenchen.dave.domain.elasticsearch.Querungsverkehr source,
+            final Zaehlung zaehlung,
+            final Querungsverkehr source,
             final UUID hochrechnungsfaktorId) {
         return QuerungsverkehrImport.builder()
                 .id(UUID.fromString(source.getId()))
@@ -412,8 +418,8 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
     }
 
     private VerkehrsbeziehungImport createImportObject(
-            final de.muenchen.dave.domain.elasticsearch.Zaehlung zaehlung,
-            final de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung source,
+            final Zaehlung zaehlung,
+            final Verkehrsbeziehung source,
             final UUID hochrechnungsfaktorId) {
         var target = VerkehrsbeziehungImport.builder()
                 .id(UUID.fromString(source.getId()))
@@ -432,7 +438,7 @@ public class V17__migrate_zaehlstellen_from_elasticsearch
     }
 
     private UUID findHochrechnungsfaktorId(
-            final de.muenchen.dave.domain.elasticsearch.Hochrechnungsfaktor source,
+            final Hochrechnungsfaktor source,
             final Map<String, UUID> hochrechnungsfaktoren,
             final NamedParameterJdbcTemplate jdbcTemplate) {
         if (source == null) {
