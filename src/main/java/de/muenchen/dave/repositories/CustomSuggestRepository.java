@@ -16,7 +16,7 @@ public interface CustomSuggestRepository extends JpaRepository<CustomSuggest, UU
             SELECT DISTINCT customSuggest.suggest
             FROM custom_suggest customSuggest
             WHERE customSuggest.name = 'suchwort'
-              AND LOWER(customSuggest.suggest) LIKE LOWER(CONCAT(:prefix, '%')) ESCAPE '!'
+              AND LOWER(customSuggest.suggest) LIKE LOWER(CONCAT(:prefix, '%'))
             ORDER BY customSuggest.suggest
             """)
     List<String> findSuggestionsStartingWith(@Param("prefix") String prefix, Pageable pageable);
