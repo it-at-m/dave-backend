@@ -6,6 +6,7 @@ import de.muenchen.dave.domain.elasticsearch.detektor.Messstelle;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -217,9 +218,9 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
         private String fahrzeugklasse;
         private String detektierteVerkehrsart;
         private String hersteller;
-        private java.time.LocalDate realisierungsdatum;
-        private java.time.LocalDate abbaudatum;
-        private java.time.LocalDate datumLetztePlausibleMessung;
+        private LocalDate realisierungsdatum;
+        private LocalDate abbaudatum;
+        private LocalDate datumLetztePlausibleMessung;
         private Integer stadtbezirkNummer;
         private Double latitude;
         private Double longitude;
@@ -259,7 +260,7 @@ public class V19__migrate_messstellen_from_elasticsearch extends BaseJavaMigrati
         private UUID messstelleId;
         private String fahrzeugklasse;
         private String intervall;
-        private java.time.LocalDate gueltigAb;
-        private java.time.LocalDate gueltigBis;
+        private LocalDate gueltigAb;
+        private LocalDate gueltigBis;
     }
 }
