@@ -276,12 +276,14 @@ class MessstelleReceiverMapperTests {
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "ACHT_PLUS_EINS, ZWEI_PLUS_EINS, ACHT_PLUS_EINS",
-            "ZWEI_PLUS_EINS, SUMME_KFZ, ZWEI_PLUS_EINS",
-            "SUMME_KFZ, RAD, SUMME_KFZ",
-            "RAD, UNBEKANNT, RAD"
-    })
+    @CsvSource(
+        {
+                "ACHT_PLUS_EINS, ZWEI_PLUS_EINS, ACHT_PLUS_EINS",
+                "ZWEI_PLUS_EINS, SUMME_KFZ, ZWEI_PLUS_EINS",
+                "SUMME_KFZ, RAD, SUMME_KFZ",
+                "RAD, UNBEKANNT, RAD"
+        }
+    )
     void testUpdateMessstelleUsesHighestFahrzeugklasse(
             final MessfaehigkeitDto.FahrzeugklasseEnum first,
             final MessfaehigkeitDto.FahrzeugklasseEnum second,
