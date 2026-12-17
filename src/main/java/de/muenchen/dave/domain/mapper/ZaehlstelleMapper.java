@@ -12,11 +12,11 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleVisumDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
-import de.muenchen.dave.services.SuchwoerterNeuUtil;
+import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.util.SuchwortUtil;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Set;
@@ -32,7 +32,7 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ZaehlstelleMapper {
 
-    BearbeiteZaehlstelleDTO bean2bearbeiteDto(ZaehlstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper);
+    BearbeiteZaehlstelleDTO bean2bearbeiteDto(ZaehlstelleEntity bean);
 
     @AfterMapping
     default void toBearbeiteZaehlstelleDTO(@MappingTarget BearbeiteZaehlstelleDTO dto, ZaehlstelleEntity bean) {
@@ -60,15 +60,15 @@ public interface ZaehlstelleMapper {
     @Mapping(target = "zaehlungen", ignore = true)
     LadeZaehlstelleVisumDTO bean2ladeVisumDto(ZaehlstelleEntity bean);
 
-    ZaehlstelleEntity bearbeiteDto2bean(BearbeiteZaehlstelleDTO dto, @Context StadtbezirkMapper stadtbezirkMapper);
+    ZaehlstelleEntity bearbeiteDto2bean(BearbeiteZaehlstelleDTO dto, @Context StadtbezirkService stadtbezirkService);
 
     @AfterMapping
-    default void toZaehlstelle(@MappingTarget ZaehlstelleEntity bean, BearbeiteZaehlstelleDTO dto, @Context StadtbezirkMapper stadtbezirkMapper) {
+    default void toZaehlstelle(@MappingTarget ZaehlstelleEntity bean, BearbeiteZaehlstelleDTO dto, @Context StadtbezirkService stadtbezirkService) {
 
         bean.setLatitude(dto.getLat());
         bean.setLongitude(dto.getLng());
 
-        bean.setStadtbezirk(stadtbezirkMapper.bezeichnungOf(bean.getStadtbezirkNummer()));
+        bean.setStadtbezirk(stadtbezirkService.getStadtbezirkName(bean.getStadtbezirkNummer()));
 
         // Suchworte setzen
         final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfZaehlstelle(bean);
@@ -128,14 +128,14 @@ public interface ZaehlstelleMapper {
         dto.setLetzteZaehlung(newestZaehlung != null ? newestZaehlung.getDatum() : null);
     }
 
-    LeseZaehlungDTO bean2LeseDto(Zaehlung bean);
+    LeseZaehlungDTO bean2LeseDto(ZaehlungEntity bean);
 
-    LadeZaehlungWithUnreadMessageDTO bean2LadeZaehlungWithUnreadMessageDTO(Zaehlung bean);
+    LadeZaehlungWithUnreadMessageDTO bean2LadeZaehlungWithUnreadMessageDTO(ZaehlungEntity bean);
 
     @AfterMapping
-    default void toLeseZaehlungDTO(@MappingTarget LeseZaehlungDTO dto, Zaehlung bean) {
-        dto.setLat(bean.getPunkt().getLat());
-        dto.setLng(bean.getPunkt().getLon());
+    default void toLeseZaehlungDTO(@MappingTarget LeseZaehlungDTO dto, ZaehlungEntity bean) {
+        dto.setLat(bean.getLatitude());
+        dto.setLng(bean.getLongitude());
     }
 
 }

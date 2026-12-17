@@ -460,8 +460,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.SUNNY);
         dto.setZaehlsituation("normal");
         dto.setLaengsverkehr(null);
         dto.setQuerungsverkehr(null);
@@ -499,8 +499,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("RAINY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.RAINY);
         dto.setZaehlsituation("changed");
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
@@ -561,8 +561,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.CLOUDY);
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
         ev.setId(bewegungsId);
@@ -614,8 +614,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         armDto.setFilename("neu.csv");
         final var dto = new ExternalZaehlungDTO();
         dto.setId(id);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.SUNNY);
         dto.setKnotenarme(List.of(armDto));
         when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
@@ -688,7 +688,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
+        dto.setZaehlart(Zaehlart.N);
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
         ev.setId(bewegungsId);

@@ -15,7 +15,6 @@ import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,7 +31,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Slf4j
 @RestController
 @RequestMapping("/generate-pdf")
-@RequiredArgsConstructor
 @PreAuthorize(
     "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).ANWENDER.name(), " +
             "T(de.muenchen.dave.security.AuthoritiesEnum).POWERUSER.name())"
@@ -47,6 +45,7 @@ public class GeneratePdfController {
     private static final String HTTP_HEADER_ATTACHMENT = "attachment";
     private static final String HTTP_HEADER_FILENAME = "davePdf.pdf";
     private static final String REQUEST_PART_DEPARTMENT = "department";
+    private static final String REQUEST_PART_ASSETS = "assets";
     private static final String REQUEST_PART_OPTIONS = "options";
     private static final String REQUEST_PART_MESSWERTE = "messswerte";
     private static final String REQUEST_PART_AUSWERTUNG = "auswertung";
@@ -59,6 +58,13 @@ public class GeneratePdfController {
 
     private final GeneratePdfService generatePdfService;
     private final ReportService reportService;
+
+    public GeneratePdfController(
+            final GeneratePdfService generatePdfService,
+            final ReportService reportService) {
+        this.generatePdfService = generatePdfService;
+        this.reportService = reportService;
+    }
 
     /**
      * Nimmt Daten aus dem Frontend entgegen und gibt eine PDF als byte[] zurück
@@ -159,14 +165,15 @@ public class GeneratePdfController {
     }
 
     /**
-     * Generiert einen PDF-Report aus den gelieferten Assets
+     * Generiert einen PDF-Report aus den als JSON-Array gelieferten Assets
      *
      * @param assetList Assets für den Report
      * @param department Organisationseinheit des Benutzers
      * @return PDF-Datei
      */
-    @PostMapping(value = "/report")
-    public ResponseEntity<byte[]> generatePdfReport(@RequestPart(value = "assets") @NotNull final List<BaseAsset> assetList,
+    @PostMapping(value = "/report", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> generatePdfReport(
+            @RequestPart(value = REQUEST_PART_ASSETS) @NotNull final List<BaseAsset> assetList,
             @RequestPart(value = REQUEST_PART_DEPARTMENT) @NotEmpty final String department) {
         try {
             final byte[] pdf;
@@ -188,7 +195,7 @@ public class GeneratePdfController {
      * @param department Organisationseinheit des Benutzers
      * @return PDF-Datei als byte[]
      */
-    @PostMapping(value = "/auswertung")
+    @PostMapping(value = "/auswertung", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> generatePdfAuswertung(
             @RequestPart(value = REQUEST_PART_DEPARTMENT) @NotEmpty final String department,
             @Valid @RequestPart(value = REQUEST_PART_OPTIONS) @NotNull final MessstelleAuswertungOptionsDTO options,

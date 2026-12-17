@@ -57,7 +57,7 @@ public class ZaehlungMapperTests {
         zaehlstelle.setLongitude(11.0);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         final var zurueckgelesen = new ZaehlstelleMapperImpl()
-                .bean2bearbeiteDto(zaehlstelle, null).getZaehlungen().getFirst().getPkwEinheit();
+                .bean2bearbeiteDto(zaehlstelle).getZaehlungen().getFirst().getPkwEinheit();
 
         assertEquals(pkwEinheit, zurueckgelesen);
         assertNotSame(pkwEinheit, zurueckgelesen);

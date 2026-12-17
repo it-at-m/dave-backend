@@ -9,6 +9,7 @@ import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,9 @@ class ExternalZaehlungKoordinatenTest {
     private final ZaehlstelleMapper mapper = Mappers.getMapper(ZaehlstelleMapper.class);
     private final ZaehlstelleIndexService service = new ZaehlstelleIndexService(
             null, mapper, null, null, repository, null, null, null, null, null, null);
+
+    ExternalZaehlungKoordinatenTest() throws BrokenInfrastructureException {
+    }
 
     @Test
     void uebernimmtDieKoordinatenDerZaehlstelleInDieGefilterteZaehlung() throws Exception {

@@ -76,12 +76,16 @@ class ExternalZaehlungPersistierungsServiceSpringTest {
                 ZaehlungRandomFactory.getOne(),
                 ZaehlungRandomFactory.getOne(),
                 ZaehlungRandomFactory.getOne(),
+                ZaehlungRandomFactory.getOne(),
                 ZaehlungRandomFactory.getOne()));
         zst.getZaehlungen().get(0).setStatus(Status.INSTRUCTED);
         zst.getZaehlungen().get(1).setStatus(Status.ACCOMPLISHED);
         zst.getZaehlungen().get(2).setStatus(Status.CREATED);
         zst.getZaehlungen().get(3).setStatus(Status.ACTIVE);
         zst.getZaehlungen().get(4).setStatus(Status.INACTIVE);
+        zst.getZaehlungen().get(5).setStatus(Status.INSTRUCTED);
+        zst.getZaehlungen().get(5).setDienstleisterkennung("anderer-dienstleister");
+        final var fremdeZaehlungId = zst.getZaehlungen().get(5).getId();
         indexResult.add(zst);
 
         zst = ZaehlstelleRandomFactory.getOne();
@@ -103,9 +107,14 @@ class ExternalZaehlungPersistierungsServiceSpringTest {
         final List<ExternalZaehlungDTO> zaehlungenForExternal = this.externalZaehlungPersistierungsService
                 .getZaehlungenForExternal(zst.getZaehlungen().getFirst().getDienstleisterkennung(), false);
         assertThat(zaehlungenForExternal.size(), is(3));
-        assertThat(zaehlungenForExternal.get(0).getStatus(), is(Status.INSTRUCTED.name()));
-        assertThat(zaehlungenForExternal.get(1).getStatus(), is(Status.CORRECTION.name()));
-        assertThat(zaehlungenForExternal.get(2).getStatus(), is(Status.COUNTING.name()));
+        assertThat(zaehlungenForExternal.get(0).getStatus(), is(Status.INSTRUCTED));
+        assertThat(zaehlungenForExternal.get(1).getStatus(), is(Status.CORRECTION));
+        assertThat(zaehlungenForExternal.get(2).getStatus(), is(Status.COUNTING));
+
+        final List<ExternalZaehlungDTO> zaehlungenForFachadmin = this.externalZaehlungPersistierungsService
+                .getZaehlungenForExternal(zst.getZaehlungen().get(0).getDienstleisterkennung(), true);
+        assertThat(zaehlungenForFachadmin.size(), is(4));
+        assertThat(zaehlungenForFachadmin.get(1).getId(), is(fremdeZaehlungId));
     }
 
 }

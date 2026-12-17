@@ -2,7 +2,6 @@ package de.muenchen.dave.services.messstelle;
 
 import de.muenchen.dave.configuration.LogExecutionTime;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapper;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
@@ -12,6 +11,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
+import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.services.email.EmailSendService;
 import de.muenchen.dave.services.lageplan.LageplanService;
 import java.util.List;
@@ -49,7 +49,7 @@ public class MessstelleReceiver {
 
     private final MessstelleIndexService messstelleIndexService;
     private final CustomSuggestService customSuggestService;
-    private final StadtbezirkMapper stadtbezirkMapper;
+    private final StadtbezirkService stadtbezirkService;
     private final LageplanService lageplanService;
     private final EmailSendService emailSendService;
     private final SanitizationService sanitizationService;
@@ -108,7 +108,7 @@ public class MessstelleReceiver {
      */
     protected void createMessstelle(final MessstelleDto dto) {
         log.info("#createMessstelleCron");
-        MessstelleEntity newMessstelle = messstelleReceiverMapper.createMessstelle(dto, stadtbezirkMapper);
+        MessstelleEntity newMessstelle = messstelleReceiverMapper.createMessstelle(dto, stadtbezirkService);
         sanitizationService.sanitizeMessstelle(newMessstelle);
         customSuggestService.createSuggestionsForMessstelle(newMessstelle);
         newMessstelle = messstelleIndexService.saveMessstelleWithDetectors(newMessstelle);
@@ -132,7 +132,7 @@ public class MessstelleReceiver {
     protected void updateMessstelle(final MessstelleEntity existingMessstelle, final MessstelleDto dto) {
         log.info("#updateMessstelleCron");
         final var statusMessstelleAlt = existingMessstelle.getStatus();
-        final MessstelleEntity toSave = messstelleReceiverMapper.updateMessstelle(existingMessstelle, dto, stadtbezirkMapper);
+        final MessstelleEntity toSave = messstelleReceiverMapper.updateMessstelle(existingMessstelle, dto, stadtbezirkService);
         try {
             toSave.setLageplanVorhanden(lageplanService.lageplanVorhanden(toSave.getMstId()));
         } catch (final Exception exception) {
@@ -170,7 +170,7 @@ public class MessstelleReceiver {
                 final AtomicBoolean messquerschnittDtoDoesNotExist = new AtomicBoolean(true);
                 messquerschnitte.forEach(messquerschnitt -> {
                     if (messquerschnitt.getMqId().equalsIgnoreCase(messquerschnittDto.getMqId())) {
-                        messstelleReceiverMapper.updateMessquerschnitt(messquerschnitt, messquerschnittDto, stadtbezirkMapper);
+                        messstelleReceiverMapper.updateMessquerschnitt(messquerschnitt, messquerschnittDto, stadtbezirkService);
                         messquerschnittDtoDoesNotExist.set(false);
                     }
                 });

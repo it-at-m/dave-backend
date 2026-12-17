@@ -16,8 +16,10 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
+import de.muenchen.dave.services.StadtbezirkService;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,8 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 
 @Slf4j
@@ -44,8 +48,8 @@ class MessstelleReceiverMapperTests {
     void testCreateMessstelle() {
         final MessstelleDto dto = MessstelleRandomFactory.getMessstelleDto();
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
         final MessstelleEntity expected = new MessstelleEntity();
         expected.setMstId(dto.getMstId());
         expected.setName(dto.getName());
@@ -88,7 +92,7 @@ class MessstelleReceiverMapperTests {
             expected.setFahrzeugklasse(Fahrzeugklasse.RAD);
         }
 
-        final MessstelleEntity messstelle = this.mapper.createMessstelle(dto, stadtbezirkMapper);
+        final MessstelleEntity messstelle = this.mapper.createMessstelle(dto, stadtbezirkService);
         Assertions.assertThat(messstelle)
                 .isNotNull()
                 .usingRecursiveComparison()
@@ -128,6 +132,64 @@ class MessstelleReceiverMapperTests {
     }
 
     @Test
+    void testUpdateMessquerschnittPreservesExistingCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        existing.setLatitude(48.1);
+        existing.setLongitude(11.5);
+        existing.setStandort("Alter Standort");
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+        dto.setStrassenname("Neue Straße");
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.1);
+        Assertions.assertThat(actual.getLongitude()).isEqualTo(11.5);
+        Assertions.assertThat(actual.getStandort()).isEqualTo("Alter Standort");
+        Assertions.assertThat(actual.getStrassenname()).isEqualTo("Neue Straße");
+    }
+
+    @Test
+    void testUpdateMessquerschnittFillsMissingCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.2);
+        Assertions.assertThat(actual.getLongitude()).isEqualTo(11.6);
+    }
+
+    @Test
+    void testUpdateMessquerschnittDoesNotReplacePartialCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        existing.setLatitude(48.1);
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+        dto.setLongitude(11.6);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isEqualTo(48.1);
+        Assertions.assertThat(actual.getLongitude()).isNull();
+    }
+
+    @Test
+    void testUpdateMessquerschnittDoesNotCopyPartialDtoCoordinates() {
+        final MessquerschnittEntity existing = new MessquerschnittEntity();
+        final MessquerschnittDto dto = new MessquerschnittDto();
+        dto.setLatitude(48.2);
+
+        final MessquerschnittEntity actual = mapper.updateMessquerschnitt(existing, dto, null);
+
+        Assertions.assertThat(actual.getLatitude()).isNull();
+        Assertions.assertThat(actual.getLongitude()).isNull();
+    }
+
+    @Test
     void testUpdateMessstelle() {
         final MessstelleEntity bean = MessstelleRandomFactory.getMessstelle();
 
@@ -143,7 +205,7 @@ class MessstelleReceiverMapperTests {
         expected.setRealisierungsdatum(updatedData.getRealisierungsdatum());
         expected.setAbbaudatum(updatedData.getAbbaudatum());
         expected.setHersteller(updatedData.getHersteller());
-        expected.setFahrzeugklasse(new FahrzeugklassenMapperImpl().map(updatedData.getFahrzeugklasse()));
+        expected.setFahrzeugklasse(bean.getFahrzeugklasse());
         expected.setDetektierteVerkehrsart(new VerkehrsartMapperImpl().map(updatedData.getDetektierteVerkehrsart()));
         expected.setSuchwoerter(new ArrayList<>());
         expected.getSuchwoerter().addAll(bean.getCustomSuchwoerter());
@@ -183,9 +245,9 @@ class MessstelleReceiverMapperTests {
             expected.setFahrzeugklasse(Fahrzeugklasse.RAD);
         }
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
-        final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+        final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
         Assertions.assertThat(actual)
                 .isNotNull()
                 .usingRecursiveComparison()
@@ -202,10 +264,10 @@ class MessstelleReceiverMapperTests {
         updatedData.getMessfaehigkeiten()
                 .forEach(messfaehigkeit -> messfaehigkeit.setFahrzeugklasse(MessfaehigkeitDto.FahrzeugklasseEnum.UNBEKANNT));
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
 
-        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
+        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
 
         Assertions.assertThat(actual.getFahrzeugklasse()).isEqualTo(Fahrzeugklasse.ACHT_PLUS_EINS);
         Assertions.assertThat(actual.getMessfaehigkeiten())
@@ -213,13 +275,43 @@ class MessstelleReceiverMapperTests {
                 .containsOnlyNulls();
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        {
+                "ACHT_PLUS_EINS, ZWEI_PLUS_EINS, ACHT_PLUS_EINS",
+                "ZWEI_PLUS_EINS, SUMME_KFZ, ZWEI_PLUS_EINS",
+                "SUMME_KFZ, RAD, SUMME_KFZ",
+                "RAD, UNBEKANNT, RAD"
+        }
+    )
+    void testUpdateMessstelleUsesHighestFahrzeugklasse(
+            final MessfaehigkeitDto.FahrzeugklasseEnum first,
+            final MessfaehigkeitDto.FahrzeugklasseEnum second,
+            final Fahrzeugklasse expected) {
+        final MessstelleEntity bean = MessstelleRandomFactory.getMessstelle();
+        bean.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
+        final MessstelleDto updatedData = MessstelleRandomFactory.getMessstelleDto();
+        updatedData.setFahrzeugklasse(MessstelleDto.FahrzeugklasseEnum.UNBEKANNT);
+        final MessfaehigkeitDto firstMessfaehigkeit = new MessfaehigkeitDto();
+        firstMessfaehigkeit.setFahrzeugklasse(first);
+        final MessfaehigkeitDto secondMessfaehigkeit = new MessfaehigkeitDto();
+        secondMessfaehigkeit.setFahrzeugklasse(second);
+        updatedData.setMessfaehigkeiten(List.of(firstMessfaehigkeit, secondMessfaehigkeit));
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+
+        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
+
+        Assertions.assertThat(actual.getFahrzeugklasse()).isEqualTo(expected);
+    }
+
     @Test
     void statusMapping() {
         final MessstelleDto messstelleDto = MessstelleRandomFactory.getMessstelleDto();
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
         messstelleDto.setStatus(MessstelleDto.StatusEnum.IN_BESTAND);
-        final MessstelleEntity messstelle = mapper.createMessstelle(messstelleDto, stadtbezirkMapper);
+        final MessstelleEntity messstelle = mapper.createMessstelle(messstelleDto, stadtbezirkService);
         Assertions.assertThat(messstelle.getStatus()).isEqualTo(MessstelleStatus.IN_BESTAND);
     }
 }

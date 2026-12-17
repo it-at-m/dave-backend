@@ -5,7 +5,6 @@ import de.muenchen.dave.domain.UnauffaelligerTag;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.mapper.FahrzeugklassenMapper;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.VerkehrsartMapper;
 import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
@@ -14,6 +13,7 @@ import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
 import de.muenchen.dave.geodateneai.gen.model.UnauffaelligerTagDto;
+import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +39,7 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
     @Mapping(target = "suchwoerterNeu", ignore = true)
-    MessstelleEntity createMessstelle(MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
+    MessstelleEntity createMessstelle(MessstelleDto dto, @Context StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
@@ -52,8 +52,7 @@ public interface MessstelleReceiverMapper {
     List<MessfaehigkeitEntity> createMessfaehigkeit(List<MessfaehigkeitDto> dto);
 
     @AfterMapping
-    default void dto2EntityAfterMapping(@MappingTarget MessstelleEntity bean, MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper) {
-
+    default void dto2EntityAfterMapping(@MappingTarget MessstelleEntity bean, MessstelleDto dto, @Context StadtbezirkService stadtbezirkService) {
         if (bean.getId() == null) {
             bean.setId(UUID.randomUUID());
         }
@@ -84,7 +83,7 @@ public interface MessstelleReceiverMapper {
         }
 
         // Suchworte setzen
-        final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfMessstelle(bean, stadtbezirkMapper);
+        final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfMessstelle(bean, stadtbezirkService);
 
         bean.setSuchwoerter(new ArrayList<>());
         if (CollectionUtils.isNotEmpty(generatedSuchwoerter)) {
@@ -98,7 +97,6 @@ public interface MessstelleReceiverMapper {
         if (CollectionUtils.isEmpty(bean.getMessquerschnitte())) {
             bean.setMessquerschnitte(new ArrayList<>());
         }
-
     }
 
     @AfterMapping
@@ -126,14 +124,14 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
     @Mapping(target = "suchwoerterNeu", ignore = true)
-    MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity existing, MessstelleDto dto, @Context StadtbezirkMapper stadtbezirkMapper);
+    MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity existing, MessstelleDto dto, @Context StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "standort", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
     MessquerschnittEntity updateMessquerschnitt(@MappingTarget MessquerschnittEntity existing, MessquerschnittDto dto,
-            @Context StadtbezirkMapper stadtbezirkMapper);
+            @Context StadtbezirkService stadtbezirkService);
 
     default ZaehldatenIntervall map(final MessfaehigkeitDto.IntervallEnum intervall) {
         final ZaehldatenIntervall mappingTarget;

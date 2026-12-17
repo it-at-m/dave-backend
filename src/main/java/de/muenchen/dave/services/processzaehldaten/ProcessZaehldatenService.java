@@ -8,6 +8,8 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenHeatmapDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenZeitreiheDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
+import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
@@ -26,6 +28,8 @@ import org.springframework.stereotype.Service;
 public class ProcessZaehldatenService {
 
     private final LadeZaehldatenService ladeZaehldatenService;
+
+    private final ZaehlungMapper zaehlungMapper;
 
     private final ProcessZaehldatenSteplineService processZaehldatenSteplineService;
 
@@ -104,9 +108,15 @@ public class ProcessZaehldatenService {
     public LadeZaehldatenTableDTO ladeZaehlungskenngroessen(final ZaehlungEntity zaehlung) throws DataNotFoundException {
         log.debug("Lade Zaehlungskenngroessen");
 
-        final LadeZaehldatenTableDTO zaehldatenFuerZaehlungskenngroessen = ladeZaehldatenService.ladeZaehldaten(
-                zaehlung.getId(),
-                ZaehldatenProcessingUtil.createHardcodedOptions(zaehlung));
+        final OptionsDTO options = ZaehldatenProcessingUtil.createHardcodedOptions(zaehlung);
+        if (Zaehlart.QJS.equals(zaehlung.getZaehlart())) {
+            options.setChosenVerkehrsbeziehungen(zaehlungMapper.mapVerkehrsbeziehungen(zaehlung.getVerkehrsbeziehungen()));
+        } else if (Zaehlart.FJS.equals(zaehlung.getZaehlart())) {
+            options.setChosenLaengsverkehre(zaehlungMapper.mapLaengsverkehre(zaehlung.getLaengsverkehre()));
+        } else if (Zaehlart.QU.equals(zaehlung.getZaehlart())) {
+            options.setChosenQuerungsverkehre(zaehlungMapper.mapQuerungsverkehre(zaehlung.getQuerungsverkehre()));
+        }
+        final LadeZaehldatenTableDTO zaehldatenFuerZaehlungskenngroessen = ladeZaehldatenService.ladeZaehldaten(zaehlung.getId(), options);
 
         // Entfernen der Intervalle aus den Zähldaten
         final List<LadeZaehldatumDTO> zaehldatenWithoutIntervals = zaehldatenFuerZaehlungskenngroessen

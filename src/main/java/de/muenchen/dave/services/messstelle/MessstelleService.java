@@ -7,13 +7,13 @@ import de.muenchen.dave.domain.dtos.messstelle.ReadMessfaehigkeitDTO;
 import de.muenchen.dave.domain.dtos.messstelle.ReadMessstelleInfoDTO;
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDTO;
 import de.muenchen.dave.domain.enums.Verkehrsart;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
+import de.muenchen.dave.services.StadtbezirkService;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -39,7 +39,7 @@ public class MessstelleService {
     private final MessstelleIndexService messstelleIndexService;
     private final CustomSuggestService customSuggestService;
     private final MessstelleMapper messstelleMapper;
-    private final StadtbezirkMapper stadtbezirkMapper;
+    private final StadtbezirkService stadtbezirkService;
     private final SanitizationService sanitizationService;
 
     public MessstelleEntity getMessstelle(final String messstelleId) {
@@ -52,12 +52,12 @@ public class MessstelleService {
 
     public ReadMessstelleInfoDTO readMessstelleInfo(final String messstelleId) {
         final var messstelle = messstelleIndexService.findByIdOrThrowException(messstelleId);
-        return messstelleMapper.bean2readDto(messstelle, stadtbezirkMapper);
+        return messstelleMapper.bean2readDto(messstelle);
     }
 
     public ReadMessstelleInfoDTO readMessstelleInfoByMstId(final String mstId) {
         final MessstelleEntity byIdOrThrowException = messstelleIndexService.findByMstIdOrThrowException(mstId);
-        return messstelleMapper.bean2readDto(byIdOrThrowException, stadtbezirkMapper);
+        return messstelleMapper.bean2readDto(byIdOrThrowException);
     }
 
     public EditMessstelleDTO getMessstelleToEdit(final String messstelleId) {
@@ -72,13 +72,13 @@ public class MessstelleService {
                         .stream()
                         .sorted(Comparator.comparing(MessquerschnittEntity::getMqId))
                         .collect(Collectors.toList()));
-        return messstelleMapper.bean2editDto(messstelle, stadtbezirkMapper);
+        return messstelleMapper.bean2editDto(messstelle);
     }
 
     @Transactional
     public BackendIdDTO updateMessstelle(final EditMessstelleDTO dto) {
         final MessstelleEntity actualMessstelle = messstelleIndexService.findByIdOrThrowException(dto.getId());
-        final MessstelleEntity aktualisiert = messstelleMapper.updateMessstelle(actualMessstelle, dto, stadtbezirkMapper);
+        final MessstelleEntity aktualisiert = messstelleMapper.updateMessstelle(actualMessstelle, dto, stadtbezirkService);
         sanitizationService.sanitizeMessstelle(aktualisiert);
         customSuggestService.updateSuggestionsForMessstelle(aktualisiert);
         final MessstelleEntity messstelle = messstelleIndexService.saveMessstelle(aktualisiert);
@@ -89,7 +89,7 @@ public class MessstelleService {
 
     public List<MessstelleOverviewDTO> getAllMessstellenForOverview() {
         final List<MessstelleEntity> messstellen = messstelleIndexService.findAllMessstellen();
-        return messstelleMapper.bean2overviewDto(messstellen, stadtbezirkMapper);
+        return messstelleMapper.bean2overviewDto(messstellen);
     }
 
     public Set<String> getMessquerschnittIdsByMessstelleId(final String messstelleId) {

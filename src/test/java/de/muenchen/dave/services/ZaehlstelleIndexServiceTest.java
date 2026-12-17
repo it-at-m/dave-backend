@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.is;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,9 @@ public class ZaehlstelleIndexServiceTest {
             null,
             null,
             null);
+
+    public ZaehlstelleIndexServiceTest() throws BrokenInfrastructureException {
+    }
 
     @Test
     public void testUpdateZaehlstelleWithZaehlung() {

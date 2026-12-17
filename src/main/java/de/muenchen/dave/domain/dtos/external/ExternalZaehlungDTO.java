@@ -4,6 +4,11 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import de.muenchen.dave.configuration.json.EmptyListSerializer;
 import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.enums.Fahrzeug;
+import de.muenchen.dave.domain.enums.Quelle;
+import de.muenchen.dave.domain.enums.Status;
+import de.muenchen.dave.domain.enums.Wetter;
+import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.enums.Zaehldauer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +22,7 @@ public class ExternalZaehlungDTO {
 
     LocalDate datum;
 
-    String zaehlart;
+    Zaehlart zaehlart;
 
     /*
      * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
@@ -45,13 +50,13 @@ public class ExternalZaehlungDTO {
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     int zaehlIntervall;
 
-    String wetter;
+    Wetter wetter;
 
-    String status;
+    Status status;
 
-    String quelle;
+    Quelle quelle;
 
-    String zaehldauer;
+    Zaehldauer zaehldauer;
 
     String kommentar;
 
@@ -69,7 +74,7 @@ public class ExternalZaehlungDTO {
     // Zählstelle
     String zaehlstelleNummer;
 
-    String zaehlstelleStadtbezirk;
+    Integer zaehlstelleStadtbezirkNummer;
 
     /*
      * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen

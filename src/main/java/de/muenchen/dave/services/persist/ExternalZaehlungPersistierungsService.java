@@ -13,7 +13,6 @@ import de.muenchen.dave.domain.dtos.external.ExternalQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
-import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
@@ -82,8 +81,8 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
                 aktualisiereKnotenarmDateinamen(zaehlung, zaehlungDto.getKnotenarme());
                 // Datum, Zählart, Wetter, Zaehlsituation und ZaehlsituationErweitert koennen vom Dienstleister berarbeitet werden.
                 zaehlung.setDatum(zaehlungDto.getDatum());
-                zaehlung.setZaehlart(Zaehlart.valueOf(zaehlungDto.getZaehlart()));
-                zaehlung.setWetter(Wetter.valueOf(zaehlungDto.getWetter()));
+                zaehlung.setZaehlart(zaehlungDto.getZaehlart());
+                zaehlung.setWetter(zaehlungDto.getWetter());
                 zaehlung.setZaehlsituation(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituation()));
                 zaehlung.setZaehlsituationErweitert(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituationErweitert()));
 
