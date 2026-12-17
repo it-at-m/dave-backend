@@ -14,6 +14,7 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
 import de.muenchen.dave.domain.enums.Participant;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
@@ -435,8 +436,8 @@ public class ZaehlstelleIndexService {
         // Die Zeitauswahl wird hier in die Zählungen geschrieben
         leseZaehlstelleDTO.getZaehlungen().forEach(leseZaehlungDTO -> leseZaehlungDTO.setZeitauswahl(
                 this.zeitauswahlService.determinePossibleZeitauswahl(
-                        leseZaehlungDTO.getZaehldauer(),
-                        leseZaehlungDTO.getId())));
+                        Zaehldauer.valueOf(leseZaehlungDTO.getZaehldauer()),
+                        UUID.fromString(leseZaehlungDTO.getId()))));
         return leseZaehlstelleDTO;
     }
 
