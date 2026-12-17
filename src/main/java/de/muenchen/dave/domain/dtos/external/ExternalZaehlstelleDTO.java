@@ -12,7 +12,7 @@ public class ExternalZaehlstelleDTO {
 
     String nummer;
 
-    String stadtbezirk;
+    Integer stadtbezirkNummer;
 
     /*
      * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen

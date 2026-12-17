@@ -11,7 +11,7 @@ import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessquerschnittAuswert
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
+import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
@@ -30,28 +30,29 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
+import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface MessstelleMapper {
 
     DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
-    ReadMessstelleInfoDTO bean2readDto(MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper);
+    ReadMessstelleInfoDTO bean2readDto(MessstelleEntity bean);
 
     @AfterMapping
-    default void bean2readDtoAfterMapping(@MappingTarget ReadMessstelleInfoDTO dto, MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper) {
+    default void bean2readDtoAfterMapping(@MappingTarget ReadMessstelleInfoDTO dto, MessstelleEntity bean) {
         dto.setLatitude(bean.getLatitude());
         dto.setLongitude(bean.getLongitude());
-        dto.setStadtbezirk(stadtbezirkMapper.bezeichnungOf(bean.getStadtbezirkNummer()));
+        dto.setStadtbezirkNummer(bean.getStadtbezirkNummer());
     }
 
-    EditMessstelleDTO bean2editDto(MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper);
+    EditMessstelleDTO bean2editDto(MessstelleEntity bean);
 
     @AfterMapping
-    default void bean2editDtoAfterMapping(@MappingTarget EditMessstelleDTO dto, MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper) {
+    default void bean2editDtoAfterMapping(@MappingTarget EditMessstelleDTO dto, MessstelleEntity bean) {
         dto.setLatitude(bean.getLatitude());
         dto.setLongitude(bean.getLongitude());
-        dto.setStadtbezirk(stadtbezirkMapper.bezeichnungOf(bean.getStadtbezirkNummer()));
+        dto.setStadtbezirkNummer(bean.getStadtbezirkNummer());
     }
 
     @Mapping(target = "id", ignore = true)
@@ -69,20 +70,20 @@ public interface MessstelleMapper {
     @Mapping(target = "messquerschnitte", ignore = true)
     @Mapping(target = "messfaehigkeiten", ignore = true)
     @Mapping(target = "lageplanVorhanden", ignore = true)
-    MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity actual, EditMessstelleDTO dto, @Context StadtbezirkMapper stadtbezirkMapper);
+    MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity actual, EditMessstelleDTO dto, @Context StadtbezirkService stadtbezirkService);
 
     default void updateMessquerschnitt(MessquerschnittEntity actual, EditMessquerschnittDTO dto) {
         actual.setStandort(dto.getStandort());
     }
 
     @AfterMapping
-    default void updateMessstelleAfterMapping(@MappingTarget MessstelleEntity actual, EditMessstelleDTO dto, @Context StadtbezirkMapper stadtbezirkMapper) {
+    default void updateMessstelleAfterMapping(@MappingTarget MessstelleEntity actual, EditMessstelleDTO dto, @Context StadtbezirkService stadtbezirkService) {
         if (!MessstelleStatus.IN_PLANUNG.equals(actual.getStatus())) {
             actual.setGeprueft(true);
         }
 
         // Suchworte setzen
-        final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfMessstelle(actual, stadtbezirkMapper);
+        final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfMessstelle(actual, stadtbezirkService);
 
         actual.setSuchwoerter(new ArrayList<>());
         if (CollectionUtils.isNotEmpty(generatedSuchwoerter)) {
@@ -130,14 +131,14 @@ public interface MessstelleMapper {
         dto.setText(bean.getMstId() + StringUtils.SPACE + bean.getName());
     }
 
-    MessstelleOverviewDTO bean2overviewDto(MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper);
+    MessstelleOverviewDTO bean2overviewDto(MessstelleEntity bean);
 
-    List<MessstelleOverviewDTO> bean2overviewDto(List<MessstelleEntity> bean, @Context StadtbezirkMapper stadtbezirkMapper);
+    List<MessstelleOverviewDTO> bean2overviewDto(List<MessstelleEntity> bean);
 
     @AfterMapping
-    default void bean2overviewDtoAftermapping(@MappingTarget MessstelleOverviewDTO dto, MessstelleEntity bean, @Context StadtbezirkMapper stadtbezirkMapper) {
+    default void bean2overviewDtoAftermapping(@MappingTarget MessstelleOverviewDTO dto, MessstelleEntity bean) {
         dto.setStadtbezirkNummer(String.valueOf(bean.getStadtbezirkNummer()));
-        dto.setStadtbezirk(stadtbezirkMapper.bezeichnungOf(bean.getStadtbezirkNummer()));
+        dto.setStadtbezirkNummer(String.valueOf(bean.getStadtbezirkNummer()));
     }
 
     List<MessstelleAuswertungDTO> bean2auswertungDto(List<MessstelleEntity> bean);

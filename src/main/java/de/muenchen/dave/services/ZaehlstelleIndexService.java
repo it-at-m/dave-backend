@@ -14,7 +14,6 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
 import de.muenchen.dave.domain.enums.Participant;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
@@ -56,7 +55,7 @@ public class ZaehlstelleIndexService {
     private final ZaehlstelleMapper zaehlstelleMapper;
     private final ZeitauswahlService zeitauswahlService;
     private final ChatMessageService messageService;
-    private final StadtbezirkMapper stadtbezirkMapper;
+    private final StadtbezirkService stadtbezirkService;
     private final SanitizationService sanitizationService;
     private final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService;
     private final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService;
@@ -69,17 +68,19 @@ public class ZaehlstelleIndexService {
             final ZaehlstellenRepository zaehlstelleIndex,
             // @Lazy prevents circular dependency
             @Lazy final ChatMessageService messageService,
-            final StadtbezirkMapper stadtbezirkMapper,
+            final StadtbezirkService stadtbezirkService,
             final SanitizationService sanitizationService,
             final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
-            final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService, EntityManager entityManager) {
+            final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
+            final EntityManager entityManager ) throws BrokenInfrastructureException {
+
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;
         this.customSuggestService = customSuggestService;
         this.zaehlungMapper = zaehlungMapper;
         this.zaehlstelleIndex = zaehlstelleIndex;
         this.messageService = messageService;
-        this.stadtbezirkMapper = stadtbezirkMapper;
+        this.stadtbezirkService = stadtbezirkService;
         this.sanitizationService = sanitizationService;
         this.bewegungsbeziehungSynchronisierungsService = bewegungsbeziehungSynchronisierungsService;
         this.knotenarmSynchronisierungsService = knotenarmSynchronisierungsService;
@@ -133,7 +134,7 @@ public class ZaehlstelleIndexService {
     @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public UUID erstelleZaehlstelle(final BearbeiteZaehlstelleDTO zdto) throws BrokenInfrastructureException {
 
-        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkMapper);
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
         zaehlstelle.setId(UUID.randomUUID());
         zaehlstelle.setZaehlungen(new ArrayList<>());
         customSuggestService.createSuggestionsForZaehlstelle(zaehlstelle);
@@ -157,7 +158,7 @@ public class ZaehlstelleIndexService {
             throws BrokenInfrastructureException, DataNotFoundException {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
         if (zsto.isPresent()) {
-            final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkMapper);
+            final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
             // ID muss erhalten bleiben
             zaehlstelle.setId(zaehlstelleId);
             // Die Zählungen müssen erhalten bleiben
@@ -440,7 +441,7 @@ public class ZaehlstelleIndexService {
     }
 
     public BearbeiteZaehlstelleDTO readEditZaehlstelleDTO(final String zaehlstelleId) throws DataNotFoundException {
-        return this.zaehlstelleMapper.bean2bearbeiteDto(this.getZaehlstelle(zaehlstelleId), stadtbezirkMapper);
+        return this.zaehlstelleMapper.bean2bearbeiteDto(this.getZaehlstelle(zaehlstelleId));
     }
 
     /**
@@ -525,9 +526,9 @@ public class ZaehlstelleIndexService {
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             zaehlung.setZaehlstelleNummer(zaehlstelle.getNummer());
                         }
-                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
-                            zaehlung.setZaehlstelleStadtbezirk(zaehlstelle.getStadtbezirk());
-                        }
+//                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
+//                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirk());
+//                        }
                         zaehlung.setZaehlstellePunkt(externalZaehlstelle.getPunkt());
                         zaehlungen.add(zaehlung);
                     }
@@ -590,8 +591,8 @@ public class ZaehlstelleIndexService {
                         if (zaehlstelle.getId() != null) {
                             openZaehlungDTO.setZaehlstellenId(zaehlstelle.getId().toString());
                         }
-                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
-                            openZaehlungDTO.setStadtbezirk(zaehlstelle.getStadtbezirk());
+                        if (zaehlstelle.getStadtbezirkNummer() != null) {
+                            openZaehlungDTO.setStadtbezirkNummer(zaehlstelle.getStadtbezirkNummer());
                         }
                         zaehlungen.add(openZaehlungDTO);
                     }

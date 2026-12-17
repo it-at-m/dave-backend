@@ -18,6 +18,7 @@ import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.ZaehlstelleRandomFactory;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.services.StadtbezirkService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,9 +37,9 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testBearbeiteDto2bean() {
         BearbeiteZaehlstelleDTO dto = BearbeiteZaehlstelleDTORandomFactory.getOne();
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        Mockito.when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
-        ZaehlstelleEntity bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkMapper);
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        Mockito.when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+        ZaehlstelleEntity bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkService);
 
         final Set<String> stadtbezirke = new HashSet<>(Splitter.on("-").omitEmptyStrings().trimResults().splitToList(bean.getStadtbezirk()));
         final List<String> expected = new ArrayList<>(dto.getCustomSuchwoerter());
@@ -54,7 +55,7 @@ public class ZaehlstelleMapperTests {
         assertThat(bean, hasProperty("longitude", equalTo(dto.getPunkt().getLon())));
 
         dto.setPunkt(null);
-        bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkMapper);
+        bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkService);
         var punkt = new GeoPointDTOAdapter(dto.getLat(), dto.getLng());
         assertThat(bean, hasProperty("latitude", equalTo(punkt.getLat())));
         assertThat(bean, hasProperty("longitude", equalTo(punkt.getLon())));
@@ -67,10 +68,8 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testBean2BearbeiteDto() {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        Mockito.when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
 
-        final BearbeiteZaehlstelleDTO dto = this.mapper.bean2bearbeiteDto(bean, stadtbezirkMapper);
+        final BearbeiteZaehlstelleDTO dto = this.mapper.bean2bearbeiteDto(bean);
 
         assertThat(dto, hasProperty("nummer", equalTo(bean.getNummer())));
         assertThat(dto, hasProperty("stadtbezirkNummer", equalTo(bean.getStadtbezirkNummer())));
@@ -88,7 +87,7 @@ public class ZaehlstelleMapperTests {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
         SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
         assertThat(dto, hasProperty("text", equalTo(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk())));
     }
 
@@ -98,7 +97,7 @@ public class ZaehlstelleMapperTests {
         LeseZaehlstelleDTO dto = this.mapper.bean2LeseZaehlstelleDto(bean);
 
         // Check Zählstelle
-        assertThat(dto.getId(), is(equalTo(bean.getId().toString())));
+        assertThat(dto.getId(), is(equalTo(bean.getId())));
         assertThat(dto.getNummer(), is(equalTo(bean.getNummer())));
         assertThat(dto.getStadtbezirk(), is(equalTo(bean.getStadtbezirk())));
         assertThat(dto.getStadtbezirkNummer(), is(equalTo(bean.getStadtbezirkNummer())));

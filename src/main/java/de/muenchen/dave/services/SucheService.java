@@ -21,7 +21,6 @@ import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
 import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.SucheMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
@@ -75,7 +74,7 @@ public class SucheService {
 
     private final SucheMapper sucheMapper;
 
-    private final StadtbezirkMapper stadtbezirkMapper;
+    private final StadtbezirkService stadtbezirkService;
 
     private final ElasticsearchClient elasticsearchClient;
 
@@ -359,7 +358,7 @@ public class SucheService {
         final var filteredMessstellen = messstellen.stream().filter(
                 messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
                 .toList();
-        return sucheMapper.messstelleToMessstelleKarteDTO(filteredMessstellen, stadtbezirkMapper);
+        return sucheMapper.messstelleToMessstelleKarteDTO(filteredMessstellen, stadtbezirkService);
     }
 
     private boolean isDateEqualOrAfter(final LocalDate datum, final LocalDate datumAfter) {
@@ -461,7 +460,6 @@ public class SucheService {
                 letzteZaehlungId = letzeZaehlung.getId();
             }
 
-            final String stadtbezirk = zaehlstelle.getStadtbezirk();
             final Integer stadtbezirksnummer = zaehlstelle.getStadtbezirkNummer();
             final String nummer = zaehlstelle.getNummer();
             final Integer anzahlZaehlungen = CollectionUtils.emptyIfNull(zaehlstelle.getZaehlungen()).size();
@@ -471,7 +469,6 @@ public class SucheService {
 
             zaehlstelleKarteDTO.setTooltip(
                     sucheMapper.createZaehlstelleTooltip(
-                            stadtbezirk,
                             stadtbezirksnummer,
                             nummer,
                             anzahlZaehlungen,

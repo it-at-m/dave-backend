@@ -185,9 +185,6 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var external = new ExternalQuerungsverkehrDTO();
         final var bewegungsbeziehungId = UUID.randomUUID().toString();
         external.setId(bewegungsbeziehungId);
-        final var beziehung = new QuerungsverkehrEntity();
-        beziehung.setId(UUID.fromString(bewegungsbeziehungId));
-        zaehlung.setQuerungsverkehre(List.of(beziehung));
         external.setKnotenarm(7);
         external.setRichtung(null);
 
@@ -460,8 +457,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.SUNNY);
         dto.setZaehlsituation("normal");
         dto.setLaengsverkehr(null);
         dto.setQuerungsverkehr(null);
@@ -482,7 +479,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         assertNotNull(backend);
         assertEquals(id, backend.getId());
         // Zaehlung in Zaehlstelle sollte aktualisiert worden sein
-        assertEquals(Wetter.SUNNY, zaehlstelle.getZaehlungen().get(0).getWetter());
+        assertEquals(Wetter.SUNNY.name(), zaehlstelle.getZaehlungen().get(0).getWetter());
         assertEquals("normal", zaehlstelle.getZaehlungen().get(0).getZaehlsituation());
 
         // Verifiziere Interaktionen
@@ -499,8 +496,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("RAINY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.RAINY);
         dto.setZaehlsituation("changed");
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
@@ -561,8 +558,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
-        dto.setWetter("SUNNY");
+        dto.setZaehlart(Zaehlart.N);
+        dto.setWetter(Wetter.CLOUDY);
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
         ev.setId(bewegungsId);
@@ -688,7 +685,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         final var id = UUID.randomUUID();
         dto.setId(id);
         dto.setDatum(null);
-        dto.setZaehlart("N");
+        dto.setZaehlart(Zaehlart.N);
 
         final var ev = new ExternalVerkehrsbeziehungDTO();
         ev.setId(bewegungsId);

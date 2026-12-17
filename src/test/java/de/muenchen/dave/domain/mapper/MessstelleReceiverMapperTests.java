@@ -16,6 +16,7 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.geodateneai.gen.model.MessfaehigkeitDto;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
+import de.muenchen.dave.services.StadtbezirkService;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -44,8 +45,8 @@ class MessstelleReceiverMapperTests {
     void testCreateMessstelle() {
         final MessstelleDto dto = MessstelleRandomFactory.getMessstelleDto();
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
         final MessstelleEntity expected = new MessstelleEntity();
         expected.setMstId(dto.getMstId());
         expected.setName(dto.getName());
@@ -88,7 +89,7 @@ class MessstelleReceiverMapperTests {
             expected.setFahrzeugklasse(Fahrzeugklasse.RAD);
         }
 
-        final MessstelleEntity messstelle = this.mapper.createMessstelle(dto, stadtbezirkMapper);
+        final MessstelleEntity messstelle = this.mapper.createMessstelle(dto, stadtbezirkService);
         Assertions.assertThat(messstelle)
                 .isNotNull()
                 .usingRecursiveComparison()
@@ -183,9 +184,9 @@ class MessstelleReceiverMapperTests {
             expected.setFahrzeugklasse(Fahrzeugklasse.RAD);
         }
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
-        final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+        final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
         Assertions.assertThat(actual)
                 .isNotNull()
                 .usingRecursiveComparison()
@@ -202,10 +203,10 @@ class MessstelleReceiverMapperTests {
         updatedData.getMessfaehigkeiten()
                 .forEach(messfaehigkeit -> messfaehigkeit.setFahrzeugklasse(MessfaehigkeitDto.FahrzeugklasseEnum.UNBEKANNT));
 
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
 
-        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkMapper);
+        final MessstelleEntity actual = mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
 
         Assertions.assertThat(actual.getFahrzeugklasse()).isEqualTo(Fahrzeugklasse.ACHT_PLUS_EINS);
         Assertions.assertThat(actual.getMessfaehigkeiten())
@@ -216,10 +217,10 @@ class MessstelleReceiverMapperTests {
     @Test
     void statusMapping() {
         final MessstelleDto messstelleDto = MessstelleRandomFactory.getMessstelleDto();
-        final StadtbezirkMapper stadtbezirkMapper = Mockito.mock(StadtbezirkMapper.class);
-        when(stadtbezirkMapper.bezeichnungOf(any())).thenReturn("Schwabing-West");
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
         messstelleDto.setStatus(MessstelleDto.StatusEnum.IN_BESTAND);
-        final MessstelleEntity messstelle = mapper.createMessstelle(messstelleDto, stadtbezirkMapper);
+        final MessstelleEntity messstelle = mapper.createMessstelle(messstelleDto, stadtbezirkService);
         Assertions.assertThat(messstelle.getStatus()).isEqualTo(MessstelleStatus.IN_BESTAND);
     }
 }

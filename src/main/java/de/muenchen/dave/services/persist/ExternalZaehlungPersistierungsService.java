@@ -82,8 +82,8 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
                 aktualisiereKnotenarmDateinamen(zaehlung, zaehlungDto.getKnotenarme());
                 // Datum, Zählart, Wetter, Zaehlsituation und ZaehlsituationErweitert koennen vom Dienstleister berarbeitet werden.
                 zaehlung.setDatum(zaehlungDto.getDatum());
-                zaehlung.setZaehlart(Zaehlart.valueOf(zaehlungDto.getZaehlart()));
-                zaehlung.setWetter(Wetter.valueOf(zaehlungDto.getWetter()));
+                zaehlung.setZaehlart(zaehlungDto.getZaehlart());
+                zaehlung.setWetter(zaehlungDto.getWetter());
                 zaehlung.setZaehlsituation(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituation()));
                 zaehlung.setZaehlsituationErweitert(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituationErweitert()));
 
