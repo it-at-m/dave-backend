@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.BaseEntity;
 import de.muenchen.dave.domain.PkwEinheit;
+import de.muenchen.dave.domain.enums.Wetter;
+import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.suche.SearchAndFilterOptionsZaehlstelle;
 import de.muenchen.dave.domain.suche.ZaehlstelleSuggestSearchResult;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
@@ -21,6 +23,7 @@ import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -255,6 +258,49 @@ class ZaehlstellenRepositoryIntegrationTest {
         assertNotNull(results);
         assertEquals(1, results.size());
         assertEquals(zaehlstelleId, results.getFirst().getId());
+    }
+
+    @Test
+    void testSuggestSearch_WithFittingAndPartiallyFittingZaehlungen() {
+        var SEARCH_QUERY = "Leopooldstr.";
+
+        ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
+        zaehlstelle.setZaehlungen(new ArrayList<>());
+
+        ZaehlungEntity fittingZaehlung = new ZaehlungEntity();
+        fittingZaehlung.setProjektName("Fitting");
+        fittingZaehlung.setKreuzungsname(SEARCH_QUERY);
+        fittingZaehlung.setWetter(Wetter.CLOUDY);
+        fittingZaehlung.setZaehlart(Zaehlart.N);
+        zaehlstelle.getZaehlungen().add(fittingZaehlung);
+
+        ZaehlungEntity partiallyfittingZaehlung1 = new ZaehlungEntity();
+        partiallyfittingZaehlung1.setProjektName("PartiallyFitting1");
+        partiallyfittingZaehlung1.setKreuzungsname(SEARCH_QUERY);
+        partiallyfittingZaehlung1.setWetter(Wetter.CLOUDY);
+        partiallyfittingZaehlung1.setZaehlart(Zaehlart.QJS);
+        zaehlstelle.getZaehlungen().add(partiallyfittingZaehlung1);
+
+        ZaehlungEntity partiallyfittingZaehlung2 = new ZaehlungEntity();
+        partiallyfittingZaehlung2.setProjektName("PartiallyFitting2");
+        partiallyfittingZaehlung2.setKreuzungsname(SEARCH_QUERY);
+        partiallyfittingZaehlung2.setWetter(Wetter.CLOUDY);
+        partiallyfittingZaehlung2.setZaehlart(Zaehlart.QJS);
+        zaehlstelle.getZaehlungen().add(partiallyfittingZaehlung2);
+
+        updateSuchwoerterNeu(zaehlstelle);
+        UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
+
+        var options = new SearchAndFilterOptionsZaehlstelle();
+        options.setWetter(List.of(Wetter.CLOUDY));
+        options.setZaehlarten(List.of(Zaehlart.N));
+        List<ZaehlstelleSuggestSearchResult> results = zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(SEARCH_QUERY, options, Pageable.ofSize(10));
+
+        assertNotNull(results);
+        assertEquals(1, results.size());
+        assertEquals(zaehlstelleId, results.getFirst().getZaehlstelle().getId());
+        assertEquals(1, results.getFirst().getMatchingZaehlungen().size());
+        assertEquals("Fitting", results.getFirst().getMatchingZaehlungen().getFirst().getProjektName());
     }
 
     private void updateSuchwoerterNeu(ZaehlstelleEntity zaehlstelle) {
