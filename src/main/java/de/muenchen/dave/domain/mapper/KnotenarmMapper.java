@@ -12,15 +12,15 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface KnotenarmMapper {
 
-    KnotenarmEntity bearbeitenDto2bean(BearbeiteKnotenarmDTO dto);
+    KnotenarmEntity bearbeitenDto2bean(final BearbeiteKnotenarmDTO dto);
 
-    List<KnotenarmEntity> externalDtoList2beanList(List<ExternalKnotenarmDTO> dto);
+    List<KnotenarmEntity> externalDtoList2beanList(final List<ExternalKnotenarmDTO> dto);
 
-    BearbeiteKnotenarmDTO bean2bearbeitenDto(KnotenarmEntity bean);
+    BearbeiteKnotenarmDTO bean2bearbeitenDto(final KnotenarmEntity bean);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdTime", ignore = true)
     @Mapping(target = "filename", ignore = true)
-    void updateEntity(BearbeiteKnotenarmDTO dto, @MappingTarget KnotenarmEntity entity);
+    void updateEntity(final BearbeiteKnotenarmDTO dto, @MappingTarget final KnotenarmEntity entity);
 }

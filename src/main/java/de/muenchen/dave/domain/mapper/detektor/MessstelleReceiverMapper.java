@@ -38,20 +38,21 @@ public interface MessstelleReceiverMapper {
 
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
-    MessstelleEntity createMessstelle(MessstelleDto dto, @Context StadtbezirkService stadtbezirkService);
+    MessstelleEntity createMessstelle(final MessstelleDto dto, @Context final StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
-    MessquerschnittEntity createMessquerschnitt(MessquerschnittDto dto);
+    MessquerschnittEntity createMessquerschnitt(final MessquerschnittDto dto);
 
-    List<MessquerschnittEntity> createMessquerschnitte(List<MessquerschnittDto> dto);
+    List<MessquerschnittEntity> createMessquerschnitte(final List<MessquerschnittDto> dto);
 
-    MessfaehigkeitEntity createMessfaehigkeit(MessfaehigkeitDto dto);
+    MessfaehigkeitEntity createMessfaehigkeit(final MessfaehigkeitDto dto);
 
-    List<MessfaehigkeitEntity> createMessfaehigkeit(List<MessfaehigkeitDto> dto);
+    List<MessfaehigkeitEntity> createMessfaehigkeit(final List<MessfaehigkeitDto> dto);
 
     @AfterMapping
-    default void dto2EntityAfterMapping(@MappingTarget MessstelleEntity bean, MessstelleDto dto, @Context StadtbezirkService stadtbezirkService) {
+    default void dto2EntityAfterMapping(@MappingTarget final MessstelleEntity bean, final MessstelleDto dto,
+            @Context final StadtbezirkService stadtbezirkService) {
         if (bean.getId() == null) {
             bean.setId(UUID.randomUUID());
         }
@@ -99,7 +100,7 @@ public interface MessstelleReceiverMapper {
     }
 
     @AfterMapping
-    default void createMessquerschnittAfterMapping(@MappingTarget MessquerschnittEntity bean, MessquerschnittDto dto) {
+    default void createMessquerschnittAfterMapping(@MappingTarget final MessquerschnittEntity bean, final MessquerschnittDto dto) {
         if (bean.getId() == null) {
             bean.setId(UUID.randomUUID());
         }
@@ -122,14 +123,15 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "fahrzeugklasse", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
-    MessstelleEntity updateMessstelle(@MappingTarget MessstelleEntity existing, MessstelleDto dto, @Context StadtbezirkService stadtbezirkService);
+    MessstelleEntity updateMessstelle(@MappingTarget final MessstelleEntity existing, final MessstelleDto dto,
+            @Context final StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "standort", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
-    MessquerschnittEntity updateMessquerschnitt(@MappingTarget MessquerschnittEntity existing, MessquerschnittDto dto,
-            @Context StadtbezirkService stadtbezirkService);
+    MessquerschnittEntity updateMessquerschnitt(@MappingTarget final MessquerschnittEntity existing, final MessquerschnittDto dto,
+            @Context final StadtbezirkService stadtbezirkService);
 
     default ZaehldatenIntervall map(final MessfaehigkeitDto.IntervallEnum intervall) {
         final ZaehldatenIntervall mappingTarget;

@@ -9,8 +9,8 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface StadtbezirkMapper {
 
-    StadtbezirkDTO entity2Dto(StadtbezirkEntity entity);
+    StadtbezirkDTO entity2Dto(final StadtbezirkEntity entity);
 
-    List<StadtbezirkDTO> entities2Dtos(List<StadtbezirkEntity> entities);
+    List<StadtbezirkDTO> entities2Dtos(final List<StadtbezirkEntity> entities);
 
 }

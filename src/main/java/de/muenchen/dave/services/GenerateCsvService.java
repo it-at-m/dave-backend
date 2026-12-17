@@ -46,7 +46,7 @@ public class GenerateCsvService {
      * @return CSV als String
      * @throws DataNotFoundException Wenn keine Daten gelesen werden konnten
      */
-    public CsvDTO generateDatentabelleCsv(UUID zaehlungId, OptionsDTO options) throws DataNotFoundException {
+    public CsvDTO generateDatentabelleCsv(final UUID zaehlungId, final OptionsDTO options) throws DataNotFoundException {
         final List<LadeZaehldatumDTO> ladeZaehldatumDTOS = ladeZaehldatenService.ladeZaehldaten(zaehlungId, options).getZaehldaten();
 
         // Bei Tageswert soll keine Uhrzeit angezeigt werden

@@ -28,7 +28,7 @@ public class AuthorizationService {
      * @param zaehlungId der {@link ZaehlungEntity}, welche bearbeitet werden soll
      * @return {@code true}, wenn Username und Dienstleisterkennung übereinstimmen
      */
-    private boolean matchesDienstleisterkennung(UUID zaehlungId) throws DataNotFoundException {
+    private boolean matchesDienstleisterkennung(final UUID zaehlungId) throws DataNotFoundException {
         final ZaehlungEntity zaehlung = this.indexService.getZaehlung(zaehlungId);
         final String dienstleisterkennung = zaehlung.getDienstleisterkennung();
         final String currentUser = securityContextInformationExtractorService.getAuthenticatedUsername();

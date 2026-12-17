@@ -228,7 +228,7 @@ public class SanitizationService {
      * @param messquerschnitt Der {@link MessquerschnittEntity}, dessen Attribute bereinigt werden
      *            sollen
      */
-    public void sanitizeMessquerschnitt(MessquerschnittEntity messquerschnitt) {
+    public void sanitizeMessquerschnitt(final MessquerschnittEntity messquerschnitt) {
         if (messquerschnitt == null) return;
         messquerschnitt.setStrassenname(sanitizeAllowedHtml(messquerschnitt.getStrassenname()));
         messquerschnitt.setLageMessquerschnitt(sanitizeAllowedHtml(messquerschnitt.getLageMessquerschnitt()));
@@ -254,7 +254,7 @@ public class SanitizationService {
      *
      * @param asset ImageAsset mit dem src String des Bildes
      */
-    public void sanitizeImageUri(ImageAsset asset) {
+    public void sanitizeImageUri(final ImageAsset asset) {
         String inputUri = asset.getImage();
 
         if (inputUri == null || inputUri.isBlank()) {

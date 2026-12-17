@@ -46,7 +46,7 @@ public class ChatMessageController {
     )
     @GetMapping(value = "/allChatMessagesByZaehlungId", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
-    public ResponseEntity<List<ChatMessageDTO>> getAllChatMessagesByZaehlungId(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) String zaehlungId) {
+    public ResponseEntity<List<ChatMessageDTO>> getAllChatMessagesByZaehlungId(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) final String zaehlungId) {
         log.debug("Lade ChatMessages zur Zaehlung ID: {}", zaehlungId);
         try {
             return ResponseEntity.ok(chatMessageService.loadChatMessages(UUID.fromString(zaehlungId)));

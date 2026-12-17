@@ -42,7 +42,7 @@ public class GenerateCsvMstService {
      * @return CSV als String
      * @throws DataNotFoundException Wenn keine Daten gelesen werden konnten
      */
-    public CsvDTO generateDatentabelleCsv(final String messstelleId, MessstelleOptionsDTO options) throws DataNotFoundException {
+    public CsvDTO generateDatentabelleCsv(final String messstelleId, final MessstelleOptionsDTO options) throws DataNotFoundException {
         final LadeMesswerteListenausgabeDTO zaehldatenTable = messwerteService.ladeMesswerte(messstelleId, options).getZaehldatenTable();
         final List<LadeMesswerteDTO> data = zaehldatenTable.getZaehldaten();
         final ReadMessstelleInfoDTO messstelle = messstelleService.readMessstelleInfo(messstelleId);

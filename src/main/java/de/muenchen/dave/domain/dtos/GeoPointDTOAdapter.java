@@ -10,7 +10,7 @@ public class GeoPointDTOAdapter {
     private double lat;
     private double lon;
 
-    public GeoPointDTOAdapter(double lat, double lng) {
+    public GeoPointDTOAdapter(final double lat, final double lng) {
         this.lat = lat;
         this.lon = lng;
     }

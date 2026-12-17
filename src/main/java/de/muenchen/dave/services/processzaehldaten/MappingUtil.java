@@ -146,12 +146,12 @@ public final class MappingUtil {
      *            {@link LaengsverkehrEntity} und {@link QuerungsverkehrEntity}.
      */
     private static <T extends Bewegungsbeziehung> void calculateZaehldatum(
-            Zeitintervall zi,
-            OptionsDTO options,
-            PkwEinheit pkwEinheit,
-            Map<T, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan,
-            Function<Zeitintervall, T> keyExtractor,
-            Function<T, Integer> knotenarmExtractor) {
+            final Zeitintervall zi,
+            final OptionsDTO options,
+            final PkwEinheit pkwEinheit,
+            final Map<T, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan,
+            final Function<Zeitintervall, T> keyExtractor,
+            final Function<T, Integer> knotenarmExtractor) {
         // Schlüssel bestimmen
         final T key = keyExtractor.apply(zi);
         try {

@@ -8,6 +8,6 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface PkwEinheitMapper {
 
-    PkwEinheitDTO entity2bearbeiteDto(PkwEinheit entity);
+    PkwEinheitDTO entity2bearbeiteDto(final PkwEinheit entity);
 
 }

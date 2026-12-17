@@ -365,7 +365,7 @@ public class ProcessZaehldatenBelastungsplanService {
         return belastungsplanData;
     }
 
-    private LadeBelastungsplanDTO castLadeBelastungsplanDTO(AbstractLadeBelastungsplanDTO<?> ladeBelastungsplanDTO) {
+    private LadeBelastungsplanDTO castLadeBelastungsplanDTO(final AbstractLadeBelastungsplanDTO<?> ladeBelastungsplanDTO) {
         if (!(ladeBelastungsplanDTO instanceof LadeBelastungsplanDTO))
             throw new IllegalStateException("Fehlhafter Datentyp der Belastungsplandaten: " + ladeBelastungsplanDTO.getClass());
         return (LadeBelastungsplanDTO) ladeBelastungsplanDTO;
