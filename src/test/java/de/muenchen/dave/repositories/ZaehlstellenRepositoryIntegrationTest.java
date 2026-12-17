@@ -261,32 +261,32 @@ class ZaehlstellenRepositoryIntegrationTest {
     }
 
     @Test
-    void testSuggestSearch_WithFittingAndPartiallyFittingZaehlungen() {
+    void testSuggestSearch_WithMatchingAndPartiallyMatchingZaehlungen() {
         var SEARCH_QUERY = "Leopooldstr.";
 
         ZaehlstelleEntity zaehlstelle = createDefaultZaehlstelle();
         zaehlstelle.setZaehlungen(new ArrayList<>());
 
-        ZaehlungEntity fittingZaehlung = new ZaehlungEntity();
-        fittingZaehlung.setProjektName("Fitting");
-        fittingZaehlung.setKreuzungsname(SEARCH_QUERY);
-        fittingZaehlung.setWetter(Wetter.CLOUDY);
-        fittingZaehlung.setZaehlart(Zaehlart.N);
-        zaehlstelle.getZaehlungen().add(fittingZaehlung);
+        ZaehlungEntity matchingZaehlung = new ZaehlungEntity();
+        matchingZaehlung.setProjektName("Matching");
+        matchingZaehlung.setKreuzungsname(SEARCH_QUERY);
+        matchingZaehlung.setWetter(Wetter.CLOUDY);
+        matchingZaehlung.setZaehlart(Zaehlart.N);
+        zaehlstelle.getZaehlungen().add(matchingZaehlung);
 
-        ZaehlungEntity partiallyfittingZaehlung1 = new ZaehlungEntity();
-        partiallyfittingZaehlung1.setProjektName("PartiallyFitting1");
-        partiallyfittingZaehlung1.setKreuzungsname(SEARCH_QUERY);
-        partiallyfittingZaehlung1.setWetter(Wetter.CLOUDY);
-        partiallyfittingZaehlung1.setZaehlart(Zaehlart.QJS);
-        zaehlstelle.getZaehlungen().add(partiallyfittingZaehlung1);
+        ZaehlungEntity partiallyMatchingZaehlung1 = new ZaehlungEntity();
+        partiallyMatchingZaehlung1.setProjektName("PartiallyMatching1");
+        partiallyMatchingZaehlung1.setKreuzungsname(SEARCH_QUERY);
+        partiallyMatchingZaehlung1.setWetter(Wetter.CLOUDY);
+        partiallyMatchingZaehlung1.setZaehlart(Zaehlart.QJS);
+        zaehlstelle.getZaehlungen().add(partiallyMatchingZaehlung1);
 
-        ZaehlungEntity partiallyfittingZaehlung2 = new ZaehlungEntity();
-        partiallyfittingZaehlung2.setProjektName("PartiallyFitting2");
-        partiallyfittingZaehlung2.setKreuzungsname(SEARCH_QUERY);
-        partiallyfittingZaehlung2.setWetter(Wetter.CLOUDY);
-        partiallyfittingZaehlung2.setZaehlart(Zaehlart.QJS);
-        zaehlstelle.getZaehlungen().add(partiallyfittingZaehlung2);
+        ZaehlungEntity partiallyMatchingZaehlung2 = new ZaehlungEntity();
+        partiallyMatchingZaehlung2.setProjektName("PartiallyMatching2");
+        partiallyMatchingZaehlung2.setKreuzungsname(SEARCH_QUERY);
+        partiallyMatchingZaehlung2.setWetter(Wetter.CLOUDY);
+        partiallyMatchingZaehlung2.setZaehlart(Zaehlart.QJS);
+        zaehlstelle.getZaehlungen().add(partiallyMatchingZaehlung2);
 
         updateSuchwoerterNeu(zaehlstelle);
         UUID zaehlstelleId = zaehlstellenRepository.saveAndFlush(zaehlstelle).getId();
@@ -300,7 +300,77 @@ class ZaehlstellenRepositoryIntegrationTest {
         assertEquals(1, results.size());
         assertEquals(zaehlstelleId, results.getFirst().getZaehlstelle().getId());
         assertEquals(1, results.getFirst().getMatchingZaehlungen().size());
-        assertEquals("Fitting", results.getFirst().getMatchingZaehlungen().getFirst().getProjektName());
+        assertEquals("Matching", results.getFirst().getMatchingZaehlungen().getFirst().getProjektName());
+    }
+
+    /**
+     * Stellt sicher, dass eine Zählstelle nur dann als Treffer zurückgegeben wird, wenn
+     * mindestens eine ihrer Zählungen die gesetzten Filter erfüllt. Als passende Zählungen
+     * werden nur Zählungen zurückgegeben, die sowohl den Suchbegriff als auch die Filter erfüllen.
+     */
+    @Test
+    void testSuggestSearchWithMatchingZaehlungen_RequiresFilteredZaehlungWhenFiltersAreSet() {
+        final String searchQuery = "Suchziel";
+
+        final ZaehlstelleEntity matchingZaehlstelle = createDefaultZaehlstelle();
+        matchingZaehlstelle.setKommentar(searchQuery);
+        matchingZaehlstelle.getZaehlungen().getFirst().setProjektName("Kein Zählungstreffer");
+        matchingZaehlstelle.getZaehlungen().getFirst().setZaehlart(Zaehlart.N);
+        updateSuchwoerterNeu(matchingZaehlstelle);
+        final UUID matchingZstId = zaehlstellenRepository.saveAndFlush(matchingZaehlstelle).getId();
+
+        final ZaehlstelleEntity matchingZaehlung = createDefaultZaehlstelle();
+        matchingZaehlung.setKommentar("Kein Zählstellentreffer");
+        matchingZaehlung.getZaehlungen().getFirst().setProjektName(searchQuery);
+        matchingZaehlung.getZaehlungen().getFirst().setZaehlart(Zaehlart.N);
+        updateSuchwoerterNeu(matchingZaehlung);
+        final UUID matchingZaehlungMatchesFilterId = zaehlstellenRepository.saveAndFlush(matchingZaehlung).getId();
+        final UUID matchingZaehlungId = matchingZaehlung.getZaehlungen().getFirst().getId();
+
+        final ZaehlstelleEntity matchingZaehlungFailsFilter = createDefaultZaehlstelle();
+        matchingZaehlungFailsFilter.setKommentar("Kein Zählstellentreffer");
+        matchingZaehlungFailsFilter.getZaehlungen().getFirst().setProjektName(searchQuery);
+        matchingZaehlungFailsFilter.getZaehlungen().getFirst().setZaehlart(Zaehlart.QJS);
+        updateSuchwoerterNeu(matchingZaehlungFailsFilter);
+        zaehlstellenRepository.saveAndFlush(matchingZaehlungFailsFilter);
+
+        final ZaehlstelleEntity zaehlstelleMatchesWithoutFilteredZaehlung = createDefaultZaehlstelle();
+        zaehlstelleMatchesWithoutFilteredZaehlung.setKommentar(searchQuery);
+        zaehlstelleMatchesWithoutFilteredZaehlung.getZaehlungen().getFirst().setZaehlart(Zaehlart.QJS);
+        updateSuchwoerterNeu(zaehlstelleMatchesWithoutFilteredZaehlung);
+        zaehlstellenRepository.saveAndFlush(zaehlstelleMatchesWithoutFilteredZaehlung);
+
+        final ZaehlstelleEntity zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung = createDefaultZaehlstelle();
+        zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung.setKommentar("Kein Zählstellentreffer");
+        final ZaehlungEntity matchingButUnfilteredZaehlung = zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung.getZaehlungen().getFirst();
+        matchingButUnfilteredZaehlung.setProjektName(searchQuery);
+        matchingButUnfilteredZaehlung.setZaehlart(Zaehlart.QJS);
+        final ZaehlungEntity separateFilteredZaehlung = createDefaultZaehlung();
+        separateFilteredZaehlung.setZaehlart(Zaehlart.N);
+        zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung.setZaehlungen(List.of(matchingButUnfilteredZaehlung, separateFilteredZaehlung));
+        updateSuchwoerterNeu(zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung);
+        final UUID zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlungId = zaehlstellenRepository
+                .saveAndFlush(zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlung)
+                .getId();
+
+        final SearchAndFilterOptionsZaehlstelle options = new SearchAndFilterOptionsZaehlstelle();
+        options.setZaehlarten(List.of(Zaehlart.N));
+        final List<ZaehlstelleSuggestSearchResult> results = zaehlstellenRepository.suggestSearchWithMatchingZaehlungen(
+                searchQuery + ":*", options, Pageable.ofSize(10));
+
+        assertThat(results).extracting(result -> result.getZaehlstelle().getId())
+                .containsExactlyInAnyOrder(matchingZstId, matchingZaehlungMatchesFilterId, zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlungId);
+        assertThat(results).filteredOn(result -> result.getZaehlstelle().getId().equals(matchingZstId))
+                .singleElement()
+                .satisfies(result -> assertThat(result.getMatchingZaehlungen()).isEmpty());
+        assertThat(results).filteredOn(result -> result.getZaehlstelle().getId().equals(matchingZaehlungMatchesFilterId))
+                .singleElement()
+                .satisfies(result -> assertThat(result.getMatchingZaehlungen())
+                        .extracting(ZaehlungEntity::getId)
+                        .containsExactly(matchingZaehlungId));
+        assertThat(results).filteredOn(result -> result.getZaehlstelle().getId().equals(zaehlstelleWithUnfilteredSearchMatchAndFilteredZaehlungId))
+                .singleElement()
+                .satisfies(result -> assertThat(result.getMatchingZaehlungen()).isEmpty());
     }
 
     private void updateSuchwoerterNeu(ZaehlstelleEntity zaehlstelle) {

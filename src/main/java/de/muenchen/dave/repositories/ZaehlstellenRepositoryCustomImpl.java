@@ -108,8 +108,10 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
     }
 
     /**
-     * Sucht Zählstellen wie {@link #suggestSearch(String, SearchAndFilterOptionsZaehlstelle, Pageable)}
-     * und ermittelt zusätzlich die Zählungen, deren Volltextvektor selbst zum Suchausdruck passt.
+     * Sucht Zählstellen wie
+     * {@link #suggestSearch(String, SearchAndFilterOptionsZaehlstelle, Pageable)}.
+     * Gesetzte Zählungsfilter erfordern immer mindestens eine filterpassende Zählung, auch wenn der
+     * Volltexttreffer im Vektor der Zählstelle liegt. Zusätzlich werden passende Zählungen ermittelt.
      *
      * @param query Suchausdruck im PostgreSQL-tsquery-Format
      * @param searchAndFilterOptions optionale Filter für Stadtbezirk und Zählungen
