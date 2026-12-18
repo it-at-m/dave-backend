@@ -47,7 +47,7 @@ import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.messstelle.MessstelleService;
 import de.muenchen.dave.services.messstelle.MesswerteService;
@@ -114,7 +114,7 @@ public class FillPdfBeanService {
     public static final String VERKEHRSART_TEXT = "Verkehrsart";
     public static final String VERKEHRSART_TEXT_MEHRZAHL = "Verkehrsarten";
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     private final LadeZaehldatenService ladeZaehldatenService;
     private final DiagrammPdfOptionsMapper diagrammPdfOptionsMapper;
     private final DatentabellePdfZaehldatumMapper datentabellePdfZaehldatumMapper;
@@ -701,8 +701,8 @@ public class FillPdfBeanService {
      */
     public void fillBelastungsplanPdf(final DiagrammPdf diagrammPdf, final UUID zaehlungId,
             final OptionsDTO options, final String chartAsBase64Png, final String department) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
-        final ZaehlungEntity zaehlung = this.indexService.getZaehlung(zaehlungId);
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(zaehlungId);
 
         fillBasicPdf(diagrammPdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 
@@ -758,8 +758,8 @@ public class FillPdfBeanService {
     public void fillGangliniePdf(final GangliniePdf gangliniePdf, final UUID zaehlungId,
             final OptionsDTO options, final String chartAsBase64Png,
             final String schematischeUebersichtAsBase64Png, final String department) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
-        final ZaehlungEntity zaehlung = this.indexService.getZaehlung(zaehlungId);
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(zaehlungId);
 
         fillBasicPdf(gangliniePdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 
@@ -1137,8 +1137,8 @@ public class FillPdfBeanService {
     public void fillDatentabellePdf(final DatentabellePdf datentabellePdf, final UUID zaehlungId,
             final OptionsDTO options, final String schematischeUebersichtAsBase64Png,
             final String department) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
-        final ZaehlungEntity zaehlung = this.indexService.getZaehlung(zaehlungId);
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(zaehlungId);
 
         fillBasicPdf(datentabellePdf, zaehlung, zaehlung.getKreuzungsname(), zaehlstelle, department);
 

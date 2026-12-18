@@ -38,7 +38,7 @@ import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.pdfgenerator.FillPdfBeanService;
 import java.time.LocalDate;
@@ -87,10 +87,10 @@ public class FillPdfBeanServiceSpringTest {
 
     // Being tested
     @MockitoBean
-    private MessstellenRepository messstelleIndex;
+    private MessstellenRepository messstellenRepository;
 
     @MockitoBean
-    private ZaehlstellenRepository zaehlstelleIndex;
+    private ZaehlstellenRepository zaehlstellenRepository;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;
@@ -102,7 +102,7 @@ public class FillPdfBeanServiceSpringTest {
     private LadeZaehldatenService ladeZaehldatenService;
 
     @MockitoBean
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     public static ZaehlungEntity getZaehlung() {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
@@ -241,8 +241,8 @@ public class FillPdfBeanServiceSpringTest {
         final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = getLadeZaehldatenTableDTO();
         final OptionsDTO options = getChosenOptionsDTO();
 
-        when(this.indexService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
-        when(this.indexService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
+        when(this.zaehlstelleService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
+        when(this.zaehlstelleService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
         when(this.ladeZaehldatenService.ladeZaehldaten(MOCKABLE_ZAEHLUNG_ID, options)).thenReturn(ladeZaehldatenTableDTO);
     }
 
@@ -309,8 +309,8 @@ public class FillPdfBeanServiceSpringTest {
                 LadeZaehldatenService.SPITZENSTUNDE_TAG_KFZ, LocalTime.of(7, 15), LocalTime.of(8, 15),
                 100, 5, 2, 3, 4, 10, 0, 130));
 
-        when(this.indexService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(getZaehlstelle(zaehlung));
-        when(this.indexService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
+        when(this.zaehlstelleService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(getZaehlstelle(zaehlung));
+        when(this.zaehlstelleService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
         when(this.ladeZaehldatenService.ladeZaehldaten(MOCKABLE_ZAEHLUNG_ID, options)).thenReturn(ladeZaehldatenTableDTO);
 
         final GangliniePdf gangliniePdf = new GangliniePdf();

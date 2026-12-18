@@ -14,7 +14,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.auswertung.AuswertungZaehlstellenKoordinateService;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ class AuswertungZaehlstellenKoordinateServiceTest {
     private CustomSuggestIndex customSuggestIndex;
 
     @MockitoBean
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;
@@ -78,7 +78,7 @@ class AuswertungZaehlstellenKoordinateServiceTest {
         zaehlstelle.getZaehlungen().add(zaehlung);
         zaehlstellen.add(zaehlstelle);
 
-        when(indexService.getAllZaehlstellen()).thenReturn(zaehlstellen);
+        when(zaehlstelleService.getAllZaehlstellen()).thenReturn(zaehlstellen);
 
         final List<LadeAuswertungZaehlstelleKoordinateDTO> resultList = auswertungZaehlstellenKoordinateService.getAuswertungZaehlstellenKoordinate();
         final List<LadeAuswertungZaehlstelleKoordinateDTO> expectedList = new ArrayList<>();

@@ -27,7 +27,7 @@ import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.ladezaehldaten.SpitzenstundeCalculatorService;
 import de.muenchen.dave.services.ladezaehldaten.ZaehldatenExtractorService;
@@ -65,7 +65,7 @@ class ReportZaehlungskenngroessenTest {
         zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS));
 
         repository = mock(ZeitintervallRepository.class);
-        final var index = mock(ZaehlstelleIndexService.class);
+        final var index = mock(ZaehlstelleService.class);
         when(index.getZaehlung(id)).thenReturn(zaehlung);
         final var extractor = new ZaehldatenExtractorService(new ZeitintervallExtractorService(repository),
                 new ZeitintervallSummationService(), new SpitzenstundeCalculatorService(Mappers.getMapper(ZeitintervallMapper.class)),

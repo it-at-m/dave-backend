@@ -29,7 +29,7 @@ import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.services.StadtbezirkService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -63,16 +63,16 @@ public class ZaehlstelleIndexServiceSpringTest {
 
     // Being tested
     @MockitoBean
-    private MessstellenRepository messstelleIndex;
+    private MessstellenRepository messstellenRepository;
 
     @MockitoBean
-    private ZaehlstellenRepository zaehlstelleIndex;
+    private ZaehlstellenRepository zaehlstellenRepository;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;
 
     @Autowired
-    private ZaehlstelleIndexService service;
+    private ZaehlstelleService zaehlstelleService;
 
     @MockitoBean
     private ZaehlstelleMapper zaehlstelleMapper;
@@ -104,9 +104,9 @@ public class ZaehlstelleIndexServiceSpringTest {
                 zaehlstelle1,
                 zaehlstelle2,
                 zaehlstelle3));
-        when(zaehlstelleIndex.findAllByStatus(anyString(), any())).thenReturn(resultFindAllByStatus);
+        when(zaehlstellenRepository.findAllByStatus(anyString(), any())).thenReturn(resultFindAllByStatus);
 
-        final List<OpenZaehlungDTO> openZaehlungen = this.service.getOpenZaehlungen();
+        final List<OpenZaehlungDTO> openZaehlungen = this.zaehlstelleService.getOpenZaehlungen();
 
         assertThat(openZaehlungen.size(), is(2));
 
@@ -131,9 +131,9 @@ public class ZaehlstelleIndexServiceSpringTest {
 
         when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing");
         when(zaehlstelleMapper.bearbeiteDto2bean(dto, stadtbezirkService)).thenReturn(zaehlstelle1);
-        when(zaehlstelleIndex.save(any())).thenReturn(zaehlstelle1);
+        when(zaehlstellenRepository.save(any())).thenReturn(zaehlstelle1);
 
-        UUID id = this.service.erstelleZaehlstelle(dto);
+        UUID id = this.zaehlstelleService.erstelleZaehlstelle(dto);
 
         assertThat(id, is(notNullValue()));
         assertThat(id.toString().length(), is(36));
@@ -144,8 +144,8 @@ public class ZaehlstelleIndexServiceSpringTest {
         final ZaehlstelleEntity zaehlstelle1 = ZaehlstelleRandomFactory.getOne();
         zaehlstelle1.setNummer("120105");
         zaehlstelle1.setStadtbezirkNummer(12);
-        when(zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer("1201", 12)).thenReturn(List.of(zaehlstelle1));
-        final NextZaehlstellennummerDTO nextCurrentNumber = this.service.getNextZaehlstellennummer("1201", 12);
+        when(zaehlstellenRepository.findAllByNummerStartsWithAndStadtbezirkNummer("1201", 12)).thenReturn(List.of(zaehlstelle1));
+        final NextZaehlstellennummerDTO nextCurrentNumber = this.zaehlstelleService.getNextZaehlstellennummer("1201", 12);
         assertThat(nextCurrentNumber, is(notNullValue()));
         assertThat(nextCurrentNumber.getNummer(), is(equalTo("120106")));
     }

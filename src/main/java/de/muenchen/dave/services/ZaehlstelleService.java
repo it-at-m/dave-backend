@@ -48,7 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
-public class ZaehlstelleIndexService {
+public class ZaehlstelleService {
 
     private final ZaehlstellenRepository zaehlstellenRepository;
     private final CustomSuggestService customSuggestService;
@@ -62,18 +62,18 @@ public class ZaehlstelleIndexService {
     private final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService;
     private final EntityManager entityManager;
 
-    public ZaehlstelleIndexService(final ZeitauswahlService zeitauswahlService,
-            final ZaehlstelleMapper zaehlstelleMapper,
-            final CustomSuggestService customSuggestService,
-            final ZaehlungMapper zaehlungMapper,
-            final ZaehlstellenRepository zaehlstellenRepository,
-            // @Lazy prevents circular dependency
-            @Lazy final ChatMessageService messageService,
-            final StadtbezirkService stadtbezirkService,
-            final SanitizationService sanitizationService,
-            final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
-            final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
-            final EntityManager entityManager) throws BrokenInfrastructureException {
+    public ZaehlstelleService(final ZeitauswahlService zeitauswahlService,
+                              final ZaehlstelleMapper zaehlstelleMapper,
+                              final CustomSuggestService customSuggestService,
+                              final ZaehlungMapper zaehlungMapper,
+                              final ZaehlstellenRepository zaehlstellenRepository,
+                              // @Lazy prevents circular dependency
+                              @Lazy final ChatMessageService messageService,
+                              final StadtbezirkService stadtbezirkService,
+                              final SanitizationService sanitizationService,
+                              final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
+                              final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
+                              final EntityManager entityManager) throws BrokenInfrastructureException {
 
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;

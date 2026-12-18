@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 public class ZaehlstelleIndexServiceTest {
 
-    private final ZaehlstelleIndexService service = new ZaehlstelleIndexService(
+    private final ZaehlstelleService zaehlstelleService = new ZaehlstelleService(
             null,
             null,
             null,
@@ -52,13 +52,13 @@ public class ZaehlstelleIndexServiceTest {
         z3.setStatus(Status.ACTIVE);
 
         // letzte hinzugefügte Zählung ist älter als die vorhande
-        this.service.updateZaehlstelleWithZaehlung(zs, z2);
-        this.service.updateZaehlstelleWithZaehlung(zs, z1);
+        this.zaehlstelleService.updateZaehlstelleWithZaehlung(zs, z2);
+        this.zaehlstelleService.updateZaehlstelleWithZaehlung(zs, z1);
         assertThat(zs.getLetzteZaehlungJahr(), is(equalTo(2015)));
         assertThat(zs.getLetzteZaehlungMonatNummer(), is(equalTo(5)));
 
         // letztes hinzugefügtes Zählung ist die Jüngste
-        this.service.updateZaehlstelleWithZaehlung(zs, z3);
+        this.zaehlstelleService.updateZaehlstelleWithZaehlung(zs, z3);
         assertThat(zs.getLetzteZaehlungJahr(), is(equalTo(2020)));
         assertThat(zs.getLetzteZaehlungMonatNummer(), is(equalTo(7)));
 

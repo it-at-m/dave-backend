@@ -30,21 +30,21 @@ public class ChatMessageServiceTest {
 
     private final ChatMessageService chatMessageService;
     private final ChatMessageRepository chatMessageRepository;
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     private final EmailSendService emailSendService;
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
     public ChatMessageServiceTest() {
         this.chatMessageRepository = Mockito.mock(ChatMessageRepository.class);
-        this.indexService = Mockito.mock(ZaehlstelleIndexService.class);
+        this.zaehlstelleService = Mockito.mock(ZaehlstelleService.class);
         this.emailSendService = Mockito.mock(EmailSendService.class);
         this.securityContextInformationExtractorService = Mockito.mock(SecurityContextInformationExtractorService.class);
         this.chatMessageService = new ChatMessageService(
                 this.chatMessageRepository,
                 new ChatMessageMapperImpl(),
-                this.indexService,
+                this.zaehlstelleService,
                 this.emailSendService,
-                new AuthorizationService(this.indexService, this.securityContextInformationExtractorService));
+                new AuthorizationService(this.zaehlstelleService, this.securityContextInformationExtractorService));
     }
 
     @BeforeEach
@@ -72,7 +72,7 @@ public class ChatMessageServiceTest {
         zaehlung.setDienstleisterkennung("dl1");
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        when(indexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(id)).thenReturn(zaehlung);
 
         final ChatMessageDTO chatMessageDTO = ChatMessageDTORandomFactory.getOne();
         chatMessageDTO.setZaehlungId(id);
@@ -102,7 +102,7 @@ public class ChatMessageServiceTest {
         zaehlung.setDienstleisterkennung("dl1");
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        when(indexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(id)).thenReturn(zaehlung);
 
         when(securityContextInformationExtractorService.getUserName()).thenReturn("tester");
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(false);

@@ -17,7 +17,7 @@ import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.HochrechnungsfaktorRepository;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -155,7 +155,7 @@ class ZaehlungKopierenPersistenzTest {
             final var entityManager = SharedEntityManagerCreator.createSharedEntityManager(factory);
             final var repository = mock(HochrechnungsfaktorRepository.class);
             final var synchronisierung = new BewegungsbeziehungSynchronisierungsService(new ZaehlungMapperImpl(), repository);
-            final var indexService = mock(ZaehlstelleIndexService.class);
+            final var indexService = mock(ZaehlstelleService.class);
             when(indexService.erneuereZaehlung(any(BearbeiteZaehlungDTO.class), any(UUID.class))).thenAnswer(invocation -> {
                 final var zaehlung = new ZaehlungEntity();
                 zaehlung.setVerkehrsbeziehungen(entityManager.find(TestZaehlung.class, testZaehlungId).beziehungen);

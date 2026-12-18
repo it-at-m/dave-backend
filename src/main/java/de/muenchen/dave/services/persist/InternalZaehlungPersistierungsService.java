@@ -28,7 +28,7 @@ import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.repositories.PkwEinheitRepository;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import jakarta.transaction.Transactional;
 import java.util.HashSet;
@@ -51,14 +51,14 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
     private final PkwEinheitRepository pkwEinheitRepository;
 
     public InternalZaehlungPersistierungsService(
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final PkwEinheitRepository pkwEinheitRepository,
             final ZeitintervallMapper zeitintervallMapper,
             final PkwEinheitMapper pkwEinheitMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
-        super(indexService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
+        super(zaehlstelleService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
         this.pkwEinheitMapper = pkwEinheitMapper;
         this.pkwEinheitRepository = pkwEinheitRepository;
     }
@@ -78,7 +78,7 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
 
         // ZaehlungEntity im Index löschen
         if (isDeleted) {
-            isDeleted = this.indexService.deleteZaehlung(zaehlungId);
+            isDeleted = this.zaehlstelleService.deleteZaehlung(zaehlungId);
         }
         return isDeleted;
     }
@@ -110,12 +110,12 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
         final ZaehlungEntity zaehlung;
         if (zaehlungDto.getId() == null) {
             // createZaehlung
-            zaehlung = this.indexService.erstelleZaehlung(
+            zaehlung = this.zaehlstelleService.erstelleZaehlung(
                     zaehlungDto,
                     zaehlstelleId);
         } else {
             // updateZaehlung
-            zaehlung = this.indexService.erneuereZaehlung(
+            zaehlung = this.zaehlstelleService.erneuereZaehlung(
                     zaehlungDto,
                     zaehlstelleId);
         }
@@ -349,23 +349,23 @@ public class InternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws BrokenInfrastructureException Beim Schreiben in den Index
      */
     public void updateStatusOfInstrucedZaehlungen() throws BrokenInfrastructureException {
-        this.indexService.updateStatusOfInstrucedZaehlungen();
+        this.zaehlstelleService.updateStatusOfInstrucedZaehlungen();
     }
 
     public List<OpenZaehlungDTO> loadAllOpenZaehlungen() throws BrokenInfrastructureException {
-        return this.indexService.getOpenZaehlungen();
+        return this.zaehlstelleService.getOpenZaehlungen();
     }
 
     public BackendIdDTO updateDienstleisterkennung(final UUID zaehlungId, final DienstleisterDTO dienstleisterDTO)
             throws DataNotFoundException, BrokenInfrastructureException {
         final BackendIdDTO backendIdDto = new BackendIdDTO();
 
-        final ZaehlungEntity zaehlungToUpdate = this.indexService.getZaehlung(zaehlungId);
+        final ZaehlungEntity zaehlungToUpdate = this.zaehlstelleService.getZaehlung(zaehlungId);
         zaehlungToUpdate.setDienstleisterkennung(dienstleisterDTO.getKennung());
-        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
 
         // updateZaehlung
-        this.indexService.erneuereZaehlung(
+        this.zaehlstelleService.erneuereZaehlung(
                 zaehlungToUpdate,
                 zaehlstelleByZaehlungId.getId());
 

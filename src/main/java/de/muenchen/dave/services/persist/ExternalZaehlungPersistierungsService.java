@@ -23,7 +23,7 @@ import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,12 +47,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierungsService {
 
     public ExternalZaehlungPersistierungsService(
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final ZeitintervallMapper zeitintervallMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
-        super(indexService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
+        super(zaehlstelleService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
     }
 
     /**
@@ -71,7 +71,7 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         // Prüfen, ob der Dienstleister berechtigt ist, die Zählung zu bearbeiten / zu speichern
         authorizationService.assertCanModifyZaehlung(zaehlungDto.getId());
 
-        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(zaehlungDto.getId());
+        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungDto.getId());
         for (final ZaehlungEntity zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
             if (zaehlung.getId().equals(zaehlungDto.getId())) {
                 final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen = getAllBewegungsbeziehungenFromZaehlung(zaehlungDto);
@@ -114,7 +114,7 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
                 break;
             }
         }
-        this.indexService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
+        this.zaehlstelleService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
 
         // Rückgabe der ZaehlungsId
         final var backendIdDto = new BackendIdDTO();
@@ -156,7 +156,7 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
 
     public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String dienstleisterKennung, final boolean isFachadmin)
             throws BrokenInfrastructureException {
-        return this.indexService.getZaehlungenForExternal(dienstleisterKennung, isFachadmin);
+        return this.zaehlstelleService.getZaehlungenForExternal(dienstleisterKennung, isFachadmin);
     }
 
     /**

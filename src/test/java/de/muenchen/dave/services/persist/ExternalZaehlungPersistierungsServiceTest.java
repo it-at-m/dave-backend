@@ -38,7 +38,7 @@ import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -67,7 +67,7 @@ import org.springframework.security.access.AccessDeniedException;
 class ExternalZaehlungPersistierungsServiceTest {
 
     @Mock
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     @Mock
     private ZeitintervallPersistierungsService zeitintervallPersistierungsService;
@@ -85,8 +85,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         // Erzeuge ein Spy-Objekt, so dass einzelne Hilfsmethoden (z.B. createHochrechnung)
         // bei Bedarf gestubbt werden können.
         service = Mockito
-                .spy(new ExternalZaehlungPersistierungsService(indexService, zeitintervallPersistierungsService, zeitintervallMapper,
-                        new SanitizationService(), new AuthorizationService(indexService, securityContextInformationExtractorService)));
+                .spy(new ExternalZaehlungPersistierungsService(zaehlstelleService, zeitintervallPersistierungsService, zeitintervallMapper,
+                        new SanitizationService(), new AuthorizationService(zaehlstelleService, securityContextInformationExtractorService)));
     }
 
     @Test
@@ -472,7 +472,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         zaehlung.setId(id);
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        doReturn(zaehlstelle).when(indexService).getZaehlstelleByZaehlungId(id);
+        doReturn(zaehlstelle).when(zaehlstelleService).getZaehlstelleByZaehlungId(id);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         // Ausführung
@@ -486,8 +486,8 @@ class ExternalZaehlungPersistierungsServiceTest {
         assertEquals("normal", zaehlstelle.getZaehlungen().get(0).getZaehlsituation());
 
         // Verifiziere Interaktionen
-        Mockito.verify(indexService, times(1)).getZaehlstelleByZaehlungId(id);
-        Mockito.verify(indexService, times(1)).erneuereZaehlstelle(zaehlstelle);
+        Mockito.verify(zaehlstelleService, times(1)).getZaehlstelleByZaehlungId(id);
+        Mockito.verify(zaehlstelleService, times(1)).erneuereZaehlstelle(zaehlstelle);
         Mockito.verifyNoInteractions(zeitintervallPersistierungsService);
     }
 
@@ -520,7 +520,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         zaehlung.getVerkehrsbeziehungen().add(beziehung);
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         // Mock: Mapping vom DTO zum Domain-Zeitintervall
@@ -546,7 +546,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         // Verifiziere, dass persist mit dem erzeugten Zeitintervall aufgerufen wurde
         Mockito.verify(zeitintervallPersistierungsService, times(1)).persistZeitintervalle(java.util.Collections.singletonList(persistedZeitintervall));
         // Verifiziere, dass der Index-Service aktualisiert wurde
-        Mockito.verify(indexService, times(1)).erneuereZaehlstelle(zaehlstelle);
+        Mockito.verify(zaehlstelleService, times(1)).erneuereZaehlstelle(zaehlstelle);
 
         // Die Zaehlung in der Zaehlstelle sollte Kategorien basierend auf dem Zeitintervall gesetzt haben
         assertNotNull(zaehlstelle.getZaehlungen().get(0).getKategorien());
@@ -577,7 +577,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         zaehlung.getVerkehrsbeziehungen().add(beziehung);
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         // Ausführung
@@ -593,7 +593,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         // persistZeitintervalle sollte hingegen nicht aufgerufen werden
         Mockito.verify(zeitintervallPersistierungsService, times(0)).persistZeitintervalle(org.mockito.ArgumentMatchers.anyList());
 
-        Mockito.verify(indexService, times(1)).erneuereZaehlstelle(zaehlstelle);
+        Mockito.verify(zaehlstelleService, times(1)).erneuereZaehlstelle(zaehlstelle);
     }
 
     @Test
@@ -617,7 +617,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         dto.setZaehlart(Zaehlart.N);
         dto.setWetter(Wetter.SUNNY);
         dto.setKnotenarme(List.of(armDto));
-        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         service.saveZaehlung(dto);
@@ -646,7 +646,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         armDto.setFilename("neu.csv");
         final var unbekannt = new ExternalKnotenarmDTO();
         unbekannt.setNummer(2);
-        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         dto.setKnotenarme(List.of(armDto, unbekannt));
@@ -668,7 +668,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         dto.setId(id);
         final var beziehung = new ExternalVerkehrsbeziehungDTO();
         dto.setVerkehrsbeziehungen(List.of(beziehung));
-        when(indexService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(id)).thenReturn(zaehlstelle);
         when(securityContextInformationExtractorService.isFachadmin()).thenReturn(true);
 
         beziehung.setId(UUID.randomUUID().toString());
@@ -701,7 +701,7 @@ class ExternalZaehlungPersistierungsServiceTest {
         zaehlung.setDienstleisterkennung("dl1");
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        when(indexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(id)).thenReturn(zaehlung);
 
         // Nutzer mit einem anderen Username als der Dienstleisterkennung der Zählung und ohne Rolle Fachadmin setzen
         when(securityContextInformationExtractorService.getAuthenticatedUsername()).thenReturn("tester");

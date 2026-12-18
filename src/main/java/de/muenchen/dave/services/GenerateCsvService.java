@@ -28,14 +28,14 @@ public class GenerateCsvService {
 
     private final DatentabelleCsvZaehldatumMapper datentabelleCsvZaehldatumMapper;
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     public GenerateCsvService(final LadeZaehldatenService ladeZaehldatenService,
             final DatentabelleCsvZaehldatumMapper datentabelleCsvZaehldatumMapper,
-            final ZaehlstelleIndexService indexService) {
+            final ZaehlstelleService zaehlstelleService) {
         this.ladeZaehldatenService = ladeZaehldatenService;
         this.datentabelleCsvZaehldatumMapper = datentabelleCsvZaehldatumMapper;
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
     }
 
     /**
@@ -354,8 +354,8 @@ public class GenerateCsvService {
      * @throws DataNotFoundException Wenn keine Daten gelesen werden konnten
      */
     public CsvMetaObject getCsvMetaObject(final UUID zaehlungId) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = indexService.getZaehlstelleByZaehlungId(zaehlungId);
-        final ZaehlungEntity zaehlung = indexService.getZaehlung(zaehlungId);
+        final ZaehlstelleEntity zaehlstelle = zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlungEntity zaehlung = zaehlstelleService.getZaehlung(zaehlungId);
         final CsvMetaObject metaObject = new CsvMetaObject();
         metaObject.setZaehlstelle(zaehlstelle);
         metaObject.setZaehlung(zaehlung);
