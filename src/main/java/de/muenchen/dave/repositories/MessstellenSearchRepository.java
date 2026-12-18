@@ -5,7 +5,7 @@ import de.muenchen.dave.domain.suche.SearchAndFilterOptionsMessstelle;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 
-public interface MessstellenRepositoryCustom {
+public interface MessstellenSearchRepository {
 
     List<MessstelleEntity> suggestSearch(String query, SearchAndFilterOptionsMessstelle searchAndFilterOptions, Pageable pageable);
 

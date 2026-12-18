@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * IDs, anschließend wendet die Criteria API die strukturellen Filter und die Seitenauswahl an.
  */
 @Repository
-public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryCustom {
+public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepository {
 
     private final EntityManager entityManager;
     private final String schema;
@@ -40,7 +40,7 @@ public class ZaehlstellenRepositoryCustomImpl implements ZaehlstellenRepositoryC
      * @param entityManager EntityManager für native und Criteria-Abfragen
      * @param schema konfigurierter Schema-Name
      */
-    public ZaehlstellenRepositoryCustomImpl(
+    public ZaehlstellenSearchRepositoryImpl(
             final EntityManager entityManager,
             @Value("${db.schema}") final String schema) {
         this.entityManager = entityManager;

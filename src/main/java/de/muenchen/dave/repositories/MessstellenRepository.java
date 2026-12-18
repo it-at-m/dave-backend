@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface MessstellenRepository extends JpaRepository<MessstelleEntity, UUID>, MessstellenRepositoryCustom {
+public interface MessstellenRepository extends JpaRepository<MessstelleEntity, UUID>, MessstellenSearchRepository {
 
     List<MessstelleEntity> findAllBySichtbarDatenportalIsTrue();
 

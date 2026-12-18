@@ -6,7 +6,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 
-public interface ZaehlstellenRepositoryCustom {
+public interface ZaehlstellenSearchRepository {
 
     List<ZaehlstelleEntity> suggestSearch(String query, SearchAndFilterOptionsZaehlstelle searchAndFilterOptions, Pageable pageable);
 
