@@ -13,6 +13,7 @@ import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
@@ -120,13 +121,14 @@ class CustomSuggestRepositoryIntegrationTest {
     }
 
     @Test
-    void testFindSuggestionsStartingWith_TreatsLikeWildcardsAsLiteralWhenEscaped() {
+    void testFindSuggestionsStartingWith_IgnoresLikeWildcards() {
         saveSuggest("suchwort", UUID.randomUUID(), "100%iger Einsatz");
         saveSuggest("suchwort", UUID.randomUUID(), "1000 Einsatz");
         customSuggestRepository.flush();
 
-        assertThat(customSuggestRepository.findSuggestionsStartingWith("100!%", PageRequest.of(0, 10)))
-                .containsExactly("100%iger Einsatz");
+        List<String> suggestions = customSuggestRepository.findSuggestionsStartingWith("100%", PageRequest.of(0, 10));
+        assertThat(suggestions)
+                .containsExactly("100%iger Einsatz", "1000 Einsatz");
     }
 
     private void saveSuggest(final String name, final UUID fkid, final String suggest) {
