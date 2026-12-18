@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * Sperre der Stammdatentabelle verhindert Änderungen der Kopierquelle während der Übernahme.
  */
 @Component
-public class V22__kopiere_hochrechnungsfaktoren extends BaseJavaMigration {
+public class V23__kopiere_hochrechnungsfaktoren extends BaseJavaMigration {
 
     @Override
     public void migrate(final Context context) throws SQLException {

@@ -33,7 +33,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-class V19MigrateMessstellenIntegrationTest {
+class V20MigrateMessstellenIntegrationTest {
 
     @SuppressWarnings("resource")
     @Container
@@ -50,7 +50,7 @@ class V19MigrateMessstellenIntegrationTest {
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V1__dave-Initialisierung.sql"))
                 .execute(dataSource);
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V18__create_messstelle.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V19__create_messstelle.sql"))
                 .execute(dataSource);
     }
 
@@ -116,7 +116,7 @@ class V19MigrateMessstellenIntegrationTest {
         try (Connection connection = dataSource.getConnection()) {
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
-            new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
+            new V20__migrate_messstellen_from_elasticsearch(index).migrate(context);
         }
         verify(index).findAll(PageRequest.of(0, 500));
         verifyNoMoreInteractions(index);
@@ -215,7 +215,7 @@ class V19MigrateMessstellenIntegrationTest {
         try (Connection connection = dataSource.getConnection()) {
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
-            new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
+            new V20__migrate_messstellen_from_elasticsearch(index).migrate(context);
         }
 
         try (Connection connection = dataSource.getConnection();
@@ -259,7 +259,7 @@ class V19MigrateMessstellenIntegrationTest {
         try (Connection connection = dataSource.getConnection()) {
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
-            new V19__migrate_messstellen_from_elasticsearch(index).migrate(context);
+            new V20__migrate_messstellen_from_elasticsearch(index).migrate(context);
         }
 
         assertThat(countRows("messstelle")).isZero();
