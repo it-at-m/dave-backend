@@ -188,7 +188,7 @@ public class ZaehlstelleIndexService {
             throws BrokenInfrastructureException, DataNotFoundException {
 
         final ZaehlungEntity zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
-        this.knotenarmSynchronisierungsService.synchronisiere(
+        this.knotenarmSynchronisierungsService.synchronize(
                 zdto,
                 zaehlung);
         this.bewegungsbeziehungSynchronisierungsService.synchronizeNewZaehlung(
@@ -238,7 +238,7 @@ public class ZaehlstelleIndexService {
                         "Die Zählung konnte in der Zählstelle nicht gefunden werden."));
 
         this.zaehlungMapper.updateEntity(zdto, existingZaehlung);
-        this.knotenarmSynchronisierungsService.synchronisiere(
+        this.knotenarmSynchronisierungsService.synchronize(
                 zdto,
                 existingZaehlung);
         this.bewegungsbeziehungSynchronisierungsService.synchronize(

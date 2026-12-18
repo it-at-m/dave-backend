@@ -20,7 +20,7 @@ public class KnotenarmSynchronisierungsService {
 
     private final KnotenarmMapper knotenarmMapper;
 
-    public void synchronisiere(
+    public void synchronize(
             final BearbeiteZaehlungDTO dto,
             final ZaehlungEntity zaehlung) {
         final List<BearbeiteKnotenarmDTO> knotenarmDtos = ListUtils.emptyIfNull(dto.getKnotenarme());
