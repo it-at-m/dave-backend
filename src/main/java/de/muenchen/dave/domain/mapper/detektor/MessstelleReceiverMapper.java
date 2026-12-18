@@ -125,7 +125,8 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
     @Mapping(target = "suchwoerterNeu", ignore = true)
-    MessstelleEntity updateMessstelle(@MappingTarget final MessstelleEntity existing, final MessstelleDto dto, @Context final StadtbezirkService stadtbezirkService);
+    MessstelleEntity updateMessstelle(@MappingTarget final MessstelleEntity existing, final MessstelleDto dto,
+            @Context final StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "standort", ignore = true)
