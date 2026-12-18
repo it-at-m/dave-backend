@@ -7,6 +7,7 @@ import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -50,7 +51,7 @@ public class LadeZaehldatenController {
         try {
             log.info("ladeZaehldatenProcessed für Zaehlung {} aufgerufen", zaehlungId);
             final LadeProcessedZaehldatenDTO processedZaehldaten = processZaehldatenService.ladeProcessedZaehldaten(
-                    zaehlungId,
+                    UUID.fromString(zaehlungId),
                     options);
             log.info("laden der Daten abgeschlossen.");
             log.debug("Zähldaten: {}", processedZaehldaten.toString());

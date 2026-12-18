@@ -15,7 +15,7 @@ public class RepositoryConfiguration implements RepositoryRestConfigurer {
     private EntityManager entityManager;
 
     @Override
-    public void configureRepositoryRestConfiguration(RepositoryRestConfiguration config, CorsRegistry corsRegistry) {
+    public void configureRepositoryRestConfiguration(final RepositoryRestConfiguration config, final CorsRegistry corsRegistry) {
         config.exposeIdsFor(
                 entityManager.getMetamodel().getEntities().stream()
                         .map(Type::getJavaType)

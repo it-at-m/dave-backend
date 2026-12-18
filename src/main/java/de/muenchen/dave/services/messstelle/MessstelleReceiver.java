@@ -1,15 +1,15 @@
 package de.muenchen.dave.services.messstelle;
 
 import de.muenchen.dave.configuration.LogExecutionTime;
-import de.muenchen.dave.domain.elasticsearch.detektor.Messquerschnitt;
-import de.muenchen.dave.domain.elasticsearch.detektor.Messstelle;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapper;
+import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.model.MessstelleChangeMessage;
 import de.muenchen.dave.geodateneai.gen.api.MessstelleApi;
 import de.muenchen.dave.geodateneai.gen.model.MessquerschnittDto;
 import de.muenchen.dave.geodateneai.gen.model.MessstelleDto;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.StadtbezirkService;
 import de.muenchen.dave.services.email.EmailSendService;
@@ -25,12 +25,21 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Die Klasse {@link MessstelleReceiver} holt alle relevanten Messstellen aus MobidaM und vergibt
  * diese dem {@link MessstelleService} zur weiteren Verarbeitung.
  * Soll nicht auf den externen Umgebungen laufen.
+ * <p>
+ * Der parallele Import verarbeitet Messstellen in verschiedenen Threads. Da Spring-Transaktionen
+ * threadgebunden sind, wird für die Verarbeitung jeder Messstelle ein {@link TransactionTemplate}
+ * verwendet. Dadurch erfolgen das Speichern der Messstelle und ihrer Vorschläge gemeinsam in einer
+ * Transaktion; eine bereits aktive Transaktion des jeweiligen Threads wird übernommen.
+ * Der E-Mail-Versand erfolgt erst nach erfolgreichem Commit.
  */
 @Slf4j
 @Service
@@ -39,11 +48,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessstelleReceiver {
 
     private final MessstelleIndexService messstelleIndexService;
-    private final CustomSuggestIndexService customSuggestIndexService;
+    private final CustomSuggestService customSuggestService;
     private final StadtbezirkService stadtbezirkService;
     private final LageplanService lageplanService;
     private final EmailSendService emailSendService;
     private final SanitizationService sanitizationService;
+    private final PlatformTransactionManager transactionManager;
     private MessstelleApi messstelleApi;
     private MessstelleReceiverMapper messstelleReceiverMapper;
 
@@ -55,7 +65,6 @@ public class MessstelleReceiver {
      */
     @Scheduled(cron = "${dave.messstelle.cron}")
     @SchedulerLock(name = "loadMessstellenCron", lockAtMostFor = "${dave.messstelle.shedlock}", lockAtLeastFor = "${dave.messstelle.shedlock}")
-    @Transactional
     @LogExecutionTime
     public void loadMessstellenCron() {
         // To assert that the lock is held (prevents misconfiguration errors)
@@ -78,14 +87,15 @@ public class MessstelleReceiver {
 
     protected void processingMessstellen(final List<MessstelleDto> messstellen) {
         log.debug("#processingMessstellenCron");
+        final var transactionTemplate = new TransactionTemplate(transactionManager);
         // Daten aus Dave laden
-        messstellen.parallelStream().forEach(messstelleDto -> {
+        messstellen.parallelStream().forEach(messstelleDto -> transactionTemplate.executeWithoutResult(status -> {
             log.debug("#findById");
             messstelleIndexService.findByMstId(messstelleDto.getMstId())
                     .ifPresentOrElse(
                             found -> this.updateMessstelle(found, messstelleDto),
                             () -> this.createMessstelle(messstelleDto));
-        });
+        }));
     }
 
     /**
@@ -98,12 +108,12 @@ public class MessstelleReceiver {
      */
     protected void createMessstelle(final MessstelleDto dto) {
         log.info("#createMessstelleCron");
-        Messstelle newMessstelle = messstelleReceiverMapper.createMessstelle(dto, stadtbezirkService);
+        MessstelleEntity newMessstelle = messstelleReceiverMapper.createMessstelle(dto, stadtbezirkService);
         sanitizationService.sanitizeMessstelle(newMessstelle);
-        customSuggestIndexService.createSuggestionsForMessstelle(newMessstelle);
+        customSuggestService.createSuggestionsForMessstelle(newMessstelle);
         newMessstelle = messstelleIndexService.saveMessstelleWithDetectors(newMessstelle);
         this.sendMailForUpdatedOrChangedMessstelle(
-                newMessstelle.getId(),
+                newMessstelle.getId().toString(),
                 newMessstelle.getMstId(),
                 null, // neue Messstellen besitzen keinen alten Status
                 newMessstelle.getStatus());
@@ -117,12 +127,12 @@ public class MessstelleReceiver {
      * werden verworfen und somit nicht mitgespeichert.
      *
      * @param existingMessstelle als bereits gespeicherte Messstelle.
-     * @param dto der Messstelle mit den zu aktualisierenden Daten.
+     * @param dto der MessstelleEntity mit den zu aktualisierenden Daten.
      */
-    protected void updateMessstelle(final Messstelle existingMessstelle, final MessstelleDto dto) {
+    protected void updateMessstelle(final MessstelleEntity existingMessstelle, final MessstelleDto dto) {
         log.info("#updateMessstelleCron");
         final var statusMessstelleAlt = existingMessstelle.getStatus();
-        final Messstelle toSave = messstelleReceiverMapper.updateMessstelle(existingMessstelle, dto, stadtbezirkService);
+        final MessstelleEntity toSave = messstelleReceiverMapper.updateMessstelle(existingMessstelle, dto, stadtbezirkService);
         try {
             toSave.setLageplanVorhanden(lageplanService.lageplanVorhanden(toSave.getMstId()));
         } catch (final Exception exception) {
@@ -131,12 +141,12 @@ public class MessstelleReceiver {
         final var updatedMessquerschnitte = updateMessquerschnitteOfMessstelle(toSave.getMessquerschnitte(), dto.getMessquerschnitte());
         toSave.setMessquerschnitte(updatedMessquerschnitte);
         sanitizationService.sanitizeMessstelle(toSave);
-        customSuggestIndexService.updateSuggestionsForMessstelle(toSave);
-        final Messstelle updated = messstelleIndexService.saveMessstelleWithDetectors(toSave);
+        customSuggestService.updateSuggestionsForMessstelle(toSave);
+        final MessstelleEntity updated = messstelleIndexService.saveMessstelleWithDetectors(toSave);
         final var statusMessstelleNeu = updated.getStatus();
         if (statusMessstelleAlt != statusMessstelleNeu) {
             this.sendMailForUpdatedOrChangedMessstelle(
-                    updated.getId(),
+                    updated.getId().toString(),
                     updated.getMstId(),
                     statusMessstelleAlt,
                     statusMessstelleNeu);
@@ -152,8 +162,8 @@ public class MessstelleReceiver {
      * @param messquerschnitteDto die DTOs mit den aktuellen Messquerschnittsdaten
      * @return die aktualisierte Liste der Messquerschnitte
      */
-    protected List<Messquerschnitt> updateMessquerschnitteOfMessstelle(
-            final List<Messquerschnitt> messquerschnitte,
+    protected List<MessquerschnittEntity> updateMessquerschnitteOfMessstelle(
+            final List<MessquerschnittEntity> messquerschnitte,
             final List<MessquerschnittDto> messquerschnitteDto) {
         if (CollectionUtils.isNotEmpty(messquerschnitteDto)) {
             messquerschnitteDto.forEach(messquerschnittDto -> {
@@ -186,6 +196,19 @@ public class MessstelleReceiver {
             final String mstId,
             final MessstelleStatus statusAlt,
             final MessstelleStatus statusNeu) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    sendMail(id, mstId, statusAlt, statusNeu);
+                }
+            });
+        } else {
+            sendMail(id, mstId, statusAlt, statusNeu);
+        }
+    }
+
+    private void sendMail(final String id, final String mstId, final MessstelleStatus statusAlt, final MessstelleStatus statusNeu) {
         final var messstelleChangeMessage = new MessstelleChangeMessage();
         messstelleChangeMessage.setTechnicalIdMst(id);
         messstelleChangeMessage.setMstId(mstId);

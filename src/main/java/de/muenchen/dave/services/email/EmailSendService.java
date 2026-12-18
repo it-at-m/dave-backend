@@ -2,15 +2,16 @@ package de.muenchen.dave.services.email;
 
 import de.muenchen.dave.domain.ChatMessage;
 import de.muenchen.dave.domain.dtos.EmailAddressDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.Participant;
 import de.muenchen.dave.domain.model.MessstelleChangeMessage;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.services.DienstleisterService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.mail.Email;
@@ -30,7 +31,7 @@ public class EmailSendService {
 
     private final EmailAddressService emailAddressService;
     private final DienstleisterService dienstleisterService;
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     @Value("${dave.email.address}")
     private String emailAddress;
     @Value("${dave.email.sender.url.adminportal}")
@@ -46,10 +47,10 @@ public class EmailSendService {
             final EmailAddressService emailAddressService,
             final DienstleisterService dienstleisterService,
             final @Lazy
-            ZaehlstelleIndexService indexService) {
+            ZaehlstelleService zaehlstelleService) {
         this.emailAddressService = emailAddressService;
         this.dienstleisterService = dienstleisterService;
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
     }
 
     /**
@@ -64,12 +65,12 @@ public class EmailSendService {
         String link = "";
 
         // Zählung und Zählstelle werden für zusätzliche Informationen für den Inhalt der EMail benötigt
-        final String zaehlungId = message.getZaehlungId().toString();
-        final Zaehlung zaehlung;
-        final Zaehlstelle zaehlstelle;
+        final UUID zaehlungId = message.getZaehlungId();
+        final ZaehlungEntity zaehlung;
+        final ZaehlstelleEntity zaehlstelle;
         try {
-            zaehlung = this.indexService.getZaehlung(zaehlungId);
-            zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
+            zaehlung = this.zaehlstelleService.getZaehlung(zaehlungId);
+            zaehlstelle = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
         } catch (final DataNotFoundException e) {
             log.error("Es wurde keine Email versandt, da die Zählung oder die Zählstelle nicht gefunden wurde.");
             return;

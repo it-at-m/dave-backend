@@ -1,19 +1,23 @@
 package de.muenchen.dave.domain.dtos.external;
 
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import java.util.List;
+import java.util.UUID;
 import lombok.Data;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Data
 public class ExternalZaehlstelleDTO {
 
-    String id;
+    UUID id;
 
     String nummer;
 
     Integer stadtbezirkNummer;
 
-    GeoPoint punkt;
+    /*
+     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
+     */
+    GeoPointDTOAdapter punkt;
 
     String kommentar;
 

@@ -1,9 +1,13 @@
 package de.muenchen.dave.services.processzaehldaten;
 
-import de.muenchen.dave.domain.*;
+import de.muenchen.dave.domain.Bewegungsbeziehung;
+import de.muenchen.dave.domain.Laengsverkehr;
+import de.muenchen.dave.domain.PkwEinheit;
+import de.muenchen.dave.domain.Querungsverkehr;
+import de.muenchen.dave.domain.Verkehrsbeziehung;
+import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.messstelle.RoundingService;
 import java.util.Comparator;
@@ -30,7 +34,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param zaehlung Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      * @return Eine Map von {@link Verkehrsbeziehung} auf
      *         {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}. Nur
@@ -39,7 +44,7 @@ public final class MappingUtil {
      */
     public static Map<Verkehrsbeziehung, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> mapVerkehrsbeziehungen(
             final OptionsDTO options,
-            final Zaehlung zaehlung,
+            final PkwEinheit pkwEinheit,
             final List<Zeitintervall> zeitintervalle) {
         final Map<Verkehrsbeziehung, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan = new LinkedHashMap<>();
 
@@ -48,7 +53,7 @@ public final class MappingUtil {
             if (!isVerkehrsbeziehungNachOrKreisverkehrSet(zeitintervall)) {
                 continue;
             }
-            calculateZaehldatum(zeitintervall, options, zaehlung, ladeZaehldatumBelastungsplan, Zeitintervall::getVerkehrsbeziehung, null);
+            calculateZaehldatum(zeitintervall, options, pkwEinheit, ladeZaehldatumBelastungsplan, Zeitintervall::getVerkehrsbeziehung, null);
         }
         return ladeZaehldatumBelastungsplan;
     }
@@ -60,7 +65,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param zaehlung Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die pkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
      * @return Eine Map von {@link Laengsverkehr} auf
@@ -70,7 +76,7 @@ public final class MappingUtil {
      */
     public static Map<Laengsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> mapLaengsverkehre(
             final OptionsDTO options,
-            final Zaehlung zaehlung,
+            final PkwEinheit pkwEinheit,
             final List<Zeitintervall> zeitintervalle) {
         final List<Zeitintervall> laengsverkehrIntervalle = zeitintervalle.stream()
                 .filter(MappingUtil::isLaengsverkehrKnotenarm)
@@ -80,7 +86,7 @@ public final class MappingUtil {
         final Map<Laengsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan = new LinkedHashMap<>();
 
         for (Zeitintervall zi : laengsverkehrIntervalle) {
-            calculateZaehldatum(zi, options, zaehlung, ladeZaehldatumBelastungsplan, Zeitintervall::getLaengsverkehr, Laengsverkehr::getKnotenarm);
+            calculateZaehldatum(zi, options, pkwEinheit, ladeZaehldatumBelastungsplan, Zeitintervall::getLaengsverkehr, Laengsverkehr::getKnotenarm);
         }
         return ladeZaehldatumBelastungsplan;
     }
@@ -92,7 +98,8 @@ public final class MappingUtil {
      * <p>
      *
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param zaehlung Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die PkwEinheit, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param zeitintervalle Die Liste der zu verarbeitenden Zeitintervalle.
      *
      * @return Eine Map von {@link Querungsverkehr} auf
@@ -102,7 +109,7 @@ public final class MappingUtil {
      */
     public static Map<Querungsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> mapQuerungsverkehre(
             final OptionsDTO options,
-            final Zaehlung zaehlung,
+            final PkwEinheit pkwEinheit,
             final List<Zeitintervall> zeitintervalle) {
         final List<Zeitintervall> querungsverkehrIntervalle = zeitintervalle.stream()
                 .filter(MappingUtil::isQuerungsverkehrKnotenarm)
@@ -112,7 +119,7 @@ public final class MappingUtil {
         final Map<Querungsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan = new LinkedHashMap<>();
 
         for (Zeitintervall zi : querungsverkehrIntervalle) {
-            calculateZaehldatum(zi, options, zaehlung, ladeZaehldatumBelastungsplan, Zeitintervall::getQuerungsverkehr, Querungsverkehr::getKnotenarm);
+            calculateZaehldatum(zi, options, pkwEinheit, ladeZaehldatumBelastungsplan, Zeitintervall::getQuerungsverkehr, Querungsverkehr::getKnotenarm);
         }
         return ladeZaehldatumBelastungsplan;
     }
@@ -127,27 +134,28 @@ public final class MappingUtil {
      *
      * @param zi Das zu verarbeitende {@link Zeitintervall}.
      * @param options Konfigurations- und Optionsdaten, z. B. ob gerundet werden soll.
-     * @param zaehlung Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet wird.
+     * @param pkwEinheit Die Zählung, deren Einheit für die Umwandlung der Zeitintervalle verwendet
+     *            wird.
      * @param ladeZaehldatumBelastungsplan Die zu befüllende Map von {@link Bewegungsbeziehung} auf
-     *            {@link de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}.
+     *            {@link ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum}.
      * @param keyExtractor Funktion zur Ermittlung der Bewegungsbeziehung aus dem Zeitintervall.
      * @param knotenarmExtractor Funktion zur Ermittlung des Knotenarms aus der
      *            {@link Bewegungsbeziehung} bei
      *            {@link Laengsverkehr} und {@link Querungsverkehr}.
      */
     private static <T extends Bewegungsbeziehung> void calculateZaehldatum(
-            Zeitintervall zi,
-            OptionsDTO options,
-            Zaehlung zaehlung,
-            Map<T, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan,
-            Function<Zeitintervall, T> keyExtractor,
-            Function<T, Integer> knotenarmExtractor) {
+            final Zeitintervall zi,
+            final OptionsDTO options,
+            final PkwEinheit pkwEinheit,
+            final Map<T, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> ladeZaehldatumBelastungsplan,
+            final Function<Zeitintervall, T> keyExtractor,
+            final Function<T, Integer> knotenarmExtractor) {
         // Schlüssel bestimmen
         final T key = keyExtractor.apply(zi);
         try {
             // Zwischenergebnisse in lokalen Variablen
             final boolean isTageswert = LadeZaehldatenService.isZeitintervallForTageswert(zi, options);
-            final LadeZaehldatumDTO mappedZaehldatum = LadeZaehldatenService.mapToZaehldatum(zi, zaehlung.getPkwEinheit(), options);
+            final LadeZaehldatumDTO mappedZaehldatum = LadeZaehldatenService.mapToZaehldatum(zi, pkwEinheit, options);
             final LadeZaehldatumDTO roundedZaehldatum = RoundingService.roundToNearestIfRoundingIsChosen(mappedZaehldatum, options);
 
             final ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum value = new ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum(
@@ -159,10 +167,10 @@ public final class MappingUtil {
                     log.error("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehung für key={}", key);
                     throw new IllegalStateException("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehung für key=" + key);
                 } else {
-                    log.error("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehungen für Knotenarm {}. " +
+                    log.error("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehungen für KnotenarmEntity {}. " +
                             "Existierender Wert: {}, neuer Wert: {}, verursachendes Zeitintervall: {}",
                             knotenarmExtractor.apply(key), ladeZaehldatumBelastungsplan.get(key), value, zi);
-                    throw new IllegalStateException("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehungen für Knotenarm "
+                    throw new IllegalStateException("Fehler beim Berechnen der Daten: doppelte Bewegungsbeziehungen für KnotenarmEntity "
                             + knotenarmExtractor.apply(key));
                 }
             }
@@ -174,7 +182,7 @@ public final class MappingUtil {
                     log.debug("Mapping Zeitintervall -> key={}, isTageswert={}, zaehldatum={}, roundedZaehldatum={}",
                             key, isTageswert, mappedZaehldatum, roundedZaehldatum);
                 } else {
-                    log.debug("Zuordnung: Knotenarm={}, isTageswert={}, zaehldatum(original)={}, zaehldatum(gerundet)={}, zeitintervall={}",
+                    log.debug("Zuordnung: KnotenarmEntity={}, isTageswert={}, zaehldatum(original)={}, zaehldatum(gerundet)={}, zeitintervall={}",
                             knotenarmExtractor.apply(key), isTageswert, mappedZaehldatum, roundedZaehldatum, zi);
 
                 }
@@ -184,7 +192,7 @@ public final class MappingUtil {
                 log.error("Fehler beim Verarbeiten des Zeitintervalls {} (Key={}): {}",
                         zi, key, e.getMessage(), e);
             } else {
-                log.error("Fehler beim Verarbeiten des Zeitintervalls {} (Knotenarm={}): {}",
+                log.error("Fehler beim Verarbeiten des Zeitintervalls {} (KnotenarmEntity={}): {}",
                         zi, key != null ? knotenarmExtractor.apply(key) : "null", e.getMessage(), e);
             }
             throw e;

@@ -95,7 +95,7 @@ public class DatentabellePdfZaehldaten {
      * @param activeCategories Kategorien bzw. Spalten, die sich diese Breite teilen
      * @return
      */
-    private int calcWidth(int maxWidth, int activeCategories) {
+    private int calcWidth(final int maxWidth, final int activeCategories) {
         if (activeCategories == 0) {
             return 0;
         } else {

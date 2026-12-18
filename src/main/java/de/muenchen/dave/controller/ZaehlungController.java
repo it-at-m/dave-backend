@@ -9,6 +9,7 @@ import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
 import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.services.ChatMessageService;
@@ -16,6 +17,8 @@ import de.muenchen.dave.services.persist.ExternalZaehlungPersistierungsService;
 import de.muenchen.dave.services.persist.InternalZaehlungPersistierungsService;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -68,7 +71,7 @@ public class ZaehlungController {
             @RequestParam(value = REQUEST_PARAMETER_ZAEHLSTELLE_ID) @NotNull final String zaehlstelleId) {
         log.debug("Zaehlung speichern: {}", zaehlung);
         try {
-            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.saveZaehlung(zaehlung, zaehlstelleId);
+            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.saveZaehlung(zaehlung, UUID.fromString(zaehlstelleId));
             this.chatMessageService.saveUpdateMessageForZaehlungInternal(backendIdDto.getId());
             log.debug("Die Zaehlung wurde erfolgreich gespeichert.");
             return ResponseEntity.ok(backendIdDto);
@@ -84,7 +87,7 @@ public class ZaehlungController {
     public ResponseEntity<Boolean> deleteZaehlung(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) @NotNull final String zaehlungId) {
         log.debug("Zaehlung löschen: {}", zaehlungId);
         try {
-            final boolean isDeleted = this.internalZaehlungPersistierungsService.deleteZaehlung(zaehlungId);
+            final boolean isDeleted = this.internalZaehlungPersistierungsService.deleteZaehlung(UUID.fromString(zaehlungId));
             return ResponseEntity.ok(isDeleted);
         } catch (final DataNotFoundException dnfe) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, dnfe.getMessage());
@@ -127,6 +130,8 @@ public class ZaehlungController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (final AccessDeniedException ade) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, ade.getMessage());
+        } catch (final InvalidExternalZaehlungException iae) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, iae.getMessage());
         }
     }
 
@@ -142,7 +147,7 @@ public class ZaehlungController {
             final BackendIdDTO backendIdDto = this.externalZaehlungPersistierungsService.updateStatus(updateZaehlung);
             this.chatMessageService.saveUpdateMessageForZaehlungStatus(backendIdDto.getId(), updateZaehlung);
             // Wenn eine Zaehlung beauftragt wird, deren Zaehldatum bereits in der Vergangeheit liegt, so wird der Status gleich auf COUNTING gesetzt
-            if (updateZaehlung.getStatus().equalsIgnoreCase(Status.INSTRUCTED.name())) {
+            if (Objects.equals(updateZaehlung.getStatus(), Status.INSTRUCTED)) {
                 this.externalZaehlungPersistierungsService.updateStatusIfDateIsInThePast(updateZaehlung, Status.COUNTING);
             }
             log.debug("Der Status wurde erfolgreich aktualisiert");
@@ -162,7 +167,8 @@ public class ZaehlungController {
             @RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) @NotNull final String zaehlungId) {
         log.debug("Zaehlung {} Dienstleisterkennung aktualisieren: {}", zaehlungId, dienstleisterDTO);
         try {
-            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.updateDienstleisterkennung(zaehlungId, dienstleisterDTO);
+            final BackendIdDTO backendIdDto = this.internalZaehlungPersistierungsService.updateDienstleisterkennung(UUID.fromString(zaehlungId),
+                    dienstleisterDTO);
             this.chatMessageService.saveUpdateMessageForZaehlungInternal(backendIdDto.getId());
             log.debug("Die Zaehlung wurde erfolgreich aktualisiert.");
             return ResponseEntity.ok(backendIdDto);

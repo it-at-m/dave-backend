@@ -17,8 +17,8 @@ import de.muenchen.dave.domain.dtos.init.ConfigurationDTO;
 import de.muenchen.dave.domain.dtos.init.TenantConfigurationDTO;
 import de.muenchen.dave.domain.mapper.StadtbezirkMapper;
 import de.muenchen.dave.domain.mapper.StadtbezirksviertelMapper;
-import de.muenchen.dave.repositories.relationaldb.StadtbezirkRepository;
-import de.muenchen.dave.repositories.relationaldb.StadtbezirksviertelRepository;
+import de.muenchen.dave.repositories.StadtbezirkRepository;
+import de.muenchen.dave.repositories.StadtbezirksviertelRepository;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class StadtbezirkServiceTest {
         final List<StadtbezirkDTO> expected = List.of(new StadtbezirkDTO());
         when(stadtbezirkRepository.findByStadt(stadt)).thenReturn(entities);
         when(stadtbezirkMapper.entities2Dtos(entities)).thenReturn(expected);
-        tenantConfiguration.setCity(stadt);
+        //      tenantConfiguration.setCity(stadt);
 
         final List<StadtbezirkDTO> result = stadtbezirkService.getStadtbezirkByStadt(stadt);
 

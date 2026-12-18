@@ -9,20 +9,21 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.csv.CsvMetaObject;
 import de.muenchen.dave.domain.dtos.CsvDTO;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
-import de.muenchen.dave.domain.elasticsearch.Knotenarm;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.*;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.services.GenerateCsvService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 public class GenerateCsvServiceSpringTest {
 
-    public static final String MOCKABLE_ZAEHLUNG_ID = "6837e615-ea6e-4e42-9c6f-f9aadde6599f";
+    public static final UUID MOCKABLE_ZAEHLUNG_ID = UUID.fromString("6837e615-ea6e-4e42-9c6f-f9aadde6599f");
 
     @Autowired
     private GenerateCsvService generateCsvService;
@@ -70,59 +71,59 @@ public class GenerateCsvServiceSpringTest {
     private CustomSuggestIndex customSuggestIndex;
 
     @MockitoBean
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
-    public static Zaehlung getZaehlung() {
-        Zaehlung zaehlung = new Zaehlung();
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
+
+    public static ZaehlungEntity getZaehlung() {
+        ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setId(MOCKABLE_ZAEHLUNG_ID);
         zaehlung.setDatum(LocalDate.of(2020, 11, 4));
         zaehlung.setJahr("2020");
         zaehlung.setMonat("November");
         zaehlung.setJahreszeit("Herbst");
-        zaehlung.setZaehlart(String.valueOf(Zaehlart.N));
-        zaehlung.setPunkt(null);
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setTagesTyp(null);
         zaehlung.setProjektNummer("M3213");
         zaehlung.setProjektName("VZ Testinger");
         zaehlung.setSonderzaehlung(false);
         zaehlung.setKategorien(null);
         zaehlung.setKreisverkehr(false);
-        zaehlung.setStatus("ACTIVE");
+        zaehlung.setStatus(Status.ACTIVE);
         zaehlung.setZaehlsituation("Situation normal");
         zaehlung.setZaehlsituationErweitert("Alles in bester Ordnung");
         zaehlung.setZaehlIntervall(15);
-        zaehlung.setWetter(Wetter.CONTINUOUS_RAINY.toString());
-        zaehlung.setZaehldauer(Zaehldauer.DAUER_2_X_4_STUNDEN.toString());
-        zaehlung.setQuelle(Quelle.MANUALLY.toString());
+        zaehlung.setWetter(Wetter.CONTINUOUS_RAINY);
+        zaehlung.setZaehldauer(Zaehldauer.DAUER_2_X_4_STUNDEN);
+        zaehlung.setQuelle(Quelle.MANUALLY);
         zaehlung.setSchulZeiten(null);
         zaehlung.setSuchwoerter(null);
         zaehlung.setVerkehrsbeziehungen(Lists.newArrayList());
         zaehlung.setKreuzungsname("Leopoldstr. - Feilitzschstr. - Herzogstr.");
 
-        Knotenarm knotenarm1 = new Knotenarm();
+        KnotenarmEntity knotenarm1 = new KnotenarmEntity();
         knotenarm1.setNummer(1);
         knotenarm1.setStrassenname("Cosimastr.");
-        Knotenarm knotenarm2 = new Knotenarm();
+        KnotenarmEntity knotenarm2 = new KnotenarmEntity();
         knotenarm2.setNummer(3);
         knotenarm2.setStrassenname("Cosimastr");
-        Knotenarm knotenarm3 = new Knotenarm();
+        KnotenarmEntity knotenarm3 = new KnotenarmEntity();
         knotenarm3.setNummer(4);
         knotenarm3.setStrassenname("Wahnfriedallee");
-        List<Knotenarm> knotenarmList = new ArrayList<>();
+        List<KnotenarmEntity> knotenarmList = new ArrayList<>();
         knotenarmList.add(knotenarm1);
         knotenarmList.add(knotenarm2);
         knotenarmList.add(knotenarm3);
 
         zaehlung.setKnotenarme(knotenarmList);
 
-        zaehlung.setPkwEinheit(null);
-
         return zaehlung;
     }
 
-    public static Zaehlstelle getZaehlstelle(Zaehlung zaehlung) {
-        Zaehlstelle zaehlstelle = new Zaehlstelle();
-        zaehlstelle.setId("abcd-ef12-3456");
+    public static ZaehlstelleEntity getZaehlstelle(ZaehlungEntity zaehlung) {
+        ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.setId(UUID.fromString("abcd0000-ef12-4000-8000-000000003456"));
         zaehlstelle.setNummer("133301");
         zaehlstelle.setStadtbezirk("Bogenhausen");
         zaehlstelle.setStadtbezirkNummer(13);
@@ -131,7 +132,7 @@ public class GenerateCsvServiceSpringTest {
         zaehlstelle.setLetzteZaehlungJahr(2020);
         zaehlstelle.setGrundLetzteZaehlung("Musste mal wieder gemacht werden");
 
-        List<Zaehlung> zaehlungen = new ArrayList<>();
+        List<ZaehlungEntity> zaehlungen = new ArrayList<>();
         zaehlungen.add(zaehlung);
         zaehlstelle.setZaehlungen(zaehlungen);
 
@@ -188,14 +189,14 @@ public class GenerateCsvServiceSpringTest {
     }
 
     private void init() throws DataNotFoundException {
-        final Zaehlung zaehlung = getZaehlung();
-        final Zaehlstelle zaehlstelle = getZaehlstelle(zaehlung);
+        final ZaehlungEntity zaehlung = getZaehlung();
+        final ZaehlstelleEntity zaehlstelle = getZaehlstelle(zaehlung);
         final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = getLadeZaehldatenTableDTO();
         final OptionsDTO options = getOptionsDTO();
 
-        when(indexService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
-        when(indexService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
-        when(ladeZaehldatenService.ladeZaehldaten(UUID.fromString(MOCKABLE_ZAEHLUNG_ID), options)).thenReturn(ladeZaehldatenTableDTO);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
+        when(ladeZaehldatenService.ladeZaehldaten(MOCKABLE_ZAEHLUNG_ID, options)).thenReturn(ladeZaehldatenTableDTO);
         final CsvMetaObject metaObject = new CsvMetaObject();
         metaObject.setZaehlung(zaehlung);
         metaObject.setZaehlstelle(zaehlstelle);

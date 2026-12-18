@@ -61,7 +61,7 @@ public final class ZeitintervallKIUtil {
      * @param zeitintervalle Zu gruppierende Liste von Zeitintervallen
      * @return Über bewegungsbeziehungId-gruppierte Listen als zweidimensionale Liste
      */
-    public static List<List<Zeitintervall>> groupZeitintervalleByBewegungsbeziehung(List<Zeitintervall> zeitintervalle) {
+    public static List<List<Zeitintervall>> groupZeitintervalleByBewegungsbeziehung(final List<Zeitintervall> zeitintervalle) {
         final Map<UUID, List<Zeitintervall>> groupedByBewegungsbeziehungId = zeitintervalle
                 .stream()
                 .collect(Collectors.groupingBy(Zeitintervall::getBewegungsbeziehungId));
@@ -75,7 +75,7 @@ public final class ZeitintervallKIUtil {
      * @param zeitintervalle nach bewegungsbeziehungId-gruppierte Listen als zweidimensionale Liste
      * @return Liste von je dem ersten Zeitintervall pro Bewegungsbeziehung
      */
-    public static List<Zeitintervall> extractFirstZeitintervallForEachBewegungsbeziehung(List<List<Zeitintervall>> zeitintervalle) {
+    public static List<Zeitintervall> extractFirstZeitintervallForEachBewegungsbeziehung(final List<List<Zeitintervall>> zeitintervalle) {
         return zeitintervalle.stream().map(List::getFirst).collect(Collectors.toList());
     }
 
@@ -134,7 +134,7 @@ public final class ZeitintervallKIUtil {
      * @param allZeitintervalle Zeitintervalle (wird noch nach Typ Gesamt gefiltert)
      * @param kiIntervalle Durch die KI hochgerechnete Gesamtsummen für die Verkehrsbeziehungen
      */
-    public static void mergeKiHochrechnungInGesamt(List<Zeitintervall> allZeitintervalle, List<Zeitintervall> kiIntervalle) {
+    public static void mergeKiHochrechnungInGesamt(final List<Zeitintervall> allZeitintervalle, final List<Zeitintervall> kiIntervalle) {
         allZeitintervalle.stream()
                 .filter(intervall -> TypeZeitintervall.GESAMT.equals(intervall.getType()))
                 .forEach(intervall -> kiIntervalle.stream()

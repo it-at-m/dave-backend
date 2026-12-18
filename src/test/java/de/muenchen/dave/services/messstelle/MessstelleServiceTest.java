@@ -5,13 +5,13 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.dtos.messstelle.ReadMessfaehigkeitDTO;
-import de.muenchen.dave.domain.elasticsearch.detektor.Messfaehigkeit;
-import de.muenchen.dave.domain.elasticsearch.detektor.Messstelle;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapperImpl;
-import de.muenchen.dave.services.CustomSuggestIndexService;
+import de.muenchen.dave.domain.messtellen.MessfaehigkeitEntity;
+import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.services.CustomSuggestService;
 import de.muenchen.dave.services.SanitizationService;
 import de.muenchen.dave.services.StadtbezirkService;
 import java.time.LocalDate;
@@ -24,7 +24,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -34,7 +33,7 @@ class MessstelleServiceTest {
     private MessstelleIndexService messstelleIndexService;
 
     @Mock
-    private CustomSuggestIndexService customSuggestIndexService;
+    private CustomSuggestService customSuggestService;
 
     @Mock
     private SanitizationService sanitizationService;
@@ -48,10 +47,10 @@ class MessstelleServiceTest {
 
     @BeforeEach
     public void beforeEach() throws IllegalAccessException {
-        Mockito.reset(messstelleIndexService, customSuggestIndexService, stadtbezirkService);
+        Mockito.reset(messstelleIndexService, customSuggestService, stadtbezirkService);
         messstelleService = new MessstelleService(
                 messstelleIndexService,
-                customSuggestIndexService,
+                customSuggestService,
                 messstelleMapper,
                 stadtbezirkService,
                 sanitizationService);
@@ -59,29 +58,30 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle1() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
@@ -110,36 +110,37 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle2() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 5, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
+        Mockito.when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
 
         final var result = messstelleService.getMessfaehigkeitenForZeitraumForMessstelle(
                 "1234",
@@ -167,36 +168,37 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle3() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 5, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
+        Mockito.when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
 
         final var result = messstelleService.getMessfaehigkeitenForZeitraumForMessstelle(
                 "1234",
@@ -224,36 +226,37 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle4() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 5, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
+        Mockito.when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
 
         final var result = messstelleService.getMessfaehigkeitenForZeitraumForMessstelle(
                 "1234",
@@ -287,36 +290,37 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle5() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 5, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
+        Mockito.when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
 
         final var result = messstelleService.getMessfaehigkeitenForZeitraumForMessstelle(
                 "1234",
@@ -338,36 +342,37 @@ class MessstelleServiceTest {
 
     @Test
     void getMessfaehigkeitenForZeitraumForMessstelle6() {
-        final var messstelle = new Messstelle();
+        final var messstelle = new MessstelleEntity();
         messstelle.setMstId("1234");
         messstelle.setStadtbezirkNummer(1);
-        messstelle.setPunkt(new GeoPoint(1d, 2d));
+        messstelle.setLatitude(1d);
+        messstelle.setLongitude(2d);
 
-        final var messfaehigkeiten = new ArrayList<Messfaehigkeit>();
+        final var messfaehigkeiten = new ArrayList<MessfaehigkeitEntity>();
         messstelle.setMessfaehigkeiten(messfaehigkeiten);
 
-        var messfaehigkeit = new Messfaehigkeit();
+        var messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ACHT_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 3, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 3, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.ZWEI_PLUS_EINS);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 4, 1));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 4, 30));
         messfaehigkeiten.add(messfaehigkeit);
 
-        messfaehigkeit = new Messfaehigkeit();
+        messfaehigkeit = new MessfaehigkeitEntity();
         messfaehigkeit.setFahrzeugklasse(Fahrzeugklasse.SUMME_KFZ);
         messfaehigkeit.setIntervall(ZaehldatenIntervall.STUNDE_KOMPLETT);
         messfaehigkeit.setGueltigAb(LocalDate.of(2024, 5, 15));
         messfaehigkeit.setGueltigBis(LocalDate.of(2024, 5, 31));
         messfaehigkeiten.add(messfaehigkeit);
 
-        when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
+        Mockito.when(messstelleIndexService.findByMstIdOrThrowException("1234")).thenReturn(messstelle);
 
         final var result = messstelleService.getMessfaehigkeitenForZeitraumForMessstelle(
                 "1234",

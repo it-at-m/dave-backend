@@ -11,8 +11,8 @@ import org.mapstruct.MappingConstants;
 public interface StadtbezirksviertelMapper {
 
     @Mapping(target = "stadtbezirkNummer", source = "stadtbezirk.nummer")
-    StadtbezirksviertelDTO entity2Dto(StadtbezirksviertelEntity entity);
+    StadtbezirksviertelDTO entity2Dto(final StadtbezirksviertelEntity entity);
 
-    List<StadtbezirksviertelDTO> entities2Dtos(List<StadtbezirksviertelEntity> entities);
+    List<StadtbezirksviertelDTO> entities2Dtos(final List<StadtbezirksviertelEntity> entities);
 
 }

@@ -6,8 +6,8 @@ import static org.hamcrest.Matchers.hasProperty;
 
 import de.muenchen.dave.domain.dtos.BearbeiteKnotenarmDTORandomFactory;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteKnotenarmDTO;
-import de.muenchen.dave.domain.elasticsearch.Knotenarm;
-import de.muenchen.dave.domain.elasticsearch.KnotenarmRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.KnotenarmRandomFactory;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ public class KnotenarmAndBearbeiteKnotenarmMapperTests {
     @Test
     public void testDto2bean() {
         BearbeiteKnotenarmDTO dto = BearbeiteKnotenarmDTORandomFactory.getOne();
-        Knotenarm bean = this.mapper.bearbeitenDto2bean(dto);
+        KnotenarmEntity bean = this.mapper.bearbeitenDto2bean(dto);
 
         assertThat(bean, hasProperty("nummer", equalTo(dto.getNummer())));
         assertThat(bean, hasProperty("strassenname", equalTo(dto.getStrassenname())));
@@ -27,7 +27,7 @@ public class KnotenarmAndBearbeiteKnotenarmMapperTests {
 
     @Test
     public void testBean2dto() {
-        Knotenarm bean = KnotenarmRandomFactory.getOne();
+        KnotenarmEntity bean = KnotenarmRandomFactory.getOne();
         BearbeiteKnotenarmDTO dto = this.mapper.bean2bearbeitenDto(bean);
 
         assertThat(dto, hasProperty("nummer", equalTo(bean.getNummer())));

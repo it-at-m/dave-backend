@@ -8,14 +8,15 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehlungDTO;
 import de.muenchen.dave.domain.dtos.laden.ZeitauswahlDTO;
 import de.muenchen.dave.domain.enums.Zaehldauer;
+import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.repositories.relationaldb.ZeitintervallRepository;
 import de.muenchen.dave.services.ZeitauswahlService;
 import de.muenchen.dave.util.DaveConstants;
 import java.time.LocalDateTime;
@@ -54,6 +55,9 @@ class ZeitauswahlServiceTest {
     @Autowired
     private ZeitauswahlService zeitauswahlService;
 
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
+
     @Test
     public void determinePossibleZeitauswahl() {
         final LadeZaehlungDTO ladeZaehlung = new LadeZaehlungDTO();
@@ -77,7 +81,8 @@ class ZeitauswahlServiceTest {
         when(zeitintervallRepository.findByZaehlungId(UUID.fromString(ladeZaehlung.getId()), Sort.by(Sort.Direction.ASC, "startUhrzeit")))
                 .thenReturn(zeitintervalle);
 
-        final ZeitauswahlDTO choosableZeitauswahlDTO = zeitauswahlService.determinePossibleZeitauswahl(ladeZaehlung.getZaehldauer(), ladeZaehlung.getId());
+        final ZeitauswahlDTO choosableZeitauswahlDTO = zeitauswahlService.determinePossibleZeitauswahl(
+                Zaehldauer.valueOf(ladeZaehlung.getZaehldauer()), UUID.fromString(ladeZaehlung.getId()));
 
         assertThat(choosableZeitauswahlDTO, is(notNullValue()));
         assertThat(choosableZeitauswahlDTO.getBlocks(), is(notNullValue()));

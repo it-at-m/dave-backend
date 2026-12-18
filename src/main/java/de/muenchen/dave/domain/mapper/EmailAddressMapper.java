@@ -9,11 +9,11 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface EmailAddressMapper {
 
-    EmailAddress dto2bean(EmailAddressDTO dto);
+    EmailAddress dto2bean(final EmailAddressDTO dto);
 
-    List<EmailAddress> dto2bean(List<EmailAddressDTO> dto);
+    List<EmailAddress> dto2bean(final List<EmailAddressDTO> dto);
 
-    EmailAddressDTO bean2Dto(EmailAddress bean);
+    EmailAddressDTO bean2Dto(final EmailAddress bean);
 
-    List<EmailAddressDTO> bean2Dto(List<EmailAddress> bean);
+    List<EmailAddressDTO> bean2Dto(final List<EmailAddress> bean);
 }
