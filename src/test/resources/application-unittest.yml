@@ -15,7 +15,7 @@ spring:
   # Spring JPA
   flyway:
     enabled: false
-  datasource.url: jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE
+  datasource.url: jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
   sql.init.mode: always
   sql.init.schema-locations: classpath:h2-schema.sql
   jpa:
