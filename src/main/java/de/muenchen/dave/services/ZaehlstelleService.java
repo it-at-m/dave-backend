@@ -63,17 +63,17 @@ public class ZaehlstelleService {
     private final EntityManager entityManager;
 
     public ZaehlstelleService(final ZeitauswahlService zeitauswahlService,
-                              final ZaehlstelleMapper zaehlstelleMapper,
-                              final CustomSuggestService customSuggestService,
-                              final ZaehlungMapper zaehlungMapper,
-                              final ZaehlstellenRepository zaehlstellenRepository,
-                              // @Lazy prevents circular dependency
-                              @Lazy final ChatMessageService messageService,
-                              final StadtbezirkService stadtbezirkService,
-                              final SanitizationService sanitizationService,
-                              final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
-                              final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
-                              final EntityManager entityManager) throws BrokenInfrastructureException {
+            final ZaehlstelleMapper zaehlstelleMapper,
+            final CustomSuggestService customSuggestService,
+            final ZaehlungMapper zaehlungMapper,
+            final ZaehlstellenRepository zaehlstellenRepository,
+            // @Lazy prevents circular dependency
+            @Lazy final ChatMessageService messageService,
+            final StadtbezirkService stadtbezirkService,
+            final SanitizationService sanitizationService,
+            final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
+            final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
+            final EntityManager entityManager) throws BrokenInfrastructureException {
 
         this.zeitauswahlService = zeitauswahlService;
         this.zaehlstelleMapper = zaehlstelleMapper;
