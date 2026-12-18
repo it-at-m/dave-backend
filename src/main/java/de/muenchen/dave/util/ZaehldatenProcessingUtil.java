@@ -44,7 +44,7 @@ public final class ZaehldatenProcessingUtil {
      * @param value zum Cast auf Integer.
      * @return den Integerwert, andernfalls "null" falls Parameterwert "null".
      */
-    public static Integer nullsafeCast(BigDecimal value) {
+    public static Integer nullsafeCast(final BigDecimal value) {
         return ObjectUtils.isNotEmpty(value) ? value.intValue() : null;
     }
 

@@ -131,7 +131,7 @@ public class EmailReceiveService {
     }
 
     // Verschiebt eine Email
-    private void moveMessage(Message message, IMAPFolder folder) {
+    private void moveMessage(final Message message, final IMAPFolder folder) {
         try {
             folderInbox.moveMessages(new Message[] { message }, folder);
         } catch (MessagingException e) {
@@ -140,7 +140,7 @@ public class EmailReceiveService {
     }
 
     // Erstellt neuen Ordner, falls er noch nicht existiert
-    private IMAPFolder createImapFolderIfNotExists(String folderName) throws MessagingException {
+    private IMAPFolder createImapFolderIfNotExists(final String folderName) throws MessagingException {
         final IMAPFolder folder = (IMAPFolder) store.getFolder(folderName);
         if (!folder.exists()) {
             folder.create(Folder.HOLDS_MESSAGES);

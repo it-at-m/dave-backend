@@ -14,6 +14,7 @@ import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
 import de.muenchen.dave.domain.enums.Participant;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
@@ -44,7 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class ZaehlstelleIndexService {
 
-    private final ZaehlstellenRepository zaehlstelleIndex;
+    private final ZaehlstellenRepository zaehlstellenRepository;
     private final CustomSuggestService customSuggestService;
     private final ZaehlungMapper zaehlungMapper;
     private final ZaehlstelleMapper zaehlstelleMapper;
@@ -60,7 +61,7 @@ public class ZaehlstelleIndexService {
             final ZaehlstelleMapper zaehlstelleMapper,
             final CustomSuggestService customSuggestService,
             final ZaehlungMapper zaehlungMapper,
-            final ZaehlstellenRepository zaehlstelleIndex,
+            final ZaehlstellenRepository zaehlstellenRepository,
             // @Lazy prevents circular dependency
             @Lazy final ChatMessageService messageService,
             final StadtbezirkService stadtbezirkService,
@@ -73,7 +74,7 @@ public class ZaehlstelleIndexService {
         this.zaehlstelleMapper = zaehlstelleMapper;
         this.customSuggestService = customSuggestService;
         this.zaehlungMapper = zaehlungMapper;
-        this.zaehlstelleIndex = zaehlstelleIndex;
+        this.zaehlstellenRepository = zaehlstellenRepository;
         this.messageService = messageService;
         this.stadtbezirkService = stadtbezirkService;
         this.sanitizationService = sanitizationService;
@@ -88,7 +89,7 @@ public class ZaehlstelleIndexService {
         final var backendIdDto = new BackendIdDTO();
         sanitizationService.sanitizeBearbeiteZaehlstelleDto(zaehlstelle);
         if (StringUtils.isEmpty(zaehlstelle.getId())) {
-            final var alreadySavedZaehlstelle = zaehlstelleIndex.findByNummer(zaehlstelle.getNummer());
+            final var alreadySavedZaehlstelle = zaehlstellenRepository.findByNummer(zaehlstelle.getNummer());
             if (alreadySavedZaehlstelle.isPresent()) {
                 final var message = "Es existiert bereits eine Zählstelle mit der Nummer " + zaehlstelle.getNummer();
                 log.error(message);
@@ -111,7 +112,7 @@ public class ZaehlstelleIndexService {
      */
     public void speichereZaehlstelleInDatenbank(final ZaehlstelleEntity zaehlstelle) throws BrokenInfrastructureException {
         try {
-            final ZaehlstelleEntity save = this.zaehlstelleIndex.save(zaehlstelle);
+            final ZaehlstelleEntity save = this.zaehlstellenRepository.save(zaehlstelle);
             log.warn("Zählstelle {} wurde erfolgreich gespeichert", save.getId());
         } catch (final DataAccessResourceFailureException e) {
             log.error("Error saving zaehlstelle :{}", e.getMessage());
@@ -151,7 +152,7 @@ public class ZaehlstelleIndexService {
     @Transactional(rollbackFor = { BrokenInfrastructureException.class, DataNotFoundException.class })
     public UUID erneuereZaehlstelle(final BearbeiteZaehlstelleDTO zdto, final UUID zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
-        final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
+        final Optional<ZaehlstelleEntity> zsto = this.zaehlstellenRepository.findById(zaehlstelleId);
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
             // ID muss erhalten bleiben
@@ -192,7 +193,7 @@ public class ZaehlstelleIndexService {
         entityManager.persist(zaehlung);
 
         // Zählstelle erneuern
-        final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
+        final Optional<ZaehlstelleEntity> zsto = this.zaehlstellenRepository.findById(zaehlstelleId);
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zaehlstelleUpdated = this.updateZaehlstelleWithZaehlung(zsto.get(), zaehlung);
             customSuggestService.createSuggestionsForZaehlung(zaehlung);
@@ -219,7 +220,7 @@ public class ZaehlstelleIndexService {
             final BearbeiteZaehlungDTO zdto,
             final UUID zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
 
-        final ZaehlstelleEntity zst = this.zaehlstelleIndex.findById(zaehlstelleId)
+        final ZaehlstelleEntity zst = this.zaehlstellenRepository.findById(zaehlstelleId)
                 .orElseThrow(() -> {
                     log.error("Keine Zählstelle zur id {} gefunden.", zaehlstelleId);
                     return new DataNotFoundException("Die Zählstelle konnte nicht gefunden werden.");
@@ -258,7 +259,7 @@ public class ZaehlstelleIndexService {
      */
     @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void erneuereZaehlung(final ZaehlungEntity zl, final UUID zaehlstelleId) throws BrokenInfrastructureException {
-        final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
+        final Optional<ZaehlstelleEntity> zsto = this.zaehlstellenRepository.findById(zaehlstelleId);
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zst = zsto.get();
             for (int index = 0; index < zst.getZaehlungen().size(); index++) {
@@ -284,7 +285,7 @@ public class ZaehlstelleIndexService {
      */
     public void setUnreadMessagesInZaehlungForParticipant(final UUID zaehlungId, final Participant participant, final Boolean status)
             throws BrokenInfrastructureException {
-        final Optional<ZaehlstelleEntity> zsto = this.zaehlstelleIndex.findByZaehlungenId((zaehlungId));
+        final Optional<ZaehlstelleEntity> zsto = this.zaehlstellenRepository.findByZaehlungenId((zaehlungId));
         if (zsto.isPresent()) {
             final ZaehlstelleEntity zst = zsto.get();
             for (final ZaehlungEntity zaehlung : zst.getZaehlungen()) {
@@ -304,7 +305,7 @@ public class ZaehlstelleIndexService {
     public boolean deleteZaehlung(final UUID zaehlungId) throws DataNotFoundException, BrokenInfrastructureException {
         boolean isDeleted = false;
         // ZaehlstelleEntity anhand der ZaehlungEntity laden
-        final Optional<ZaehlstelleEntity> byZaehlungenId = this.zaehlstelleIndex.findByZaehlungenId(zaehlungId);
+        final Optional<ZaehlstelleEntity> byZaehlungenId = this.zaehlstellenRepository.findByZaehlungenId(zaehlungId);
 
         if (byZaehlungenId.isPresent()) {
             final ZaehlstelleEntity zaehlstelle = byZaehlungenId.get();
@@ -359,22 +360,22 @@ public class ZaehlstelleIndexService {
 
     public List<ZaehlstelleEntity> getAllZaehlstellen() {
         return IterableUtils.toList(
-                this.zaehlstelleIndex.findAll());
+                this.zaehlstellenRepository.findAll());
     }
 
     public ZaehlstelleEntity getZaehlstelle(final String id) throws DataNotFoundException {
         log.debug("Zugriff auf #getZaehlstelle");
-        return this.zaehlstelleIndex.findById(UUID.fromString(id))
+        return this.zaehlstellenRepository.findById(UUID.fromString(id))
                 .orElseThrow(() -> new DataNotFoundException("Die gesuchte Zählstelle wurde nicht gefunden."));
     }
 
     public ZaehlstelleEntity getZaehlstelleByZaehlungId(final UUID id) throws DataNotFoundException {
-        return this.zaehlstelleIndex.findByZaehlungenId(id)
+        return this.zaehlstellenRepository.findByZaehlungenId(id)
                 .orElseThrow(() -> new DataNotFoundException("Die gesuchte Zählstelle wurde nicht gefunden."));
     }
 
     private ZaehlungEntity ladeZaehlung(final UUID gesuchteZaehlungId) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleIndex.findByZaehlungenId(gesuchteZaehlungId)
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstellenRepository.findByZaehlungenId(gesuchteZaehlungId)
                 .orElseThrow(() -> new DataNotFoundException("ZaehlstelleEntity not found"));
 
         return zaehlstelle.getZaehlungen().stream()
@@ -386,7 +387,7 @@ public class ZaehlstelleIndexService {
     private ZaehlungEntity ladeZaehlung(final String zaehlstellenNummer,
             final Zaehlart zaehlart,
             final LocalDate zaehldatum) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleIndex.findByNummer(zaehlstellenNummer)
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstellenRepository.findByNummer(zaehlstellenNummer)
                 .orElseThrow(() -> new DataNotFoundException("ZaehlstelleEntity not found"));
         return zaehlstelle.getZaehlungen().stream()
                 .filter(zaehlung -> zaehlung.getZaehlart().equals(zaehlart)
@@ -428,8 +429,8 @@ public class ZaehlstelleIndexService {
         // Die Zeitauswahl wird hier in die Zählungen geschrieben
         leseZaehlstelleDTO.getZaehlungen().forEach(leseZaehlungDTO -> leseZaehlungDTO.setZeitauswahl(
                 this.zeitauswahlService.determinePossibleZeitauswahl(
-                        leseZaehlungDTO.getZaehldauer(),
-                        leseZaehlungDTO.getId())));
+                        Zaehldauer.valueOf(leseZaehlungDTO.getZaehldauer()),
+                        UUID.fromString(leseZaehlungDTO.getId()))));
         return leseZaehlstelleDTO;
     }
 
@@ -447,7 +448,7 @@ public class ZaehlstelleIndexService {
      * @return naechste Zaehlstellennummer
      */
     public NextZaehlstellennummerDTO getNextZaehlstellennummer(final String partOfzaehlstelleId, final Integer stadtbezirksnummer) {
-        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer(partOfzaehlstelleId,
+        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.findAllByNummerStartsWithAndStadtbezirkNummer(partOfzaehlstelleId,
                 stadtbezirksnummer);
         final NextZaehlstellennummerDTO dto = new NextZaehlstellennummerDTO();
         if (CollectionUtils.isNotEmpty(zaehlstellen)) {
@@ -489,7 +490,7 @@ public class ZaehlstelleIndexService {
             // Da eine Liste mit Zaehlstellen zurück kommt, müssen alle relevanten Zäehlungen
             // anhand des Status herausgesucht werden. Ist eine Zählung relevant, so werden die
             // benötigten Daten aus der Zählstelle in das Objekt kopiert.
-            final List<ZaehlstelleEntity> allByExternalStatus = this.zaehlstelleIndex.findAllByStatusIn(statusAsList,
+            final List<ZaehlstelleEntity> allByExternalStatus = this.zaehlstellenRepository.findAllByStatusIn(statusAsList,
                     pageable).toList();
             allByExternalStatus.forEach(zaehlstelle -> {
                 final var externalZaehlstelle = this.zaehlstelleMapper.bean2ExternalDto(zaehlstelle);
@@ -540,7 +541,7 @@ public class ZaehlstelleIndexService {
             // Da eine Liste mit Zaehlstellen zurück kommt, müssen alle relevanten Zäehlungen
             // anhand des Status herausgesucht werden. Ist eine Zählung relevant, so werden die
             // benötigten Daten aus der Zählstelle in das Objekt kopiert.
-            final List<ZaehlstelleEntity> allByStatus = this.zaehlstelleIndex.findAllByStatusIn(statusAsList,
+            final List<ZaehlstelleEntity> allByStatus = this.zaehlstellenRepository.findAllByStatusIn(statusAsList,
                     pageable).toList();
             allByStatus.forEach(zaehlstelle -> {
                 zaehlstelle.getZaehlungen().forEach(zaehlung -> {
@@ -589,7 +590,7 @@ public class ZaehlstelleIndexService {
     @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void updateStatusOfInstrucedZaehlungen() throws BrokenInfrastructureException {
         // Alle Zählstellen mit Zählungen im Status INSTRUCTED suchen
-        final List<ZaehlstelleEntity> allByZaehlungenStatusInstructed = this.zaehlstelleIndex.findAllByZaehlungenStatus(Status.INSTRUCTED);
+        final List<ZaehlstelleEntity> allByZaehlungenStatusInstructed = this.zaehlstellenRepository.findAllByZaehlungenStatus(Status.INSTRUCTED);
         for (final ZaehlstelleEntity zaehlstelle : allByZaehlungenStatusInstructed) {
             for (final ZaehlungEntity zaehlung : zaehlstelle.getZaehlungen()) {
                 if (Objects.equals(zaehlung.getStatus(), Status.INSTRUCTED)) {
@@ -634,9 +635,9 @@ public class ZaehlstelleIndexService {
     public List<LadeZaehlstelleWithUnreadMessageDTO> readZaehlstellenWithUnreadMessages(final int participantId) {
         final List<ZaehlstelleEntity> zaehlstellen;
         if (Participant.DIENSTLEISTER.getParticipantId() == participantId) {
-            zaehlstellen = this.zaehlstelleIndex.findAllByZaehlungenUnreadMessagesDienstleisterTrue();
+            zaehlstellen = this.zaehlstellenRepository.findAllByZaehlungenUnreadMessagesDienstleisterTrue();
         } else {
-            zaehlstellen = this.zaehlstelleIndex.findAllByZaehlungenUnreadMessagesMobilitaetsreferatTrue();
+            zaehlstellen = this.zaehlstellenRepository.findAllByZaehlungenUnreadMessagesMobilitaetsreferatTrue();
         }
         return zaehlstellen
                 .stream()
@@ -650,7 +651,7 @@ public class ZaehlstelleIndexService {
 
     @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public void updateStatusOfZaehlung(final UUID zaehlungId, final Status newStatus) throws BrokenInfrastructureException {
-        final Optional<ZaehlstelleEntity> zaehlstelle = this.zaehlstelleIndex.findByZaehlungenId(zaehlungId);
+        final Optional<ZaehlstelleEntity> zaehlstelle = this.zaehlstellenRepository.findByZaehlungenId(zaehlungId);
         if (zaehlstelle.isPresent()) {
             for (final ZaehlungEntity zaehlung : zaehlstelle.get().getZaehlungen()) {
                 if (zaehlung.getId().equals(zaehlungId)) {

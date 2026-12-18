@@ -10,7 +10,6 @@ import de.muenchen.dave.domain.dtos.laden.BelastungsplanFjsDataDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeBelastungsplanFjsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
 import de.muenchen.dave.domain.enums.Fahrzeug;
-import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -54,7 +53,7 @@ public class BelastungsplanDataFjsService extends AbstractBelastungsplanDataServ
     }
 
     public Map<Fahrzeug, AbstractBelastungsplanDataDTO> buildBelastungsplanDataMap(
-            Map<Laengsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> zaehldatenJeLaengsverkehr,
+            final Map<Laengsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> zaehldatenJeLaengsverkehr,
             final ZaehlungEntity zaehlung) {
         final Map<Fahrzeug, AbstractBelastungsplanDataDTO> returnValue = new HashMap<>();
 
@@ -90,7 +89,7 @@ public class BelastungsplanDataFjsService extends AbstractBelastungsplanDataServ
     }
 
     /**
-     * Setzt den Zählwert anhand des {@link LaengsverkehrEntity} an die richtige Stelle des
+     * Setzt den Zählwert anhand des {@link Laengsverkehr} an die richtige Stelle des
      * {@link BelastungsplanFjsDataDTO}
      * und addiert ihn zur Summe von entsprechender Strassenseite und KnotenarmEntity.
      */

@@ -2,7 +2,7 @@ package de.muenchen.dave.services.processzaehldaten;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -75,7 +75,7 @@ class ProcessZaehldatenZeitreiheVergleichIdTest {
         zeitauswahl.setBlocks(Set.of(Zeitblock.ZB_00_24));
         zeitauswahl.setHours(Set.of());
         final var zeitauswahlService = mock(ZeitauswahlService.class);
-        when(zeitauswahlService.determinePossibleZeitauswahl(anyString(), anyString())).thenReturn(zeitauswahl);
+        when(zeitauswahlService.determinePossibleZeitauswahl(any(Zaehldauer.class), any(UUID.class))).thenReturn(zeitauswahl);
         final var zeitreiheService = new ProcessZaehldatenZeitreiheService(null, null, zeitauswahlService, null);
 
         assertThat(zeitreiheService.getFilteredAndSortedZaehlungenForZeitreihe(stelle, aktuell, options).toList())

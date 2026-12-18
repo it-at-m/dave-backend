@@ -31,16 +31,16 @@ public interface DatentabellePdfZaehldatumMapper {
                 @Mapping(target = "startUhrzeit", source = "ladeZaehldatumDTO.startUhrzeit", dateFormat = "HH:mm"),
         }
     )
-    DatentabellePdfZaehldatum ladeZaehldatumDTO2bean(LadeZaehldatumDTO ladeZaehldatumDTO);
+    DatentabellePdfZaehldatum ladeZaehldatumDTO2bean(final LadeZaehldatumDTO ladeZaehldatumDTO);
 
     @AfterMapping
-    default void toDatentabellePdfZaehldatum(@MappingTarget DatentabellePdfZaehldatum bean, LadeZaehldatumDTO dto) {
+    default void toDatentabellePdfZaehldatum(@MappingTarget final DatentabellePdfZaehldatum bean, final LadeZaehldatumDTO dto) {
         if (StringUtils.equals(bean.getEndeUhrzeit(), UHRZEIT_23_59)) {
             bean.setEndeUhrzeit(UHRZEIT_24_00);
         }
     }
 
-    List<DatentabellePdfZaehldatum> ladeZaehldatumDTOList2beanList(List<LadeZaehldatumDTO> ladeZaehldatumDTOList);
+    List<DatentabellePdfZaehldatum> ladeZaehldatumDTOList2beanList(final List<LadeZaehldatumDTO> ladeZaehldatumDTOList);
 
     @Mappings(
         {
@@ -48,16 +48,16 @@ public interface DatentabellePdfZaehldatumMapper {
                 @Mapping(target = "startUhrzeit", source = "dto.startUhrzeit", dateFormat = "HH:mm"),
         }
     )
-    DatentabellePdfZaehldatum ladeMesswerteDTO2bean(LadeMesswerteDTO dto);
+    DatentabellePdfZaehldatum ladeMesswerteDTO2bean(final LadeMesswerteDTO dto);
 
     @AfterMapping
-    default void ladeMesswerteDTO2beanAfterMapping(@MappingTarget DatentabellePdfZaehldatum bean, LadeMesswerteDTO dto) {
+    default void ladeMesswerteDTO2beanAfterMapping(@MappingTarget final DatentabellePdfZaehldatum bean, final LadeMesswerteDTO dto) {
         if (StringUtils.equals(bean.getEndeUhrzeit(), UHRZEIT_23_59)) {
             bean.setEndeUhrzeit(UHRZEIT_24_00);
         }
     }
 
-    List<DatentabellePdfZaehldatum> ladeMesswerteDTOList2beanList(List<LadeMesswerteDTO> LadeMesswerteDTOList);
+    List<DatentabellePdfZaehldatum> ladeMesswerteDTOList2beanList(final List<LadeMesswerteDTO> LadeMesswerteDTOList);
 
     @Mapping(target = "activeTabsFahrzeugtypen", ignore = true)
     @Mapping(target = "activeTabsFahrzeugklassen", ignore = true)

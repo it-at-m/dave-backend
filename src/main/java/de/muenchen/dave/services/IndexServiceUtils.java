@@ -42,7 +42,7 @@ public final class IndexServiceUtils {
      * @param d Datum
      * @return Jahreszeit
      */
-    public static String jahreszeitenDetector(LocalDate d) {
+    public static String jahreszeitenDetector(final LocalDate d) {
         int m = d.getMonthValue();
         if (m < 3 || m > 11) {
             return WINTER;

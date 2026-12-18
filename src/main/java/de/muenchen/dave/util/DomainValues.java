@@ -8,7 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 @NoArgsConstructor
 public final class DomainValues {
 
-    public static String getWetterValue(String wetter) {
+    public static String getWetterValue(final String wetter) {
         if (StringUtils.equals(wetter, "SUNNY")) {
             return "Sonnig";
         } else if (StringUtils.equals(wetter, "SUNNY_COLD")) {
@@ -28,7 +28,7 @@ public final class DomainValues {
         }
     }
 
-    public static String getZaehldauerValue(String zaehldauer) {
+    public static String getZaehldauerValue(final String zaehldauer) {
         if (StringUtils.equals(zaehldauer, "DAUER_2_X_4_STUNDEN")) {
             return "Kurzzeiterhebung (6 bis 10 Uhr; 15 bis 19 Uhr)";
         } else if (StringUtils.equals(zaehldauer, "DAUER_24_STUNDEN")) {
@@ -51,7 +51,7 @@ public final class DomainValues {
      * @return die {@link Zaehlart} der {@link Zaehlung} als String oder {@link StringUtils#EMPTY} falls
      *         {@link Zaehlart#N}.
      */
-    public static String getCorrectZaehlartString(String zaehlart) {
+    public static String getCorrectZaehlartString(final String zaehlart) {
         return Zaehlart.N.toString().equals(zaehlart)
                 ? StringUtils.EMPTY
                 : zaehlart;

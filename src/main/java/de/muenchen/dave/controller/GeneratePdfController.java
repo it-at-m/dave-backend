@@ -212,7 +212,7 @@ public class GeneratePdfController {
         }
     }
 
-    HttpHeaders getHttpHeadersForPdfFile(int fileLength) {
+    HttpHeaders getHttpHeadersForPdfFile(final int fileLength) {
         final HttpHeaders headers = new HttpHeaders();
 
         headers.setContentLength(fileLength);

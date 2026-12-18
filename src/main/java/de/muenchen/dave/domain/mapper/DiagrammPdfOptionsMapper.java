@@ -15,12 +15,12 @@ public interface DiagrammPdfOptionsMapper {
 
     // @MappingTarget bewirkt, dass das übergebene GangliniePdf nur "geupdated" wird und kein neues Objekt erzeugt wird.
     @Mapping(target = "zeitauswahl", ignore = true)
-    GangliniePdf options2gangliniePdf(@MappingTarget GangliniePdf gangliniePdf, OptionsDTO dto);
+    GangliniePdf options2gangliniePdf(@MappingTarget final GangliniePdf gangliniePdf, final OptionsDTO dto);
 
     GanglinieMessstellePdf options2gangliniePdf(
-            @MappingTarget GanglinieMessstellePdf gangliniePdf, FahrzeugOptionsDTO dto);
+            @MappingTarget final GanglinieMessstellePdf gangliniePdf, final FahrzeugOptionsDTO dto);
 
     GesamtauswertungMessstellePdf options2gesamtauswertungPdf(
-            @MappingTarget GesamtauswertungMessstellePdf gesamtauswertungPdf, FahrzeugOptionsDTO dto);
+            @MappingTarget final GesamtauswertungMessstellePdf gesamtauswertungPdf, FahrzeugOptionsDTO dto);
 
 }

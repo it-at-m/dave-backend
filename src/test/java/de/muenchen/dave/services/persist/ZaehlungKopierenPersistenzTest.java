@@ -199,6 +199,6 @@ class ZaehlungKopierenPersistenzTest {
     static class TestZaehlung extends BaseEntity {
         @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
         @JoinColumn(name = "zaehlung_id")
-        private List<VerkehrsbeziehungEntity> beziehungen = new ArrayList<>();
+        private final List<VerkehrsbeziehungEntity> beziehungen = new ArrayList<>();
     }
 }

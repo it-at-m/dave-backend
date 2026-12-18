@@ -8,7 +8,7 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface HochrechnungsfaktorMapper {
 
-    Hochrechnungsfaktor dto2bean(HochrechnungsfaktorDTO dto);
+    Hochrechnungsfaktor dto2bean(final HochrechnungsfaktorDTO dto);
 
-    HochrechnungsfaktorDTO bean2Dto(Hochrechnungsfaktor bean);
+    HochrechnungsfaktorDTO bean2Dto(final Hochrechnungsfaktor bean);
 }

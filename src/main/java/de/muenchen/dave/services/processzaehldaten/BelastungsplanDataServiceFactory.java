@@ -14,7 +14,7 @@ public class BelastungsplanDataServiceFactory {
     private final BelastungsplanDataFjsService belastungsplanDataFjsService;
     private final BelastungsplanDataQuService belastungsplanDataQuService;
 
-    public IBelastungsplanDataService getBelastungsplanDataService(ZaehlungEntity zaehlung) {
+    public IBelastungsplanDataService getBelastungsplanDataService(final ZaehlungEntity zaehlung) {
         if (Zaehlart.QJS.equals(zaehlung.getZaehlart())) {
             return belastungsplanDataQjsService;
         } else if (Zaehlart.FJS.equals(zaehlung.getZaehlart())) {

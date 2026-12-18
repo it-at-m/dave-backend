@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class DaveContext {
 
     @Bean
-    public PkwEinheit createSingletonPkwEinheit(PkwEinheitRepository pkwEinheitRepository) {
+    public PkwEinheit createSingletonPkwEinheit(final PkwEinheitRepository pkwEinheitRepository) {
         return pkwEinheitRepository.findAll().getFirst(); // There is only one
     }
 }

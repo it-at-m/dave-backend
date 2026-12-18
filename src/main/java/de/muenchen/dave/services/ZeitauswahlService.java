@@ -27,11 +27,10 @@ public class ZeitauswahlService {
         this.zeitintervallRepository = zeitintervallRepository;
     }
 
-    public ZeitauswahlDTO determinePossibleZeitauswahl(final String zaehldauer, final String zaehlungId) {
+    public ZeitauswahlDTO determinePossibleZeitauswahl(final Zaehldauer zaehldauer, final UUID zaehlungId) {
         final ZeitauswahlDTO optionsZeitauswahl;
-        final Zaehldauer zd = Zaehldauer.valueOf(zaehldauer);
 
-        switch (zd) {
+        switch (zaehldauer) {
         case DAUER_2_X_4_STUNDEN:
             optionsZeitauswahl = getZeitauswahlFor2x4h();
             break;
@@ -39,7 +38,7 @@ public class ZeitauswahlService {
             optionsZeitauswahl = getZeitauswahlFor13h();
             break;
         case DAUER_16_STUNDEN:
-            optionsZeitauswahl = getZeitauswahlFor16h(zaehlungId);
+            optionsZeitauswahl = getZeitauswahlFor16h();
             break;
         case SONSTIGE:
             optionsZeitauswahl = getZeitauswahlForSonstige(zaehlungId);
@@ -94,7 +93,7 @@ public class ZeitauswahlService {
      *
      * @return
      */
-    private ZeitauswahlDTO getZeitauswahlFor16h(final String id) {
+    private ZeitauswahlDTO getZeitauswahlFor16h() {
         final var zeitauswahl = new ZeitauswahlDTO();
         final Set<Zeitblock> blocks = new TreeSet<>();
         blocks.add(Zeitblock.ZB_06_10);
@@ -131,7 +130,7 @@ public class ZeitauswahlService {
         return zeitauswahl;
     }
 
-    private ZeitauswahlDTO getZeitauswahlForSonstige(final String id) {
+    private ZeitauswahlDTO getZeitauswahlForSonstige(final UUID id) {
         return getZeitauswahlDtoByZeitintervalle(id);
     }
 
@@ -226,11 +225,11 @@ public class ZeitauswahlService {
         return hours;
     }
 
-    private ZeitauswahlDTO getZeitauswahlDtoByZeitintervalle(final String id) {
+    private ZeitauswahlDTO getZeitauswahlDtoByZeitintervalle(final UUID id) {
         final ZeitauswahlDTO zeitauswahlDTO = new ZeitauswahlDTO();
         final Set<Zeitblock> hours = new TreeSet<>();
         final Set<Zeitblock> blocks = new TreeSet<>();
-        final List<Zeitintervall> zeitintervalle = zeitintervallRepository.findByZaehlungId(UUID.fromString(id), Sort.by(Sort.Direction.ASC, "startUhrzeit"));
+        final List<Zeitintervall> zeitintervalle = zeitintervallRepository.findByZaehlungId(id, Sort.by(Sort.Direction.ASC, "startUhrzeit"));
         final Map<Integer, Set<LocalDateTime>> hoursMap = new HashMap<>();
         for (int index = 0; index < 24; index++) {
             hoursMap.put(index, new HashSet<>());

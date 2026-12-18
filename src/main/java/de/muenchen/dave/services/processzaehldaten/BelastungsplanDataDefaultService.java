@@ -175,7 +175,7 @@ public class BelastungsplanDataDefaultService extends AbstractBelastungsplanData
         return returnValue;
     }
 
-    private BelastungsplanDataDTO createBelastungsplanData(Fahrzeug fahrzeug, boolean filled, boolean percent) {
+    private BelastungsplanDataDTO createBelastungsplanData(final Fahrzeug fahrzeug, final boolean filled, final boolean percent) {
         final BelastungsplanDataDTO belastungsplanData = new BelastungsplanDataDTO();
         belastungsplanData.setFilled(filled);
         belastungsplanData.setPercent(percent);

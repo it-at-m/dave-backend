@@ -131,14 +131,14 @@ class ZaehlungHochrechnungsfaktorTest {
     static class TestZaehlung extends BaseEntity {
         @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
         @JoinColumn(name = "zaehlung_id")
-        private List<VerkehrsbeziehungEntity> verkehrsbeziehungen = new ArrayList<>();
+        private final List<VerkehrsbeziehungEntity> verkehrsbeziehungen = new ArrayList<>();
 
         @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
         @JoinColumn(name = "zaehlung_id")
-        private List<LaengsverkehrEntity> laengsverkehre = new ArrayList<>();
+        private final List<LaengsverkehrEntity> laengsverkehre = new ArrayList<>();
 
         @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
         @JoinColumn(name = "zaehlung_id")
-        private List<QuerungsverkehrEntity> querungsverkehre = new ArrayList<>();
+        private final List<QuerungsverkehrEntity> querungsverkehre = new ArrayList<>();
     }
 }

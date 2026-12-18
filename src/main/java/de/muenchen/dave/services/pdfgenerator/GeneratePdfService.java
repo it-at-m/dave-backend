@@ -137,7 +137,7 @@ public class GeneratePdfService {
     private Mustache zeitreiheCss;
 
     public GeneratePdfService(final FillPdfBeanService fillPdfBeanService, final FillZeitreihePdfBeanService fillZeitreihePdfBeanService,
-            ReportLogoService reportLogoService) {
+            final ReportLogoService reportLogoService) {
         this.fillPdfBeanService = fillPdfBeanService;
         this.fillZeitreihePdfBeanService = fillZeitreihePdfBeanService;
         this.reportLogoService = reportLogoService;

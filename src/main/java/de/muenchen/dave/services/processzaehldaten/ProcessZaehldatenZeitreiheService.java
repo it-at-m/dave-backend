@@ -504,11 +504,11 @@ public class ProcessZaehldatenZeitreiheService {
                 .filter(zaehlung -> zaehlung.getZaehlart().equals(currentZaehlung.getZaehlart()))
                 .filter(zaehlung -> zaehlung.getSonderzaehlung().equals(currentZaehlung.getSonderzaehlung()))
                 .filter(zaehlung -> this.zeitauswahlService.determinePossibleZeitauswahl(
-                        String.valueOf(zaehlung.getZaehldauer()),
-                        zaehlung.getId().toString()).getBlocks().contains(options.getZeitblock()) ||
+                        zaehlung.getZaehldauer(),
+                        zaehlung.getId()).getBlocks().contains(options.getZeitblock()) ||
                         this.zeitauswahlService.determinePossibleZeitauswahl(
-                                String.valueOf(zaehlung.getZaehldauer()),
-                                zaehlung.getId().toString()).getHours().contains(options.getZeitblock())
+                                zaehlung.getZaehldauer(),
+                                zaehlung.getId()).getHours().contains(options.getZeitblock())
                         ||
                         options.getZeitblock().equals(Zeitblock.ZB_00_24));
     }

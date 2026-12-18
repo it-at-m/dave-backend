@@ -40,22 +40,22 @@ public class BewegungsbeziehungSynchronisierungsService {
     private final HochrechnungsfaktorRepository hochrechnungsfaktorRepository;
 
     public void synchronize(
-            BearbeiteZaehlungDTO dto,
-            ZaehlungEntity zaehlung) throws DataNotFoundException {
+            final BearbeiteZaehlungDTO dto,
+            final ZaehlungEntity zaehlung) throws DataNotFoundException {
         synchronize(dto, zaehlung, false);
     }
 
     /** Erstellt neue Beziehungen, auch wenn beim Kopieren IDs übermittelt wurden. */
     public void synchronizeNewZaehlung(
-            BearbeiteZaehlungDTO dto,
-            ZaehlungEntity zaehlung) throws DataNotFoundException {
+            final BearbeiteZaehlungDTO dto,
+            final ZaehlungEntity zaehlung) throws DataNotFoundException {
         synchronize(dto, zaehlung, true);
     }
 
     private void synchronize(
-            BearbeiteZaehlungDTO dto,
-            ZaehlungEntity zaehlung,
-            boolean newZaehlung) throws DataNotFoundException {
+            final BearbeiteZaehlungDTO dto,
+            final ZaehlungEntity zaehlung,
+            final boolean newZaehlung) throws DataNotFoundException {
 
         // Eine leere Liste entfernt alle Beziehungen; null lässt den Bestand unverändert.
         if (Zaehlart.FJS.name().equals(dto.getZaehlart())) {

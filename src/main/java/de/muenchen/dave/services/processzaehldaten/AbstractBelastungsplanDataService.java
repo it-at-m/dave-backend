@@ -14,9 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractBelastungsplanDataService implements IBelastungsplanDataService {
 
     @SuppressWarnings("unchecked")
-    protected <T extends AbstractBelastungsplanDataDTO> void putFirstValueInBelastungsplan(AbstractLadeBelastungsplanDTO<T> ladeBelastungsplan,
-            Map<Fahrzeug, ? extends AbstractBelastungsplanDataDTO> belastungsplanData,
-            Fahrzeug value) {
+    protected <T extends AbstractBelastungsplanDataDTO> void putFirstValueInBelastungsplan(final AbstractLadeBelastungsplanDTO<T> ladeBelastungsplan,
+            final Map<Fahrzeug, ? extends AbstractBelastungsplanDataDTO> belastungsplanData,
+            final Fahrzeug value) {
         ladeBelastungsplan.setValue3(ladeBelastungsplan.getValue2());
         ladeBelastungsplan.setValue2(ladeBelastungsplan.getValue1());
         ladeBelastungsplan.setValue1((T) belastungsplanData.get(value));
@@ -37,7 +37,7 @@ public abstract class AbstractBelastungsplanDataService implements IBelastungspl
         }
     }
 
-    protected static void fillEmptyBelastungsplanData(AbstractBelastungsplanDataDTO data) {
+    protected static void fillEmptyBelastungsplanData(final AbstractBelastungsplanDataDTO data) {
         data.setLabel("");
         data.setFilled(false);
     }

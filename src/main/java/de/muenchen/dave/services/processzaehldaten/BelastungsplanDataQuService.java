@@ -10,7 +10,6 @@ import de.muenchen.dave.domain.dtos.laden.BelastungsplanQuDataDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeBelastungsplanQuDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
 import de.muenchen.dave.domain.enums.Fahrzeug;
-import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -55,7 +54,7 @@ public class BelastungsplanDataQuService extends AbstractBelastungsplanDataServi
     }
 
     public Map<Fahrzeug, AbstractBelastungsplanDataDTO> buildBelastungsplanDataMap(
-            Map<Querungsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> zaehldatenJeQuerungsverkehr,
+            final Map<Querungsverkehr, ProcessZaehldatenBelastungsplanService.TupelTageswertZaehldatum> zaehldatenJeQuerungsverkehr,
             final ZaehlungEntity zaehlung) {
         final Map<Fahrzeug, AbstractBelastungsplanDataDTO> returnValue = new HashMap<>();
 
@@ -91,7 +90,7 @@ public class BelastungsplanDataQuService extends AbstractBelastungsplanDataServi
     }
 
     /**
-     * Setzt den Zählwert anhand des {@link QuerungsverkehrEntity} an die richtige Stelle des
+     * Setzt den Zählwert anhand des {@link Querungsverkehr} an die richtige Stelle des
      * {@link BelastungsplanQuDataDTO} und addiert ihn zur Summe des entsprechenden Knotenarms.
      */
     private void addValueAndSum(

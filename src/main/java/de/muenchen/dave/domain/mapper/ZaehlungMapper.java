@@ -40,7 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 )
 public abstract class ZaehlungMapper {
 
-    DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
+    final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
     @Autowired
     public BewegungsbeziehungMapper bewegungsbeziehungMapper;
@@ -49,9 +49,9 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "verkehrsbeziehungen", ignore = true)
     @Mapping(target = "laengsverkehre", ignore = true)
     @Mapping(target = "querungsverkehre", ignore = true)
-    public abstract ZaehlungEntity bearbeiteDto2bean(BearbeiteZaehlungDTO dto);
+    public abstract ZaehlungEntity bearbeiteDto2bean(final BearbeiteZaehlungDTO dto);
 
-    public abstract LadeZaehlungVisumDTO bean2ladeVisumDto(ZaehlungEntity bean);
+    public abstract LadeZaehlungVisumDTO bean2ladeVisumDto(final ZaehlungEntity bean);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
@@ -62,35 +62,35 @@ public abstract class ZaehlungMapper {
     @Mapping(target = "querungsverkehre", ignore = true)
     @Mapping(target = "pkwEinheit", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     public abstract void updateEntity(
-            BearbeiteZaehlungDTO dto,
-            @MappingTarget ZaehlungEntity entity);
+            final BearbeiteZaehlungDTO dto,
+            @MappingTarget final ZaehlungEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdTime", ignore = true)
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
-            BearbeiteVerkehrsbeziehungDTO dto,
-            @MappingTarget VerkehrsbeziehungEntity entity);
+            final BearbeiteVerkehrsbeziehungDTO dto,
+            @MappingTarget final VerkehrsbeziehungEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdTime", ignore = true)
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
-            BearbeiteLaengsverkehrDTO dto,
-            @MappingTarget LaengsverkehrEntity entity);
+            final BearbeiteLaengsverkehrDTO dto,
+            @MappingTarget final LaengsverkehrEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
     @Mapping(target = "createdTime", ignore = true)
     @Mapping(target = "hochrechnungsfaktor", ignore = true)
     public abstract void updateEntity(
-            BearbeiteQuerungsverkehrDTO dto,
-            @MappingTarget QuerungsverkehrEntity entity);
+            final BearbeiteQuerungsverkehrDTO dto,
+            @MappingTarget final QuerungsverkehrEntity entity);
 
     @AfterMapping
-    public void toZaehlung(@MappingTarget ZaehlungEntity bean, BearbeiteZaehlungDTO dto) {
+    public void toZaehlung(@MappingTarget final ZaehlungEntity bean, final BearbeiteZaehlungDTO dto) {
         if (ObjectUtils.isNotEmpty(dto.getDatum())) {
             bean.setJahr(String.valueOf(dto.getDatum().getYear()));
             bean.setMonat(ZaehldatenProcessingUtil.getMonatTextuell(dto.getDatum()));
@@ -128,16 +128,16 @@ public abstract class ZaehlungMapper {
         // suchwoerter_neu kann erst nach der Synchronisierung der Knotenarme neu gesetzt werden
     }
 
-    abstract LadeZaehlungDTO bean2LadeDto(ZaehlungEntity bean);
+    abstract LadeZaehlungDTO bean2LadeDto(final ZaehlungEntity bean);
 
     @AfterMapping
-    public void toLadeZaehlungDTO(@MappingTarget LadeZaehlungDTO dto, ZaehlungEntity bean) {
+    public void toLadeZaehlungDTO(@MappingTarget final LadeZaehlungDTO dto, final ZaehlungEntity bean) {
         dto.setLat(bean.getLatitude());
         dto.setLng(bean.getLongitude());
     }
 
     @AfterMapping
-    public void toZaehlung(@MappingTarget ZaehlungEntity bean, LadeZaehlungDTO dto) {
+    public void toZaehlung(@MappingTarget final ZaehlungEntity bean, final LadeZaehlungDTO dto) {
         bean.setJahr(String.valueOf(dto.getDatum().getYear()));
         bean.setMonat(ZaehldatenProcessingUtil.getMonatTextuell(dto.getDatum()));
         bean.setJahreszeit(IndexServiceUtils.jahreszeitenDetector(dto.getDatum()));
@@ -169,10 +169,10 @@ public abstract class ZaehlungMapper {
         }
     }
 
-    public abstract SucheZaehlungSuggestDTO bean2SucheZaehlungSuggestDto(ZaehlungEntity bean);
+    public abstract SucheZaehlungSuggestDTO bean2SucheZaehlungSuggestDto(final ZaehlungEntity bean);
 
     @AfterMapping
-    public void toSucheZaehlungSuggestDTO(@MappingTarget SucheZaehlungSuggestDTO dto, ZaehlungEntity bean) {
+    public void toSucheZaehlungSuggestDTO(@MappingTarget final SucheZaehlungSuggestDTO dto, final ZaehlungEntity bean) {
         dto.setText(bean.getDatum().format(DATE_TIME_FORMATTER) + StringUtils.SPACE + bean.getProjektName());
     }
 

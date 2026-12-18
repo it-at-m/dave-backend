@@ -10,5 +10,5 @@ import org.mapstruct.MappingTarget;
 public interface ZeitreiheTableOptionsMapper {
 
     // @MappingTarget bewirkt, dass das übergebene ZeitreiheTable-Objekt nur "geupdated" wird und kein neues Objekt erzeugt wird.
-    ZeitreiheTable options2zeitreiheTable(@MappingTarget ZeitreiheTable zeitreiheTable, OptionsDTO options);
+    ZeitreiheTable options2zeitreiheTable(@MappingTarget final ZeitreiheTable zeitreiheTable, final OptionsDTO options);
 }
