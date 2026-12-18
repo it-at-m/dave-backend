@@ -1,4 +1,4 @@
-package de.muenchen.dave.domain.elasticsearch;
+package de.muenchen.dave.domain.testdatafactories;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

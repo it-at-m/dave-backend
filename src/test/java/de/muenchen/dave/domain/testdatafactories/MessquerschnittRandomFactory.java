@@ -1,4 +1,4 @@
-package de.muenchen.dave.domain.elasticsearch;
+package de.muenchen.dave.domain.testdatafactories;
 
 import com.github.javafaker.Faker;
 import de.muenchen.dave.domain.messtellen.MessquerschnittEntity;

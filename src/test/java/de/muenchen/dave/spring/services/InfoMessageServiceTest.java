@@ -10,7 +10,7 @@ import de.muenchen.dave.DaveBackendApplication;
 import de.muenchen.dave.domain.InfoMessage;
 import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.InfoMessageDTO;
-import de.muenchen.dave.domain.relationaldb.InfoMessageRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.InfoMessageRandomFactory;
 import de.muenchen.dave.repositories.InfoMessageRepository;
 import de.muenchen.dave.repositories.MessstellenRepository;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;

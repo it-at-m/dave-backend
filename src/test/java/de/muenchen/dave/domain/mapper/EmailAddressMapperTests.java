@@ -7,7 +7,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import de.muenchen.dave.domain.EmailAddress;
 import de.muenchen.dave.domain.dtos.EmailAddressDTO;
 import de.muenchen.dave.domain.dtos.EmailAddressDTORandomFactory;
-import de.muenchen.dave.domain.relationaldb.EmailAddressRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.EmailAddressRandomFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 

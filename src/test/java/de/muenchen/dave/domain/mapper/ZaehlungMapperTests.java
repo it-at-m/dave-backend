@@ -15,7 +15,7 @@ import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.dtos.PkwEinheitDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
-import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.ZaehlungRandomFactory;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;

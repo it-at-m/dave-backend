@@ -4,8 +4,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.google.common.base.Splitter;
-import de.muenchen.dave.domain.elasticsearch.MessquerschnittRandomFactory;
-import de.muenchen.dave.domain.elasticsearch.MessstelleRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.MessquerschnittRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.MessstelleRandomFactory;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.MessstelleStatus;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleReceiverMapper;

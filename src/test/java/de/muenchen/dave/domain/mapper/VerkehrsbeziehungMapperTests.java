@@ -6,7 +6,7 @@ import static org.hamcrest.Matchers.is;
 
 import de.muenchen.dave.domain.dtos.BearbeiteVerkehrsbeziehungKreuzungDTORandomFactory;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteVerkehrsbeziehungDTO;
-import de.muenchen.dave.domain.elasticsearch.VerkehrsbeziehungKreuzungRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.VerkehrsbeziehungKreuzungRandomFactory;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;

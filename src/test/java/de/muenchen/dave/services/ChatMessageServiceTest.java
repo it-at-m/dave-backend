@@ -10,7 +10,7 @@ import de.muenchen.dave.domain.ChatMessage;
 import de.muenchen.dave.domain.dtos.ChatMessageDTO;
 import de.muenchen.dave.domain.dtos.ChatMessageDTORandomFactory;
 import de.muenchen.dave.domain.mapper.ChatMessageMapperImpl;
-import de.muenchen.dave.domain.relationaldb.ChatMessageRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.ChatMessageRandomFactory;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
