@@ -165,5 +165,5 @@ public class ZaehlungEntity extends BaseEntity {
                 @AttributeOverride(name = "fussgaenger", column = @Column(name = "pkw_einheit_fussgaenger"))
         }
     )
-    private EmbeddablePkwEinheit pkwEinheit;
+    private PkwEinheitCopy pkwEinheit;
 }

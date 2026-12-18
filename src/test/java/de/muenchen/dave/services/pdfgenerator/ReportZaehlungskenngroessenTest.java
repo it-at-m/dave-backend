@@ -21,7 +21,7 @@ import de.muenchen.dave.domain.mapper.OptionsMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.domain.pdf.assets.ZaehlungskenngroessenAsset;
-import de.muenchen.dave.domain.zaehlstellen.EmbeddablePkwEinheit;
+import de.muenchen.dave.domain.zaehlstellen.PkwEinheitCopy;
 import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
@@ -61,7 +61,7 @@ class ReportZaehlungskenngroessenTest {
         zaehlung.setId(id);
         zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         zaehlung.setKreisverkehr(false);
-        zaehlung.setPkwEinheit(new EmbeddablePkwEinheit());
+        zaehlung.setPkwEinheit(new PkwEinheitCopy());
         zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS));
 
         repository = mock(ZeitintervallRepository.class);
