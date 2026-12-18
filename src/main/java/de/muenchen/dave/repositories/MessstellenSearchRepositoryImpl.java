@@ -12,6 +12,9 @@ import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -55,7 +58,7 @@ public class MessstellenSearchRepositoryImpl implements MessstellenSearchReposit
             final String query,
             final SearchAndFilterOptionsMessstelle searchAndFilterOptions,
             final Pageable pageable) {
-        final boolean hasSearchText = query != null && !query.isBlank();
+        final boolean hasSearchText = StringUtils.isNotEmpty(query);
         final List<UUID> matchingIds = hasSearchText ? this.findIdsMatchingFullText(query) : List.of();
         if (hasSearchText && matchingIds.isEmpty()) {
             return List.of();
@@ -127,17 +130,13 @@ public class MessstellenSearchRepositoryImpl implements MessstellenSearchReposit
         if (hasSearchText) {
             predicates.add(messstelle.get("id").in(matchingIds));
         }
-        if (isNotEmpty(options.getStadtbezirkNummern())) {
+        if (CollectionUtils.isNotEmpty(options.getStadtbezirkNummern())) {
             predicates.add(messstelle.get("stadtbezirkNummer").in(options.getStadtbezirkNummern()));
         }
-        if (isNotEmpty(options.getFahrzeugklassen())) {
+        if (CollectionUtils.isNotEmpty(options.getFahrzeugklassen())) {
             predicates.add(messstelle.get("fahrzeugklasse").in(options.getFahrzeugklassen()));
         }
         return predicates;
-    }
-
-    private static boolean isNotEmpty(final List<?> values) {
-        return values != null && !values.isEmpty();
     }
 
 }

@@ -19,6 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -62,7 +65,7 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
             final String query,
             final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
             final Pageable pageable) {
-        final boolean hasSearchText = query != null && !query.isBlank();
+        final boolean hasSearchText = StringUtils.isNotEmpty(query);
         final List<UUID> matchingIds = hasSearchText ? this.findIdsMatchingFullText(query) : List.of();
         if (hasSearchText && matchingIds.isEmpty()) {
             return List.of();
@@ -228,14 +231,14 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
     private static boolean hasZaehlungFilters(final SearchAndFilterOptionsZaehlstelle options) {
         return options.isKreisverkehr()
                 || options.isSonderzaehlung()
-                || isNotEmpty(options.getZaehlarten())
-                || isNotEmpty(options.getZaehldauern())
+                || CollectionUtils.isNotEmpty(options.getZaehlarten())
+                || CollectionUtils.isNotEmpty(options.getZaehldauern())
                 || options.getZaehldatumVon() != null
                 || options.getZaehldatumBis() != null
-                || isNotEmpty(options.getZaehlJahreszeiten())
-                || isNotEmpty(options.getZaehlMonate())
+                || CollectionUtils.isNotEmpty(options.getZaehlJahreszeiten())
+                || CollectionUtils.isNotEmpty(options.getZaehlMonate())
                 || options.getTagesTyp() != null
-                || isNotEmpty(options.getWetter());
+                || CollectionUtils.isNotEmpty(options.getWetter());
     }
 
     /**
@@ -257,10 +260,10 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
         if (options.isSonderzaehlung()) {
             predicates.add(criteriaBuilder.isTrue(zaehlung.get("sonderzaehlung")));
         }
-        if (isNotEmpty(options.getZaehlarten())) {
+        if (CollectionUtils.isNotEmpty(options.getZaehlarten())) {
             predicates.add(zaehlung.get("zaehlart").in(options.getZaehlarten()));
         }
-        if (isNotEmpty(options.getZaehldauern())) {
+        if (CollectionUtils.isNotEmpty(options.getZaehldauern())) {
             predicates.add(zaehlung.get("zaehldauer").in(options.getZaehldauern()));
         }
         if (options.getZaehldatumVon() != null) {
@@ -269,28 +272,18 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
         if (options.getZaehldatumBis() != null) {
             predicates.add(criteriaBuilder.lessThanOrEqualTo(zaehlung.get("datum"), options.getZaehldatumBis()));
         }
-        if (isNotEmpty(options.getZaehlJahreszeiten())) {
+        if (CollectionUtils.isNotEmpty(options.getZaehlJahreszeiten())) {
             predicates.add(zaehlung.get("jahreszeit").in(options.getZaehlJahreszeiten()));
         }
-        if (isNotEmpty(options.getZaehlMonate())) {
+        if (CollectionUtils.isNotEmpty(options.getZaehlMonate())) {
             predicates.add(zaehlung.get("monat").in(options.getZaehlMonate()));
         }
         if (options.getTagesTyp() != null) {
             predicates.add(criteriaBuilder.equal(zaehlung.get("tagesTyp"), options.getTagesTyp()));
         }
-        if (isNotEmpty(options.getWetter())) {
+        if (CollectionUtils.isNotEmpty(options.getWetter())) {
             predicates.add(zaehlung.get("wetter").in(options.getWetter()));
         }
-    }
-
-    /**
-     * Prüft, ob eine optionale Filterliste Werte enthält.
-     *
-     * @param values zu prüfende Liste
-     * @return {@code true}, wenn die Liste nicht {@code null} und nicht leer ist
-     */
-    private static boolean isNotEmpty(final List<?> values) {
-        return values != null && !values.isEmpty();
     }
 
 }
