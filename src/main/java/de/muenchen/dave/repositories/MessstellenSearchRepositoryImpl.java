@@ -12,7 +12,6 @@ import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,7 +68,9 @@ public class MessstellenSearchRepositoryImpl implements MessstellenSearchReposit
         final Root<MessstelleEntity> messstelle = criteriaQuery.from(MessstelleEntity.class);
         final List<Predicate> predicates = createPredicates(messstelle, searchAndFilterOptions, matchingIds, hasSearchText);
 
-        criteriaQuery.select(messstelle).where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
+        criteriaQuery
+                .select(messstelle)
+                .where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
 
         // Übernimmt die Sortierung aus dem Pageable in die Criteria-Abfrage; bei fehlender Sortierung
         // bleibt die Datenbankreihenfolge unverändert.

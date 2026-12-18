@@ -19,7 +19,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -89,7 +88,9 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
             criteriaQuery.distinct(true);
         }
 
-        criteriaQuery.select(zaehlstelle).where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
+        criteriaQuery
+                .select(zaehlstelle)
+                .where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
 
         // Übernimmt die Sortierung aus dem Pageable in die Criteria-Abfrage; bei fehlender Sortierung
         // bleibt die Datenbankreihenfolge unverändert.
@@ -156,7 +157,8 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
             predicates.add(zaehlung.get("id").in(matchingZaehlungIds));
         }
         addZaehlungPredicates(criteriaBuilder, zaehlung, searchAndFilterOptions, predicates);
-        criteriaQuery.multiselect(zaehlstelle.get("id"), zaehlung)
+        criteriaQuery
+                .multiselect(zaehlstelle.get("id"), zaehlung)
                 .where(criteriaBuilder.and(predicates.toArray(Predicate[]::new)));
 
         // Gruppiert die passenden Zählungen nach der ID ihrer Zählstelle.
