@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers(disabledWithoutDocker = true)
-class V22HochrechnungsfaktorMigrationTest {
+class V23HochrechnungsfaktorMigrationTest {
 
     @Container
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
@@ -37,7 +37,7 @@ class V22HochrechnungsfaktorMigrationTest {
         new JdbcTemplate(admin).execute("CREATE SCHEMA " + schema);
         dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl() + "&currentSchema=" + schema, POSTGRES.getUsername(), POSTGRES.getPassword());
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V1__dave-Initialisierung.sql"),
-                new ClassPathResource("db/migration/V16__create_zaehlstelle.sql")).execute(dataSource);
+                new ClassPathResource("db/migration/V17__create_zaehlstelle.sql")).execute(dataSource);
         jdbc = new JdbcTemplate(dataSource);
     }
 
@@ -53,7 +53,7 @@ class V22HochrechnungsfaktorMigrationTest {
             connection.setAutoCommit(false);
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
-            new V22__kopiere_hochrechnungsfaktoren().migrate(context);
+            new V23__kopiere_hochrechnungsfaktoren().migrate(context);
             connection.commit();
         }
         jdbc.update("UPDATE hochrechnungsfaktor SET kfz = 99 WHERE id = 'f1'");
@@ -80,7 +80,7 @@ class V22HochrechnungsfaktorMigrationTest {
             connection.setAutoCommit(false);
             final var context = mock(Context.class);
             when(context.getConnection()).thenReturn(connection);
-            assertThatThrownBy(() -> new V22__kopiere_hochrechnungsfaktoren().migrate(context))
+            assertThatThrownBy(() -> new V23__kopiere_hochrechnungsfaktoren().migrate(context))
                     .isInstanceOf(SQLException.class).hasMessageContaining("verkehrsbeziehung");
             connection.rollback();
         }

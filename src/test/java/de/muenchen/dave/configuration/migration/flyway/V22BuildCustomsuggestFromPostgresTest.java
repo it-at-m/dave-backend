@@ -23,7 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Testet die Migration, die CustomSuggests aus PostgreSQL-Daten erstellt. */
 @Testcontainers
-class V21BuildCustomsuggestFromPostgresTest {
+class V22BuildCustomsuggestFromPostgresTest {
 
     @SuppressWarnings("resource")
     @Container
@@ -46,7 +46,7 @@ class V21BuildCustomsuggestFromPostgresTest {
     @BeforeAll
     static void setUpDatabase() throws Exception {
         dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V20__create_customsuggest.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V21__create_customsuggest.sql"))
                 .execute(dataSource);
 
         try (Connection connection = dataSource.getConnection(); var statement = connection.createStatement()) {
@@ -147,7 +147,7 @@ class V21BuildCustomsuggestFromPostgresTest {
         final var context = mock(Context.class);
         try (Connection connection = dataSource.getConnection()) {
             when(context.getConnection()).thenReturn(connection);
-            new V21__build_customsuggest_from_postgres().migrate(context);
+            new V22__build_customsuggest_from_postgres().migrate(context);
         }
 
         final Map<UUID, Set<String>> suggestionsBySource = readSuggestionsBySource();
@@ -183,7 +183,7 @@ class V21BuildCustomsuggestFromPostgresTest {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             when(context.getConnection()).thenReturn(connection);
-            new V21__build_customsuggest_from_postgres().migrate(context);
+            new V22__build_customsuggest_from_postgres().migrate(context);
 
             assertThat(countRows(connection)).isGreaterThan(0);
             connection.rollback();
