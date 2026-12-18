@@ -167,7 +167,10 @@ class MessstelleMapperTests {
         expected.setSuchwoerter(new ArrayList<>());
         expected.getSuchwoerter().addAll(SuchwortUtil.generateSuchworteOfMessstelle(bean, stadtbezirkService));
         expected.getSuchwoerter().addAll(updatedData.getCustomSuchwoerter());
-        expected.setCustomSuchwoerter(updatedData.getCustomSuchwoerter());
+        // Neue Kopie -> Wenn in MapStruct Entity und DTO dieselbe Listeninstanz referenzieren, wird dadurch auch die DTO-Liste leer
+        expected.setCustomSuchwoerter(new ArrayList<>(customSuchwoerter));
+        // Simuliert, dass DTO und Entity vor dem Update dieselbe Listeninstanz verwenden.
+        bean.setCustomSuchwoerter(new ArrayList<>(updatedData.getCustomSuchwoerter()));
 
         final MessstelleEntity actual = this.mapper.updateMessstelle(bean, updatedData, stadtbezirkService);
         Assertions.assertThat(actual)

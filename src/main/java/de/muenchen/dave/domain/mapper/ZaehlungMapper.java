@@ -125,6 +125,7 @@ public abstract class ZaehlungMapper {
         if (CollectionUtils.isNotEmpty(dto.getCustomSuchwoerter())) {
             bean.getSuchwoerter().addAll(dto.getCustomSuchwoerter());
         }
+        // suchwoerter_neu kann erst nach der Synchronisierung der Knotenarme neu gesetzt werden
     }
 
     abstract LadeZaehlungDTO bean2LadeDto(final ZaehlungEntity bean);

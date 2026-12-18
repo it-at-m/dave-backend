@@ -219,6 +219,8 @@ public class SanitizationService {
                     .filter(Objects::nonNull)
                     .forEach((this::sanitizeMessquerschnitt));
         }
+
+        messstelle.setSuchwoerterNeu(SuchwoerterNeuUtil.generateSuchwoerterNeu(messstelle));
     }
 
     /**
