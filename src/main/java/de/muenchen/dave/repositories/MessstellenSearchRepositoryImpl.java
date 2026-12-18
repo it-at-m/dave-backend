@@ -115,12 +115,12 @@ public class MessstellenSearchRepositoryImpl implements MessstellenSearchReposit
     }
 
     /**
-     * Erstellt die Criteria-Prädikate für Volltexttreffer und gesetzte Messstellenfilter.
+     * Erstellt eine Bedingungen-Liste aus Volltexttreffer und gesetzte Messstellenfilter.
      *
      * @param messstelle Wurzel der Criteria-Abfrage
      * @param options Such- und Filteroptionen
      * @param matchingIds IDs der Messstellen mit Volltexttreffern
-     * @return Prädikate für IDs sowie optionale Filter auf Stadtbezirk und Verkehrsart
+     * @return Bedingungen für IDs sowie optionale Filter auf Stadtbezirk und Verkehrsart
      */
     private static List<Predicate> createPredicates(
             final Root<MessstelleEntity> messstelle,

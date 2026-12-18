@@ -10,8 +10,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface CustomSuggestRepository extends JpaRepository<CustomSuggest, UUID> { //NOSONAR
 
-    void deleteAllByFkid(UUID fkid);
+    void deleteAllByFkid(final UUID fkid);
 
+    /**
+     * Liefert die alphabetisch sortierten Suchwort-Vorschläge, die mit dem angegebenen Präfix beginnen.
+     * Der Präfixvergleich ist unabhängig von Groß- und Kleinschreibung.
+     *
+     * @param prefix Präfix, mit dem die Vorschläge beginnen müssen
+     * @param pageable Seiteneinstellungen für die Ergebnisliste
+     * @return passende Suchwort-Vorschläge
+     */
     @Query("""
             SELECT DISTINCT customSuggest.suggest
             FROM custom_suggest customSuggest
@@ -19,6 +27,6 @@ public interface CustomSuggestRepository extends JpaRepository<CustomSuggest, UU
               AND LOWER(customSuggest.suggest) LIKE LOWER(CONCAT(:prefix, '%'))
             ORDER BY customSuggest.suggest
             """)
-    List<String> findSuggestionsStartingWith(@Param("prefix") String prefix, Pageable pageable);
+    List<String> findSuggestionsStartingWith(@Param("prefix") final String prefix, final Pageable pageable);
 
 }

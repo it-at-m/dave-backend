@@ -151,10 +151,13 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
         final Join<ZaehlstelleEntity, ZaehlungEntity> zaehlung = zaehlstelle.join("zaehlungen", JoinType.INNER);
         final List<Predicate> predicates = new ArrayList<>();
         // Treffer muss Teil der in suggestSearch gefundenen Zählstellen sein
-        predicates.add(zaehlstelle.get("id").in(zaehlstellen.stream().map(ZaehlstelleEntity::getId).toList()));
+        predicates.add(
+                zaehlstelle.get("id").in(
+                        zaehlstellen.stream().map(ZaehlstelleEntity::getId).toList()));
         if (hasSearchText) {
             // Treffer muss Teil der matchingZaehlungIds sein
-            predicates.add(zaehlung.get("id").in(matchingZaehlungIds));
+            predicates.add(
+                    zaehlung.get("id").in(matchingZaehlungIds));
         }
         addZaehlungPredicates(criteriaBuilder, zaehlung, searchAndFilterOptions, predicates);
         criteriaQuery
@@ -163,9 +166,11 @@ public class ZaehlstellenSearchRepositoryImpl implements ZaehlstellenSearchRepos
 
         // Gruppiert die passenden Zählungen nach der ID ihrer Zählstelle.
         final Map<UUID, List<ZaehlungEntity>> matchingZaehlungenByZaehlstelle = new HashMap<>();
-        this.entityManager.createQuery(criteriaQuery).getResultList().forEach(result -> matchingZaehlungenByZaehlstelle
-                .computeIfAbsent(result.get(0, UUID.class), ignored -> new ArrayList<>())
-                .add(result.get(1, ZaehlungEntity.class)));
+        this.entityManager.createQuery(
+                criteriaQuery).getResultList().forEach(
+                        result -> matchingZaehlungenByZaehlstelle
+                                .computeIfAbsent(result.get(0, UUID.class), ignored -> new ArrayList<>())
+                                .add(result.get(1, ZaehlungEntity.class)));
 
         return zaehlstellen.stream()
                 .map(zaehlstelleEntity -> new ZaehlstelleSuggestSearchResult(

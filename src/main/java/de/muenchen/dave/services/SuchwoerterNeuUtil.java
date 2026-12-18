@@ -4,7 +4,7 @@ import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 
-public class SuchwoerterNeuUtil {
+public final class SuchwoerterNeuUtil {
 
     /**
      * Generiert den Suchvektor für eine Zählstelle-Entity.

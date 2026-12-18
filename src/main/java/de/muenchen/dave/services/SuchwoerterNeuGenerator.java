@@ -7,14 +7,14 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /** Erzeugt die geordneten Suchwörter für Zählstellen, Zählungen und Messstellen. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SuchwoerterNeuGenerator {
-
-    private SuchwoerterNeuGenerator() {
-    }
 
     /**
      * Generiert die Suchwörter für eine Zählstelle-Entity.
@@ -91,6 +91,12 @@ public final class SuchwoerterNeuGenerator {
         };
     }
 
+    /**
+     * Fügt ein Suchwort der Menge hinzu, sofern es nicht leer oder nur aus Leerzeichen besteht.
+     *
+     * @param suchwoerter die Menge, der das Suchwort hinzugefügt wird
+     * @param suchwort das hinzuzufügende Suchwort
+     */
     private static void addSuchwort(final Set<String> suchwoerter, final String suchwort) {
         if (StringUtils.isNotBlank(suchwort)) {
             suchwoerter.add(suchwort);
