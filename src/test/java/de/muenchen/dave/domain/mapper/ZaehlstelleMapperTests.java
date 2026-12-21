@@ -69,7 +69,6 @@ public class ZaehlstelleMapperTests {
     public void testBearbeiteDto2beanUsesStadtbezirkService() {
         final BearbeiteZaehlstelleDTO dto = new BearbeiteZaehlstelleDTO();
         dto.setStadtbezirkNummer(12);
-        dto.setStadtbezirk("Abweichender Name");
         dto.setCustomSuchwoerter(List.of("Eigener Suchbegriff"));
         final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
         Mockito.when(stadtbezirkService.getStadtbezirkName(12)).thenReturn("Schwabing-West");
@@ -115,7 +114,6 @@ public class ZaehlstelleMapperTests {
         // Check Zählstelle
         assertThat(dto.getId(), is(equalTo(bean.getId().toString())));
         assertThat(dto.getNummer(), is(equalTo(bean.getNummer())));
-        assertThat(dto.getStadtbezirk(), is(equalTo(bean.getStadtbezirk())));
         assertThat(dto.getStadtbezirkNummer(), is(equalTo(bean.getStadtbezirkNummer())));
         assertThat(dto.getLat(), is(equalTo(bean.getLatitude())));
         assertThat(dto.getLng(), is(equalTo(bean.getLongitude())));

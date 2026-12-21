@@ -13,6 +13,6 @@ public class MessstelleOverviewDTO implements Serializable {
     private String status;
     private Boolean sichtbarDatenportal;
     private Boolean geprueft;
-    private String stadtbezirkNummer;
+    private Integer stadtbezirkNummer;
     private Boolean lageplanVorhanden;
 }

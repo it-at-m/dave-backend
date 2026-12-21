@@ -527,10 +527,10 @@ public class ZaehlstelleService {
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             zaehlung.setZaehlstelleNummer(zaehlstelle.getNummer());
                         }
-                        //                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
-                        //                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirk());
-                        //                        }
                         zaehlung.setZaehlstellePunkt(externalZaehlstelle.getPunkt());
+                        if (zaehlstelle.getStadtbezirkNummer() != null) {
+                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirkNummer());
+                        }
                         zaehlungen.add(zaehlung);
                     }
                 });
