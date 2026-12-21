@@ -2,8 +2,9 @@ package de.muenchen.dave.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.enums.Status;
@@ -39,11 +40,13 @@ class ExternalZaehlungKoordinatenTest {
         zaehlung.setDienstleisterkennung("dienstleister");
         final ZaehlungEntity nichtRelevant = new ZaehlungEntity();
         nichtRelevant.setStatus(Status.CREATED);
-        zaehlstelle.setZaehlungen(List.of(zaehlung, nichtRelevant));
-        when(repository.findAllByStatus(anyString(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        final ZaehlungEntity ohneStatus = new ZaehlungEntity();
+        zaehlstelle.setZaehlungen(List.of(zaehlung, nichtRelevant, ohneStatus));
+        when(repository.findAllByStatus(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = zaehlstelleService.getZaehlungenForExternal("dienstleister", false);
 
+        verify(repository).findAllByStatus(eq(List.of(Status.COUNTING, Status.CORRECTION, Status.INSTRUCTED)), any());
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getPunkt()).isNotNull();
         assertThat(result.getFirst().getPunkt().getLat()).isEqualTo(48.15);
@@ -60,7 +63,7 @@ class ExternalZaehlungKoordinatenTest {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setStatus(Status.INSTRUCTED);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
-        when(repository.findAllByStatus(anyString(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        when(repository.findAllByStatus(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = zaehlstelleService.getZaehlungenForExternal(null, true);
 

@@ -67,34 +67,16 @@ public interface ZaehlstellenRepository extends JpaRepository<ZaehlstelleEntity,
     )
     Page<ZaehlstelleEntity> suggestSearch(@Param("query") String query, Pageable pageable);
 
-    // Unterstützt die von den Services übergebenen Ausdrücke "zaehlungen.status:... OR ...".
     @Query(
             value = """
-                    SELECT z.*
-                    FROM {h-schema}zaehlstelle z
-                    WHERE EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND za.status = ANY (
-                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
-                              )
-                       )
+                    SELECT z FROM ZaehlstelleEntity z
+                    WHERE EXISTS (SELECT za FROM z.zaehlungen za WHERE za.status IN :status)
                     """,
             countQuery = """
-                    SELECT count(*)
-                    FROM {h-schema}zaehlstelle z
-                    WHERE EXISTS (
-                            SELECT 1
-                            FROM {h-schema}zaehlung za
-                            WHERE za.zaehlstelle_id = z.id
-                              AND za.status = ANY (
-                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
-                              )
-                       )
-                    """,
-            nativeQuery = true
+                    SELECT count(z) FROM ZaehlstelleEntity z
+                    WHERE EXISTS (SELECT za FROM z.zaehlungen za WHERE za.status IN :status)
+                    """
     )
-    Page<ZaehlstelleEntity> findAllByStatus(@Param("query") String query, Pageable pageable);
+    Page<ZaehlstelleEntity> findAllByStatus(@Param("status") List<Status> status, Pageable pageable);
 
 }

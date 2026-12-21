@@ -7,7 +7,8 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
@@ -45,7 +46,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(
         classes = { DaveBackendApplication.class }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE" }
+                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE" }
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Slf4j
@@ -104,10 +105,12 @@ public class ZaehlstelleIndexServiceSpringTest {
                 zaehlstelle1,
                 zaehlstelle2,
                 zaehlstelle3));
-        when(zaehlstellenRepository.findAllByStatus(anyString(), any())).thenReturn(resultFindAllByStatus);
+        when(zaehlstellenRepository.findAllByStatus(any(), any())).thenReturn(resultFindAllByStatus);
 
         final List<OpenZaehlungDTO> openZaehlungen = this.zaehlstelleService.getOpenZaehlungen();
 
+        verify(zaehlstellenRepository).findAllByStatus(
+                eq(List.of(Status.CREATED, Status.INSTRUCTED, Status.COUNTING, Status.ACCOMPLISHED, Status.CORRECTION)), any());
         assertThat(openZaehlungen.size(), is(2));
 
         openZaehlungen.forEach(openZaehlungDTO -> {
