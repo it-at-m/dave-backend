@@ -35,18 +35,18 @@ public class ChatMessageService {
 
     private final ChatMessageRepository chatMessageRepository;
     private final ChatMessageMapper chatMessageMapper;
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     private final EmailSendService emailSendService;
     private final AuthorizationService authorizationService;
 
     public ChatMessageService(final ChatMessageRepository chatMessageRepository,
             final ChatMessageMapper chatMessageMapper,
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final EmailSendService emailSendService,
             final AuthorizationService authorizationService) {
         this.chatMessageRepository = chatMessageRepository;
         this.chatMessageMapper = chatMessageMapper;
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.emailSendService = emailSendService;
         this.authorizationService = authorizationService;
     }
@@ -71,7 +71,7 @@ public class ChatMessageService {
         ChatMessage chatMessage = chatMessageMapper.dto2bean(chatMessageDTO);
         chatMessage = chatMessageRepository.saveAndFlush(chatMessage);
 
-        final ZaehlungEntity zaehlung = indexService.getZaehlung(chatMessage.getZaehlungId());
+        final ZaehlungEntity zaehlung = zaehlstelleService.getZaehlung(chatMessage.getZaehlungId());
         if (chatMessage.getParticipantId() == Participant.DIENSTLEISTER.getParticipantId() ||
                 SEND_EMAIL_TO_EXTERNAL_FOR_STATUS.contains(zaehlung.getStatus())) {
             emailSendService.sendEmailForChatMessage(chatMessage);
@@ -79,7 +79,7 @@ public class ChatMessageService {
 
         final Participant participant = (chatMessageDTO.getParticipantId() == Participant.DIENSTLEISTER.getParticipantId()) ? Participant.MOBILITAETSREFERAT
                 : Participant.DIENSTLEISTER;
-        indexService.setUnreadMessagesInZaehlungForParticipant(chatMessageDTO.getZaehlungId(), participant, true);
+        zaehlstelleService.setUnreadMessagesInZaehlungForParticipant(chatMessageDTO.getZaehlungId(), participant, true);
         return chatMessageMapper.bean2Dto(chatMessage);
     }
 
@@ -160,7 +160,7 @@ public class ChatMessageService {
         message.setType(MESSAGE_TYPE);
 
         final Participant participant = callingParticipant.equals(Participant.DIENSTLEISTER) ? Participant.MOBILITAETSREFERAT : Participant.DIENSTLEISTER;
-        indexService.setUnreadMessagesInZaehlungForParticipant(zaehlungId, participant, true);
+        zaehlstelleService.setUnreadMessagesInZaehlungForParticipant(zaehlungId, participant, true);
         chatMessageRepository.saveAndFlush(message);
 
         if (sendEmail) {
@@ -180,7 +180,7 @@ public class ChatMessageService {
     public List<ChatMessage> updateUnreadMessages(final UUID zaehlungId, final Integer callingParticipantId) throws BrokenInfrastructureException {
         final Participant participant = (callingParticipantId == Participant.DIENSTLEISTER.getParticipantId()) ? Participant.DIENSTLEISTER
                 : Participant.MOBILITAETSREFERAT;
-        indexService.setUnreadMessagesInZaehlungForParticipant(zaehlungId, participant, false);
+        zaehlstelleService.setUnreadMessagesInZaehlungForParticipant(zaehlungId, participant, false);
         final List<ChatMessage> messages = chatMessageRepository.findAllByZaehlungIdOrderByTimestampAsc(zaehlungId);
         messages.stream()
                 .filter(chatMessage -> !chatMessage.getParticipantId().equals(callingParticipantId))

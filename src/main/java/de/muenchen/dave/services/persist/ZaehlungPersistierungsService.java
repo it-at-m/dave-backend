@@ -22,7 +22,7 @@ import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import de.muenchen.dave.util.dataimport.ZeitintervallBaseUtil;
 import java.math.BigDecimal;
@@ -45,7 +45,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public abstract class ZaehlungPersistierungsService {
 
-    protected final ZaehlstelleIndexService indexService;
+    protected final ZaehlstelleService zaehlstelleService;
 
     protected final ZeitintervallPersistierungsService zeitintervallPersistierungsService;
 
@@ -55,12 +55,12 @@ public abstract class ZaehlungPersistierungsService {
 
     protected final AuthorizationService authorizationService;
 
-    public ZaehlungPersistierungsService(final ZaehlstelleIndexService indexService,
+    public ZaehlungPersistierungsService(final ZaehlstelleService zaehlstelleService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final ZeitintervallMapper zeitintervallMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.zeitintervallPersistierungsService = zeitintervallPersistierungsService;
         this.zeitintervallMapper = zeitintervallMapper;
         this.sanitizationService = sanitizationService;
@@ -79,7 +79,7 @@ public abstract class ZaehlungPersistierungsService {
      */
     public BackendIdDTO updateStatus(final UpdateStatusDTO updateStatusDto)
             throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException, AccessDeniedException {
-        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(updateStatusDto.getZaehlungId());
+        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.zaehlstelleService.getZaehlstelleByZaehlungId(updateStatusDto.getZaehlungId());
 
         // Prüfen, ob der Dienstleister berechtigt ist, die Zählung zu bearbeiten
         authorizationService.assertCanModifyZaehlung(updateStatusDto.getZaehlungId());
@@ -104,7 +104,7 @@ public abstract class ZaehlungPersistierungsService {
                 break;
             }
         }
-        this.indexService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
+        this.zaehlstelleService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
 
         final BackendIdDTO backendIdDto = new BackendIdDTO();
 
@@ -231,10 +231,10 @@ public abstract class ZaehlungPersistierungsService {
 
     public void updateStatusIfDateIsInThePast(final UpdateStatusDTO updateStatusDto, final Status newStatus)
             throws BrokenInfrastructureException, DataNotFoundException {
-        final ZaehlungEntity zaehlung = this.indexService.getZaehlung(updateStatusDto.getZaehlungId());
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(updateStatusDto.getZaehlungId());
         // Wenn Das Datum der Zählung <= LocalDate.now() ist, dann Status ändern
         if (zaehlung.getDatum().isBefore(LocalDate.now()) || zaehlung.getDatum().isEqual(LocalDate.now())) {
-            this.indexService.updateStatusOfZaehlung(updateStatusDto.getZaehlungId(), newStatus);
+            this.zaehlstelleService.updateStatusOfZaehlung(updateStatusDto.getZaehlungId(), newStatus);
         }
     }
 

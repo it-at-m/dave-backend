@@ -33,7 +33,7 @@ import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.PkwEinheitRepository;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.util.List;
 import java.util.Optional;
@@ -62,7 +62,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class InternalZaehlungPersistierungsServiceTest {
 
     @Mock
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     @Mock
     private ZeitintervallPersistierungsService zeitintervallPersistierungsService;
@@ -86,7 +86,7 @@ class InternalZaehlungPersistierungsServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = Mockito.spy(new InternalZaehlungPersistierungsService(indexService, zeitintervallPersistierungsService, pkwEinheitRepository,
+        service = Mockito.spy(new InternalZaehlungPersistierungsService(zaehlstelleService, zeitintervallPersistierungsService, pkwEinheitRepository,
                 zeitintervallMapper, pkwEinheitMapper, sanitizationService, authorizationService));
     }
 
@@ -100,12 +100,12 @@ class InternalZaehlungPersistierungsServiceTest {
         final var zaehlung = new ZaehlungEntity();
         when(pkwEinheitRepository.findTopByOrderByCreatedTimeDesc()).thenReturn(Optional.of(pkwEinheit));
         when(pkwEinheitMapper.entity2bearbeiteDto(pkwEinheit)).thenReturn(pkwEinheitDto);
-        when(indexService.erstelleZaehlung(dto, zaehlstelleId)).thenReturn(zaehlung);
+        when(zaehlstelleService.erstelleZaehlung(dto, zaehlstelleId)).thenReturn(zaehlung);
 
         service.saveZaehlung(dto, zaehlstelleId);
 
         assertSame(pkwEinheitDto, dto.getPkwEinheit());
-        verify(indexService).erstelleZaehlung(dto, zaehlstelleId);
+        verify(zaehlstelleService).erstelleZaehlung(dto, zaehlstelleId);
     }
 
     @Test
@@ -114,7 +114,7 @@ class InternalZaehlungPersistierungsServiceTest {
         dto.setId(UUID.randomUUID());
         dto.setKategorien(Set.of());
         final var zaehlstelleId = UUID.randomUUID();
-        when(indexService.erneuereZaehlung(dto, zaehlstelleId)).thenReturn(new ZaehlungEntity());
+        when(zaehlstelleService.erneuereZaehlung(dto, zaehlstelleId)).thenReturn(new ZaehlungEntity());
 
         service.saveZaehlung(dto, zaehlstelleId);
 

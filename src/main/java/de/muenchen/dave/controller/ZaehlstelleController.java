@@ -10,7 +10,7 @@ import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.exceptions.ResourceNotFoundException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +40,7 @@ public class ZaehlstelleController {
 
     private static final String REQUEST_PARAMETER_ID = "id";
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
@@ -48,7 +48,7 @@ public class ZaehlstelleController {
     @Transactional(readOnly = true)
     public ResponseEntity<LeseZaehlstelleDTO> getZaehlstelleHeader(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
-            final LeseZaehlstelleDTO dto = this.indexService.readZaehlstelleDTO(
+            final LeseZaehlstelleDTO dto = this.zaehlstelleService.readZaehlstelleDTO(
                     zaehlstelleId,
                     securityContextInformationExtractorService.isFachadmin());
             return ResponseEntity.ok(dto);
@@ -67,7 +67,7 @@ public class ZaehlstelleController {
     public ResponseEntity<NextZaehlstellennummerDTO> getNextCurrentNumber(@RequestParam(value = REQUEST_PARAMETER_ID) @NotNull final String partOfzaehlstelleId,
             @RequestParam(value = "stadtbezirksnummer") @NotNull final Integer stadtbezirksnummer) {
         try {
-            final NextZaehlstellennummerDTO nextCurrentNumber = this.indexService.getNextZaehlstellennummer(partOfzaehlstelleId, stadtbezirksnummer);
+            final NextZaehlstellennummerDTO nextCurrentNumber = this.zaehlstelleService.getNextZaehlstellennummer(partOfzaehlstelleId, stadtbezirksnummer);
             return ResponseEntity.ok(nextCurrentNumber);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstelle konnte nicht gefunden werden. ID: {}", partOfzaehlstelleId, e);
@@ -89,7 +89,7 @@ public class ZaehlstelleController {
     public ResponseEntity<BackendIdDTO> saveZaehlstelle(@RequestBody @NotNull final BearbeiteZaehlstelleDTO zaehlstelle) {
         log.debug("Zaehlstelle speichern: {}", zaehlstelle);
         try {
-            final BackendIdDTO backendIdDTO = this.indexService.speichereZaehlstelle(zaehlstelle);
+            final BackendIdDTO backendIdDTO = this.zaehlstelleService.speichereZaehlstelle(zaehlstelle);
             return ResponseEntity.ok(backendIdDTO);
         } catch (final BrokenInfrastructureException bie) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -105,7 +105,7 @@ public class ZaehlstelleController {
     @GetMapping(value = "/editZaehlstelle", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BearbeiteZaehlstelleDTO> getEditZaehlstelle(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
-            final BearbeiteZaehlstelleDTO dto = this.indexService.readEditZaehlstelleDTO(zaehlstelleId);
+            final BearbeiteZaehlstelleDTO dto = this.zaehlstelleService.readEditZaehlstelleDTO(zaehlstelleId);
             return ResponseEntity.ok(dto);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstelle konnte nicht gefunden werden. ID: {}", zaehlstelleId, e);
@@ -126,7 +126,7 @@ public class ZaehlstelleController {
     @Transactional(readOnly = true)
     public ResponseEntity<List<LadeZaehlstelleWithUnreadMessageDTO>> getZaehlstellenWithUnreadMessages() {
         try {
-            final List<LadeZaehlstelleWithUnreadMessageDTO> dto = this.indexService.readZaehlstellenWithUnreadMessages();
+            final List<LadeZaehlstelleWithUnreadMessageDTO> dto = this.zaehlstelleService.readZaehlstellenWithUnreadMessages();
             return ResponseEntity.ok(dto);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstellen mit ungelesenen Nachrichten für das Mobilitätsreferat konnten nicht gefunden werden", e);

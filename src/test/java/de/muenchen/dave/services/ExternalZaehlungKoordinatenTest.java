@@ -20,7 +20,7 @@ class ExternalZaehlungKoordinatenTest {
 
     private final ZaehlstellenRepository repository = mock(ZaehlstellenRepository.class);
     private final ZaehlstelleMapper mapper = Mappers.getMapper(ZaehlstelleMapper.class);
-    private final ZaehlstelleIndexService service = new ZaehlstelleIndexService(
+    private final ZaehlstelleService zaehlstelleService = new ZaehlstelleService(
             null, mapper, null, null, repository, null, null, null, null, null, null);
 
     ExternalZaehlungKoordinatenTest() throws BrokenInfrastructureException {
@@ -41,7 +41,7 @@ class ExternalZaehlungKoordinatenTest {
         zaehlstelle.setZaehlungen(List.of(zaehlung, nichtRelevant));
         when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
-        final var result = service.getZaehlungenForExternal("dienstleister", false);
+        final var result = zaehlstelleService.getZaehlungenForExternal("dienstleister", false);
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getPunkt()).isNotNull();
@@ -61,7 +61,7 @@ class ExternalZaehlungKoordinatenTest {
         zaehlstelle.setZaehlungen(List.of(zaehlung));
         when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
-        final var result = service.getZaehlungenForExternal(null, true);
+        final var result = zaehlstelleService.getZaehlungenForExternal(null, true);
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getZaehlstellePunkt()).isNull();

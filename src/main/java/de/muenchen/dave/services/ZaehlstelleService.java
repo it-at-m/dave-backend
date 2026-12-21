@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
-public class ZaehlstelleIndexService {
+public class ZaehlstelleService {
 
     private final ZaehlstellenRepository zaehlstellenRepository;
     private final CustomSuggestService customSuggestService;
@@ -57,7 +57,7 @@ public class ZaehlstelleIndexService {
     private final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService;
     private final EntityManager entityManager;
 
-    public ZaehlstelleIndexService(final ZeitauswahlService zeitauswahlService,
+    public ZaehlstelleService(final ZeitauswahlService zeitauswahlService,
             final ZaehlstelleMapper zaehlstelleMapper,
             final CustomSuggestService customSuggestService,
             final ZaehlungMapper zaehlungMapper,
@@ -183,7 +183,7 @@ public class ZaehlstelleIndexService {
             throws BrokenInfrastructureException, DataNotFoundException {
 
         final ZaehlungEntity zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
-        this.knotenarmSynchronisierungsService.synchronisiere(
+        this.knotenarmSynchronisierungsService.synchronize(
                 zdto,
                 zaehlung);
         this.bewegungsbeziehungSynchronisierungsService.synchronizeNewZaehlung(
@@ -233,7 +233,7 @@ public class ZaehlstelleIndexService {
                         "Die Zählung konnte in der Zählstelle nicht gefunden werden."));
 
         this.zaehlungMapper.updateEntity(zdto, existingZaehlung);
-        this.knotenarmSynchronisierungsService.synchronisiere(
+        this.knotenarmSynchronisierungsService.synchronize(
                 zdto,
                 existingZaehlung);
         this.bewegungsbeziehungSynchronisierungsService.synchronize(

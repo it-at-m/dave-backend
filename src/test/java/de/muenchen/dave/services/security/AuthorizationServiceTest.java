@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -20,9 +20,9 @@ class AuthorizationServiceTest {
     @Test
     void assertCanModifyZaehlung_asFachadmin_noException() throws DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockZaehlstellService = Mockito.mock(ZaehlstelleService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
-        final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
+        final AuthorizationService authorizationService = new AuthorizationService(mockZaehlstellService, mockSecService);
 
         final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
@@ -30,7 +30,7 @@ class AuthorizationServiceTest {
         zaehlung.setDatum(LocalDate.now().plusDays(2));
         zaehlung.setDienstleisterkennung("dl1");
 
-        when(mockIndexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(mockZaehlstellService.getZaehlung(id)).thenReturn(zaehlung);
 
         // Setze einen Nutzer mit Fachadmin-Rolle
         when(mockSecService.isFachadmin()).thenReturn(true);
@@ -42,9 +42,9 @@ class AuthorizationServiceTest {
     @Test
     void assertCanModifyZaehlung_asAuthorizedUser_noException() throws DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockZaehlstellService = Mockito.mock(ZaehlstelleService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
-        final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
+        final AuthorizationService authorizationService = new AuthorizationService(mockZaehlstellService, mockSecService);
 
         final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
@@ -52,7 +52,7 @@ class AuthorizationServiceTest {
         zaehlung.setDatum(LocalDate.now().plusDays(2));
         zaehlung.setDienstleisterkennung("dl1");
 
-        when(mockIndexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(mockZaehlstellService.getZaehlung(id)).thenReturn(zaehlung);
 
         // Setze einen Nutzer mit der Dienstleisterkennung der Zählung ohne Fachadmin-Rolle
         when(mockSecService.getAuthenticatedUsername()).thenReturn("dl1");
@@ -65,9 +65,9 @@ class AuthorizationServiceTest {
     @Test
     void assertCanModifyZaehlung_asNotAuthorizedUser_throwsAccessDeniedException() throws DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockZaehlstellService = Mockito.mock(ZaehlstelleService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
-        final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
+        final AuthorizationService authorizationService = new AuthorizationService(mockZaehlstellService, mockSecService);
 
         final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
@@ -75,7 +75,7 @@ class AuthorizationServiceTest {
         zaehlung.setDatum(LocalDate.now().plusDays(2));
         zaehlung.setDienstleisterkennung("dl1");
 
-        when(mockIndexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(mockZaehlstellService.getZaehlung(id)).thenReturn(zaehlung);
 
         // Setze einen Nutzer mit einem anderen Username als der Dienstleisterkennung der Zählung und ohne Rolle Fachadmin
         when(mockSecService.getAuthenticatedUsername()).thenReturn("tester");
@@ -89,9 +89,9 @@ class AuthorizationServiceTest {
     @Test
     void assertCanModifyZaehlung_withoutSecurityContext_throwsAccessDeniedException() throws DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockZaehlstellService = Mockito.mock(ZaehlstelleService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
-        final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
+        final AuthorizationService authorizationService = new AuthorizationService(mockZaehlstellService, mockSecService);
 
         final UUID id = UUID.randomUUID();
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
@@ -99,7 +99,7 @@ class AuthorizationServiceTest {
         zaehlung.setDatum(LocalDate.now().plusDays(2));
         zaehlung.setDienstleisterkennung("dl1");
 
-        when(mockIndexService.getZaehlung(id)).thenReturn(zaehlung);
+        when(mockZaehlstellService.getZaehlung(id)).thenReturn(zaehlung);
 
         // Keinen Security-Context setzen
 

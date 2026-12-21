@@ -11,7 +11,7 @@ import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ZeitauswahlService;
 import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenZeitreiheService;
 import de.muenchen.dave.util.DomainValues;
@@ -31,15 +31,15 @@ public class FillZeitreihePdfBeanService {
     public static final String DOCUMENT_TITLE_PREFIX = "Zeitreihenvergleich - Zählstelle ";
     public static final String ZUSATZINFORMATIONEN_ZEITREIHE_ZAEHLSTELLENKOMMENTAR = "Zählstellenkommentar:";
     public static final DateTimeFormatter ZUSATZINFORMATIONEN_ZEITREIHE_DATETIMEFORMATTER_MMMM_YYYY = DateTimeFormatter.ofPattern("MMMM yyyy:");
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     private final ProcessZaehldatenZeitreiheService processZaehldatenZeitreiheService;
     private final ZeitreiheTableOptionsMapper zeitreiheTableOptionsMapper;
 
-    public FillZeitreihePdfBeanService(final ZaehlstelleIndexService indexService,
+    public FillZeitreihePdfBeanService(final ZaehlstelleService zaehlstelleService,
             final ProcessZaehldatenZeitreiheService processZaehldatenZeitreiheService,
             final ZeitreiheTableOptionsMapper zeitreiheTableOptionsMapper,
             final ZeitauswahlService zeitauswahlService) {
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.processZaehldatenZeitreiheService = processZaehldatenZeitreiheService;
         this.zeitreiheTableOptionsMapper = zeitreiheTableOptionsMapper;
     }
@@ -91,8 +91,8 @@ public class FillZeitreihePdfBeanService {
      */
     public ZeitreihePdf fillZeitreihePdf(final ZeitreihePdf zeitreihePdf, final UUID zaehlungId, final String chartAsBase64Png,
             final String schematischeUebersichtAsBase64Png, final OptionsDTO options, final String department) throws DataNotFoundException {
-        final ZaehlstelleEntity zaehlstelle = indexService.getZaehlstelleByZaehlungId(zaehlungId);
-        final ZaehlungEntity zaehlung = indexService.getZaehlung(zaehlungId);
+        final ZaehlstelleEntity zaehlstelle = zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungId);
+        final ZaehlungEntity zaehlung = zaehlstelleService.getZaehlung(zaehlungId);
 
         zeitreihePdf.setDocumentTitle(
                 String.format(

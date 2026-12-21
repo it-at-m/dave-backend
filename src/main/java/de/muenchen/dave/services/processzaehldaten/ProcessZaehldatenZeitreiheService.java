@@ -16,7 +16,7 @@ import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ZeitauswahlService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.ladezaehldaten.ZaehldatenExtractorService;
@@ -51,7 +51,7 @@ public class ProcessZaehldatenZeitreiheService {
 
     private final ZaehldatenExtractorService zaehldatenExtractorService;
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final ZeitauswahlService zeitauswahlService;
 
@@ -293,8 +293,8 @@ public class ProcessZaehldatenZeitreiheService {
     public LadeZaehldatenZeitreiheDTO getZeitreiheDTO(final UUID currentZaehlungId, final OptionsDTO options)
             throws DataNotFoundException {
         log.debug(String.format("Zugriff auf #getZeitreiheDTO mit %s und %s", currentZaehlungId, options.toString()));
-        final ZaehlstelleEntity zaehlstelle = indexService.getZaehlstelleByZaehlungId(currentZaehlungId);
-        final ZaehlungEntity currentZaehlung = indexService.getZaehlung(currentZaehlungId);
+        final ZaehlstelleEntity zaehlstelle = zaehlstelleService.getZaehlstelleByZaehlungId(currentZaehlungId);
+        final ZaehlungEntity currentZaehlung = zaehlstelleService.getZaehlung(currentZaehlungId);
 
         final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreihe = new LadeZaehldatenZeitreiheDTO();
 

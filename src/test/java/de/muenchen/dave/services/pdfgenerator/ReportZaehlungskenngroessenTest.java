@@ -21,13 +21,13 @@ import de.muenchen.dave.domain.mapper.OptionsMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
 import de.muenchen.dave.domain.pdf.assets.ZaehlungskenngroessenAsset;
-import de.muenchen.dave.domain.zaehlstellen.EmbeddablePkwEinheit;
 import de.muenchen.dave.domain.zaehlstellen.LaengsverkehrEntity;
+import de.muenchen.dave.domain.zaehlstellen.PkwEinheitCopy;
 import de.muenchen.dave.domain.zaehlstellen.QuerungsverkehrEntity;
 import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.ladezaehldaten.SpitzenstundeCalculatorService;
 import de.muenchen.dave.services.ladezaehldaten.ZaehldatenExtractorService;
@@ -61,11 +61,11 @@ class ReportZaehlungskenngroessenTest {
         zaehlung.setId(id);
         zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         zaehlung.setKreisverkehr(false);
-        zaehlung.setPkwEinheit(new EmbeddablePkwEinheit());
+        zaehlung.setPkwEinheit(new PkwEinheitCopy());
         zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.RAD, Fahrzeug.FUSS));
 
         repository = mock(ZeitintervallRepository.class);
-        final var index = mock(ZaehlstelleIndexService.class);
+        final var index = mock(ZaehlstelleService.class);
         when(index.getZaehlung(id)).thenReturn(zaehlung);
         final var extractor = new ZaehldatenExtractorService(new ZeitintervallExtractorService(repository),
                 new ZeitintervallSummationService(), new SpitzenstundeCalculatorService(Mappers.getMapper(ZeitintervallMapper.class)),

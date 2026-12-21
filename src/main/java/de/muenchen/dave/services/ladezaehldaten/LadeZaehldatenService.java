@@ -13,7 +13,7 @@ import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.util.CalculationUtil;
 import de.muenchen.dave.util.dataimport.ZeitintervallSortingIndexUtil;
 import java.math.BigDecimal;
@@ -53,17 +53,17 @@ public class LadeZaehldatenService {
     public static final String SPITZENSTUNDE_BLOCK_FUSS = SPITZENSTUNDE_BLOCK + " Fuß";
     private static final Set<Integer> SPITZENSTUNDEN_BLOCK_SORTING_INDEX = new HashSet<>();
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final ZaehldatenExtractorService zaehldatenExtractorService;
 
     private final PkwEinheit pkwEinheit;
 
     public LadeZaehldatenService(
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final ZaehldatenExtractorService zaehldatenExtractorService,
             final PkwEinheit pkwEinheit) {
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.zaehldatenExtractorService = zaehldatenExtractorService;
         this.pkwEinheit = pkwEinheit;
         // Kfz
@@ -307,7 +307,7 @@ public class LadeZaehldatenService {
 
         final LadeZaehldatenTableDTO ladeZaehldatenTable = new LadeZaehldatenTableDTO();
         final List<Zeitintervall> zeitintervalle;
-        final ZaehlungEntity zaehlung = indexService.getZaehlung(zaehlungId);
+        final ZaehlungEntity zaehlung = zaehlstelleService.getZaehlung(zaehlungId);
         final var zaehlart = zaehlung.getZaehlart();
         if (StringUtils.contains(options.getZeitauswahl(), ZEITAUSWAHL_SPITZENSTUNDE)) {
             zeitintervalle = extractZeitintervalleForSpitzenstunde(zaehlungId, zaehlart, zaehlung.getKreisverkehr(), options);

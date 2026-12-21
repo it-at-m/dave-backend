@@ -23,7 +23,7 @@ import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
 import de.muenchen.dave.services.GenerateCsvService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -71,7 +71,7 @@ public class GenerateCsvServiceSpringTest {
     private CustomSuggestIndex customSuggestIndex;
 
     @MockitoBean
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     @MockitoBean
     private PkwEinheit pkwEinheit;
@@ -194,8 +194,8 @@ public class GenerateCsvServiceSpringTest {
         final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = getLadeZaehldatenTableDTO();
         final OptionsDTO options = getOptionsDTO();
 
-        when(indexService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
-        when(indexService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlstelleByZaehlungId(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlstelle);
+        when(zaehlstelleService.getZaehlung(MOCKABLE_ZAEHLUNG_ID)).thenReturn(zaehlung);
         when(ladeZaehldatenService.ladeZaehldaten(MOCKABLE_ZAEHLUNG_ID, options)).thenReturn(ladeZaehldatenTableDTO);
         final CsvMetaObject metaObject = new CsvMetaObject();
         metaObject.setZaehlung(zaehlung);

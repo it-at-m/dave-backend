@@ -50,7 +50,7 @@ import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.repositories.PkwEinheitRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import de.muenchen.dave.util.DaveConstants;
 import java.math.BigDecimal;
@@ -744,7 +744,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setDienstleisterkennung("");
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
         final AuthorizationService authorizationService = new AuthorizationService(mockIndexService, mockSecService);
@@ -793,7 +793,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setZaehldauer(Zaehldauer.DAUER_24_STUNDEN);
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -844,7 +844,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setKnotenarme(java.util.Arrays.asList(arm1, arm2));
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -892,7 +892,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setId(UUID.randomUUID());
         zaehlstelle.setZaehlungen(java.util.Arrays.asList(zaehlung));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -930,7 +930,7 @@ class ZaehlungPersistierungsServiceTest {
     public void updateStatus_indexServiceThrows() throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
         // Arrange: IndexService wirft DataNotFoundException
         final UUID missingId = UUID.randomUUID();
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -962,7 +962,7 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatus_notAuthorizedUser_throwsAccessDeniedException() throws DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1008,7 +1008,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setLaengsverkehre(null);
         zaehlung.setQuerungsverkehre(null);
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1047,7 +1047,7 @@ class ZaehlungPersistierungsServiceTest {
         zaehlung.setLaengsverkehre(Collections.singletonList(l));
         zaehlung.setQuerungsverkehre(null);
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1090,7 +1090,7 @@ class ZaehlungPersistierungsServiceTest {
         final QuerungsverkehrEntity q2 = new QuerungsverkehrEntity();
         zaehlung.setQuerungsverkehre(Arrays.asList(q1, q2));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1122,7 +1122,7 @@ class ZaehlungPersistierungsServiceTest {
         final VerkehrsbeziehungEntity vb = new VerkehrsbeziehungEntity();
         zaehlung.setVerkehrsbeziehungen(Collections.singletonList(vb));
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1152,7 +1152,7 @@ class ZaehlungPersistierungsServiceTest {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setZaehldauer(null);
 
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1176,7 +1176,7 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatusIfDateIsInThePast_dateInPast_callsUpdate() throws BrokenInfrastructureException, DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1212,7 +1212,7 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatusIfDateIsInThePast_dateIsToday_callsUpdate() throws BrokenInfrastructureException, DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);
@@ -1248,7 +1248,7 @@ class ZaehlungPersistierungsServiceTest {
     @Test
     public void updateStatusIfDateIsInThePast_dateInFuture_noUpdate() throws BrokenInfrastructureException, DataNotFoundException {
         // Arrange
-        final ZaehlstelleIndexService mockIndexService = Mockito.mock(ZaehlstelleIndexService.class);
+        final ZaehlstelleService mockIndexService = Mockito.mock(ZaehlstelleService.class);
         final ZeitintervallPersistierungsService mockZeitService = Mockito.mock(ZeitintervallPersistierungsService.class);
         final SanitizationService mockSanitizationService = Mockito.mock(SanitizationService.class);
         final SecurityContextInformationExtractorService mockSecService = Mockito.mock(SecurityContextInformationExtractorService.class);

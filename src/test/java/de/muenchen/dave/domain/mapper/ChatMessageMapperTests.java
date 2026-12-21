@@ -7,7 +7,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import de.muenchen.dave.domain.ChatMessage;
 import de.muenchen.dave.domain.dtos.ChatMessageDTO;
 import de.muenchen.dave.domain.dtos.ChatMessageDTORandomFactory;
-import de.muenchen.dave.domain.relationaldb.ChatMessageRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.ChatMessageRandomFactory;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import lombok.extern.slf4j.Slf4j;

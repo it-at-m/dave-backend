@@ -8,7 +8,7 @@ import lombok.Data;
 /** Die zum Zeitpunkt der Zählung gespeicherten PKW-Einheiten. */
 @Embeddable
 @Data
-public class EmbeddablePkwEinheit {
+public class PkwEinheitCopy {
 
     @Column(name = "pkw")
     private BigDecimal pkw;

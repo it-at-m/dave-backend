@@ -1,4 +1,4 @@
-package de.muenchen.dave.domain.relationaldb;
+package de.muenchen.dave.domain.testdatafactories;
 
 import de.muenchen.dave.domain.InfoMessage;
 import java.time.LocalDate;

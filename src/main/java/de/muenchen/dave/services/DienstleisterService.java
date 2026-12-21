@@ -20,14 +20,14 @@ public class DienstleisterService {
     private final DienstleisterRepository dienstleisterRepository;
     private final DienstleisterMapper dienstleisterMapper;
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     public DienstleisterService(final DienstleisterRepository dienstleisterRepository,
             final DienstleisterMapper dienstleisterMapper,
-            @Lazy final ZaehlstelleIndexService indexService) {
+            @Lazy final ZaehlstelleService zaehlstelleService) {
         this.dienstleisterRepository = dienstleisterRepository;
         this.dienstleisterMapper = dienstleisterMapper;
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
     }
 
     /**
@@ -79,7 +79,7 @@ public class DienstleisterService {
         final Optional<Dienstleister> optional = this.dienstleisterRepository.findById(id);
         if (optional.isPresent()) {
             final Dienstleister dienstleister = optional.get();
-            if (!this.indexService.existsActiveZaehlungWithDienstleisterkennung(dienstleister.getKennung())) {
+            if (!this.zaehlstelleService.existsActiveZaehlungWithDienstleisterkennung(dienstleister.getKennung())) {
                 this.dienstleisterRepository.deleteById(id);
             }
         }
@@ -89,9 +89,9 @@ public class DienstleisterService {
         final List<DienstleisterDTO> dienstleisterDTOS = this.dienstleisterMapper.beanList2DtoList(dienstleister);
         dienstleisterDTOS.forEach(dienstleisterDTO -> {
             try {
-                dienstleisterDTO.setErasable(!this.indexService.existsActiveZaehlungWithDienstleisterkennung(dienstleisterDTO.getKennung()));
+                dienstleisterDTO.setErasable(!this.zaehlstelleService.existsActiveZaehlungWithDienstleisterkennung(dienstleisterDTO.getKennung()));
             } catch (final BrokenInfrastructureException e) {
-                log.info("Zugriff auf IndexService war nicht möglich.");
+                log.info("Zugriff auf ZaehlstelleService war nicht möglich.");
                 dienstleisterDTO.setErasable(false);
             }
         });

@@ -3,7 +3,7 @@ package de.muenchen.dave.services.security;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import java.util.UUID;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthorizationService {
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
 
-    public AuthorizationService(final ZaehlstelleIndexService indexService,
+    public AuthorizationService(final ZaehlstelleService zaehlstelleService,
             final SecurityContextInformationExtractorService securityContextInformationExtractorService) {
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.securityContextInformationExtractorService = securityContextInformationExtractorService;
     }
 
@@ -29,7 +29,7 @@ public class AuthorizationService {
      * @return {@code true}, wenn Username und Dienstleisterkennung übereinstimmen
      */
     private boolean matchesDienstleisterkennung(final UUID zaehlungId) throws DataNotFoundException {
-        final ZaehlungEntity zaehlung = this.indexService.getZaehlung(zaehlungId);
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(zaehlungId);
         final String dienstleisterkennung = zaehlung.getDienstleisterkennung();
         final String currentUser = securityContextInformationExtractorService.getAuthenticatedUsername();
 

@@ -17,7 +17,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.IncorrectZeitauswahlException;
 import de.muenchen.dave.repositories.ZeitintervallRepository;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.util.dataimport.ZeitintervallGleitendeSpitzenstundeUtil;
 import java.time.LocalDate;
@@ -42,7 +42,7 @@ public class AuswertungSpitzenstundeService {
 
     private final PkwEinheit pkwEinheit;
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final LadeZaehldatumMapper ladeZaehldatumMapper;
 
@@ -63,7 +63,7 @@ public class AuswertungSpitzenstundeService {
      *            {@link LadeZaehldatenService#ZEITAUSWAHL_SPITZENSTUNDE_FUSS}
      *            haben darf.
      * @return die Spitzentundenauswertung
-     * @throws DataNotFoundException sobald im {@link ZaehlstelleIndexService} keine
+     * @throws DataNotFoundException sobald im {@link ZaehlstelleService} keine
      *             {@link ZaehlungEntity}
      *             oder {@link ZaehlstelleEntity} vorhanden ist.
      * @throws IncorrectZeitauswahlException sobald die Zeitauswahl nicht vom Typ
@@ -76,8 +76,8 @@ public class AuswertungSpitzenstundeService {
             final LocalDate zaehldatum,
             final Zeitblock zeitblock,
             final String zeitauswahl) throws DataNotFoundException, IncorrectZeitauswahlException {
-        final ZaehlungEntity zaehlung = indexService.getZaehlung(zaehlstellenNummer, zaehlart, zaehldatum);
-        final ZaehlstelleEntity zaehlstelle = indexService.getZaehlstelleByZaehlungId(zaehlung.getId());
+        final ZaehlungEntity zaehlung = zaehlstelleService.getZaehlung(zaehlstellenNummer, zaehlart, zaehldatum);
+        final ZaehlstelleEntity zaehlstelle = zaehlstelleService.getZaehlstelleByZaehlungId(zaehlung.getId());
         final List<LadeAuswertungSpitzenstundeDTO> ladeAuswertungSpitzenstunden = getSpitzenstunden(
                 zaehlung,
                 zeitblock,
