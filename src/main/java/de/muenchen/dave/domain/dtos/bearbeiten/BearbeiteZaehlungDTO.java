@@ -19,10 +19,6 @@ public class BearbeiteZaehlungDTO {
 
     LocalDate datum;
 
-    /*
-     * @TODO : Alle ENUMs vom Typ String in allen DTOs in ihren ENUM TYP konvertieren.
-     * Bemerkung : In der DB werden die ENUMs weiterhin als String persistiert.
-     */
     String zaehlart;
 
     GeoPointDTOAdapter punkt = new GeoPointDTOAdapter();
