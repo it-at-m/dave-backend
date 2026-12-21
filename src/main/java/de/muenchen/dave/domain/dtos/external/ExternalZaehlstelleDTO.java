@@ -14,9 +14,6 @@ public class ExternalZaehlstelleDTO {
 
     Integer stadtbezirkNummer;
 
-    /*
-     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
-     */
     GeoPointDTOAdapter punkt;
 
     String kommentar;

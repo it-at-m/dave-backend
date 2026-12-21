@@ -17,9 +17,6 @@ public class BearbeiteZaehlstelleDTO {
 
     String stadtbezirk;
 
-    /*
-     * @TODO : Punkt noch zugunsten latitude/longitude auch in den Frontends auflösen
-     */
     GeoPointDTOAdapter punkt = new GeoPointDTOAdapter();
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
