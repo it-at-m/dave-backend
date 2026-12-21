@@ -46,7 +46,7 @@ public class ChatMessageController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name()," +
                 " T(de.muenchen.dave.security.AuthoritiesEnum).EXTERNAL.name())"
     )
-    @GetMapping(value = "/allChatMessagesByZaehlungId", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/all-chat-messages-by-zaehlung-id", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<List<ChatMessageDTO>> getAllChatMessagesByZaehlungId(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) String zaehlungId) {
         log.debug("Lade ChatMessages zur Zaehlung ID: {}", zaehlungId);
@@ -97,7 +97,7 @@ public class ChatMessageController {
         "hasAnyRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name()," +
                 " T(de.muenchen.dave.security.AuthoritiesEnum).EXTERNAL.name())"
     )
-    @GetMapping(value = "/updateUnreadMessages", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/update-unread-messages", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity updateUnreadMessages(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) final String zaehlungId,
             @RequestParam(value = CALLING_PARTICIPANT_ID) final Integer participantId) {
         log.debug("Update der unread Messages in Zählung {} für Participant {}", zaehlungId, participantId);
