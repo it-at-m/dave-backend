@@ -11,10 +11,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
-import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDTORandomFactory;
-import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDTO;
-import de.muenchen.dave.domain.dtos.OpenZaehlungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
+import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDtoRandomFactory;
+import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDto;
+import de.muenchen.dave.domain.dtos.OpenZaehlungDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.ZaehlstelleRandomFactory;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
@@ -91,7 +91,7 @@ public class ZaehlstelleIndexServiceSpringTest {
                 zaehlstelle3));
         when(zaehlstelleIndex.findAllByStatus(anyString(), any())).thenReturn(resultFindAllByStatus);
 
-        final List<OpenZaehlungDTO> openZaehlungen = this.service.getOpenZaehlungen();
+        final List<OpenZaehlungDto> openZaehlungen = this.service.getOpenZaehlungen();
 
         assertThat(openZaehlungen.size(), is(2));
 
@@ -111,7 +111,7 @@ public class ZaehlstelleIndexServiceSpringTest {
 
     @Test
     public void erstelleZaehlstelle() throws BrokenInfrastructureException {
-        final BearbeiteZaehlstelleDTO dto = BearbeiteZaehlstelleDTORandomFactory.getOne();
+        final BearbeiteZaehlstelleDto dto = BearbeiteZaehlstelleDtoRandomFactory.getOne();
         final Zaehlstelle zaehlstelle1 = ZaehlstelleRandomFactory.getOne();
 
         when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing");
@@ -130,7 +130,7 @@ public class ZaehlstelleIndexServiceSpringTest {
         zaehlstelle1.setNummer("120105");
         zaehlstelle1.setStadtbezirkNummer(12);
         when(zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer("1201", 12)).thenReturn(List.of(zaehlstelle1));
-        final NextZaehlstellennummerDTO nextCurrentNumber = this.service.getNextZaehlstellennummer("1201", 12);
+        final NextZaehlstellennummerDto nextCurrentNumber = this.service.getNextZaehlstellennummer("1201", 12);
         assertThat(nextCurrentNumber, is(notNullValue()));
         assertThat(nextCurrentNumber.getNummer(), is(equalTo("120106")));
     }

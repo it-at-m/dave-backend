@@ -1,10 +1,10 @@
 package de.muenchen.dave.controller;
 
-import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDTO;
+import de.muenchen.dave.domain.dtos.LeseZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDto;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
@@ -46,9 +46,9 @@ public class ZaehlstelleController {
 
     @GetMapping(value = "/by-id", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
-    public ResponseEntity<LeseZaehlstelleDTO> getZaehlstelleHeader(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
+    public ResponseEntity<LeseZaehlstelleDto> getZaehlstelleHeader(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
-            final LeseZaehlstelleDTO dto = this.indexService.readZaehlstelleDTO(
+            final LeseZaehlstelleDto dto = this.indexService.readZaehlstelleDTO(
                     zaehlstelleId,
                     securityContextInformationExtractorService.isFachadmin());
             return ResponseEntity.ok(dto);
@@ -64,10 +64,10 @@ public class ZaehlstelleController {
     @GetMapping(value = "/next-zaehlstellennummer", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    public ResponseEntity<NextZaehlstellennummerDTO> getNextCurrentNumber(@RequestParam(value = REQUEST_PARAMETER_ID) @NotNull final String partOfzaehlstelleId,
+    public ResponseEntity<NextZaehlstellennummerDto> getNextCurrentNumber(@RequestParam(value = REQUEST_PARAMETER_ID) @NotNull final String partOfzaehlstelleId,
             @RequestParam(value = "stadtbezirksnummer") @NotNull final Integer stadtbezirksnummer) {
         try {
-            final NextZaehlstellennummerDTO nextCurrentNumber = this.indexService.getNextZaehlstellennummer(partOfzaehlstelleId, stadtbezirksnummer);
+            final NextZaehlstellennummerDto nextCurrentNumber = this.indexService.getNextZaehlstellennummer(partOfzaehlstelleId, stadtbezirksnummer);
             return ResponseEntity.ok(nextCurrentNumber);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstelle konnte nicht gefunden werden. ID: {}", partOfzaehlstelleId, e);
@@ -86,10 +86,10 @@ public class ZaehlstelleController {
      */
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     @PostMapping(value = "/save", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<BackendIdDTO> saveZaehlstelle(@RequestBody @NotNull final BearbeiteZaehlstelleDTO zaehlstelle) {
+    public ResponseEntity<BackendIdDto> saveZaehlstelle(@RequestBody @NotNull final BearbeiteZaehlstelleDto zaehlstelle) {
         log.debug("Zaehlstelle speichern: {}", zaehlstelle);
         try {
-            final BackendIdDTO backendIdDTO = this.indexService.speichereZaehlstelle(zaehlstelle);
+            final BackendIdDto backendIdDTO = this.indexService.speichereZaehlstelle(zaehlstelle);
             return ResponseEntity.ok(backendIdDTO);
         } catch (final BrokenInfrastructureException bie) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -103,9 +103,9 @@ public class ZaehlstelleController {
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     @GetMapping(value = "/edit-zaehlstelle", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<BearbeiteZaehlstelleDTO> getEditZaehlstelle(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
+    public ResponseEntity<BearbeiteZaehlstelleDto> getEditZaehlstelle(@RequestParam(value = REQUEST_PARAMETER_ID) final String zaehlstelleId) {
         try {
-            final BearbeiteZaehlstelleDTO dto = this.indexService.readEditZaehlstelleDTO(zaehlstelleId);
+            final BearbeiteZaehlstelleDto dto = this.indexService.readEditZaehlstelleDTO(zaehlstelleId);
             return ResponseEntity.ok(dto);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstelle konnte nicht gefunden werden. ID: {}", zaehlstelleId, e);
@@ -124,9 +124,9 @@ public class ZaehlstelleController {
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
     @GetMapping(value = "/unread-messages", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
-    public ResponseEntity<List<LadeZaehlstelleWithUnreadMessageDTO>> getZaehlstellenWithUnreadMessages() {
+    public ResponseEntity<List<LadeZaehlstelleWithUnreadMessageDto>> getZaehlstellenWithUnreadMessages() {
         try {
-            final List<LadeZaehlstelleWithUnreadMessageDTO> dto = this.indexService.readZaehlstellenWithUnreadMessages();
+            final List<LadeZaehlstelleWithUnreadMessageDto> dto = this.indexService.readZaehlstellenWithUnreadMessages();
             return ResponseEntity.ok(dto);
         } catch (final ResourceNotFoundException e) {
             log.error("Fehler im ZaehlstellenController, Zählstellen mit ungelesenen Nachrichten für das Mobilitätsreferat konnten nicht gefunden werden", e);

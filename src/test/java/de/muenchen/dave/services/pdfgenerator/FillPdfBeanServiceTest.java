@@ -4,17 +4,17 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 
-import de.muenchen.dave.domain.dtos.OptionsDTO;
-import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBaseDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBigDecimalDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryIntegerDTO;
-import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungIdDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDTO;
+import de.muenchen.dave.domain.dtos.OptionsDto;
+import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBaseDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBigDecimalDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryIntegerDto;
+import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungIdDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDto;
 import de.muenchen.dave.domain.elasticsearch.*;
 import de.muenchen.dave.domain.elasticsearch.detektor.Messquerschnitt;
 import de.muenchen.dave.domain.elasticsearch.detektor.Messstelle;
@@ -101,7 +101,7 @@ class FillPdfBeanServiceTest {
 
     @Test
     public void createChartTitleGanglinieDatentabelle() {
-        final OptionsDTO optionsDTO = FillPdfBeanServiceSpringTest.getChosenOptionsDTO();
+        final OptionsDto optionsDTO = FillPdfBeanServiceSpringTest.getChosenOptionsDTO();
         final Zaehlung zaehlung = FillPdfBeanServiceSpringTest.getZaehlung();
 
         assertThat(FillPdfBeanService.createChartTitleVerkehrsbeziehung(optionsDTO, zaehlung), is("Gesamte Zählstelle (Zulauf)"));
@@ -127,13 +127,13 @@ class FillPdfBeanServiceTest {
         vb2.setNach(4);
         vb2.setStrassenseite(Himmelsrichtung.S);
         zaehlung.setVerkehrsbeziehungen(List.of(vb1, vb2));
-        final OptionsVerkehrsbeziehungDTO ovb1 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb1 = new OptionsVerkehrsbeziehungDto();
         ovb1.setVon(2);
         ovb1.setNach(4);
         ovb1.setStrassenseite(Himmelsrichtung.N);
         optionsDTO.setChosenVerkehrsbeziehungen(List.of(ovb1));
         assertThat(FillPdfBeanService.createChartTitleVerkehrsbeziehung(optionsDTO, zaehlung), is("Zählstelle - Teilauswahl"));
-        final OptionsVerkehrsbeziehungDTO ovb2 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb2 = new OptionsVerkehrsbeziehungDto();
         ovb2.setVon(2);
         ovb2.setNach(4);
         ovb2.setStrassenseite(Himmelsrichtung.S);
@@ -152,13 +152,13 @@ class FillPdfBeanServiceTest {
         lv2.setStrassenseite(Himmelsrichtung.O);
         lv2.setRichtung(Bewegungsrichtung.EIN);
         zaehlung.setLaengsverkehr(List.of(lv1, lv2));
-        final OptionsLaengsverkehrDTO olv1 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv1 = new OptionsLaengsverkehrDto();
         olv1.setKnotenarm(1);
         olv1.setStrassenseite(Himmelsrichtung.W);
         olv1.setRichtung(Bewegungsrichtung.EIN);
         optionsDTO.setChosenLaengsverkehre(List.of(olv1));
         assertThat(FillPdfBeanService.createChartTitleVerkehrsbeziehung(optionsDTO, zaehlung), is("Zählstelle - Teilauswahl"));
-        final OptionsLaengsverkehrDTO olv2 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv2 = new OptionsLaengsverkehrDto();
         olv2.setKnotenarm(1);
         olv2.setStrassenseite(Himmelsrichtung.O);
         olv2.setRichtung(Bewegungsrichtung.EIN);
@@ -175,12 +175,12 @@ class FillPdfBeanServiceTest {
         qv2.setKnotenarm(2);
         qv2.setRichtung(Himmelsrichtung.S);
         zaehlung.setQuerungsverkehr(List.of(qv1, qv2));
-        final OptionsQuerungsverkehrDTO oqv1 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv1 = new OptionsQuerungsverkehrDto();
         oqv1.setKnotenarm(2);
         oqv1.setRichtung(Himmelsrichtung.N);
         optionsDTO.setChosenQuerungsverkehre(List.of(oqv1));
         assertThat(FillPdfBeanService.createChartTitleVerkehrsbeziehung(optionsDTO, zaehlung), is("Zählstelle - Teilauswahl"));
-        final OptionsQuerungsverkehrDTO oqv2 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv2 = new OptionsQuerungsverkehrDto();
         oqv2.setKnotenarm(2);
         oqv2.setRichtung(Himmelsrichtung.S);
         optionsDTO.setChosenQuerungsverkehre(List.of(oqv1, oqv2));
@@ -197,7 +197,7 @@ class FillPdfBeanServiceTest {
 
     @Test
     void getTimeblockForChartTitle() {
-        final OptionsDTO optionsDTO = FillPdfBeanServiceSpringTest.getChosenOptionsDTO();
+        final OptionsDto optionsDTO = FillPdfBeanServiceSpringTest.getChosenOptionsDTO();
         assertThat(FillPdfBeanService.getTimeblockForChartTitle(optionsDTO), is("0 - 6 Uhr"));
         optionsDTO.setZeitblock(Zeitblock.ZB_10_15);
         assertThat(FillPdfBeanService.getTimeblockForChartTitle(optionsDTO), is("10 - 15 Uhr"));
@@ -210,7 +210,7 @@ class FillPdfBeanServiceTest {
     @Test
     void getSchematischeUebersichtNeeded() {
         final Zaehlung zaehlung = new Zaehlung();
-        final OptionsDTO optionsDTO = new OptionsDTO();
+        final OptionsDto optionsDTO = new OptionsDto();
 
         // Standardzählung
         zaehlung.setZaehlart("N");
@@ -231,13 +231,13 @@ class FillPdfBeanServiceTest {
         vb2.setNach(4);
         vb2.setStrassenseite(Himmelsrichtung.S);
         zaehlung.setVerkehrsbeziehungen(List.of(vb1, vb2));
-        final OptionsVerkehrsbeziehungDTO ovb1 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb1 = new OptionsVerkehrsbeziehungDto();
         ovb1.setVon(2);
         ovb1.setNach(4);
         ovb1.setStrassenseite(Himmelsrichtung.N);
         optionsDTO.setChosenVerkehrsbeziehungen(List.of(ovb1));
         assertThat(FillPdfBeanService.getSchematischeUebersichtNeeded(optionsDTO, zaehlung), is(true));
-        final OptionsVerkehrsbeziehungDTO ovb2 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb2 = new OptionsVerkehrsbeziehungDto();
         ovb2.setVon(2);
         ovb2.setNach(4);
         ovb2.setStrassenseite(Himmelsrichtung.S);
@@ -255,13 +255,13 @@ class FillPdfBeanServiceTest {
         lv2.setStrassenseite(Himmelsrichtung.O);
         lv2.setRichtung(Bewegungsrichtung.EIN);
         zaehlung.setLaengsverkehr(List.of(lv1, lv2));
-        final OptionsLaengsverkehrDTO olv1 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv1 = new OptionsLaengsverkehrDto();
         olv1.setKnotenarm(1);
         olv1.setStrassenseite(Himmelsrichtung.W);
         olv1.setRichtung(Bewegungsrichtung.EIN);
         optionsDTO.setChosenLaengsverkehre(List.of(olv1));
         assertThat(FillPdfBeanService.getSchematischeUebersichtNeeded(optionsDTO, zaehlung), is(true));
-        final OptionsLaengsverkehrDTO olv2 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv2 = new OptionsLaengsverkehrDto();
         olv2.setKnotenarm(1);
         olv2.setStrassenseite(Himmelsrichtung.O);
         olv2.setRichtung(Bewegungsrichtung.EIN);
@@ -277,12 +277,12 @@ class FillPdfBeanServiceTest {
         qv2.setKnotenarm(2);
         qv2.setRichtung(Himmelsrichtung.S);
         zaehlung.setQuerungsverkehr(List.of(qv1, qv2));
-        final OptionsQuerungsverkehrDTO oqv1 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv1 = new OptionsQuerungsverkehrDto();
         oqv1.setKnotenarm(2);
         oqv1.setRichtung(Himmelsrichtung.N);
         optionsDTO.setChosenQuerungsverkehre(List.of(oqv1));
         assertThat(FillPdfBeanService.getSchematischeUebersichtNeeded(optionsDTO, zaehlung), is(true));
-        final OptionsQuerungsverkehrDTO oqv2 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv2 = new OptionsQuerungsverkehrDto();
         oqv2.setKnotenarm(2);
         oqv2.setRichtung(Himmelsrichtung.S);
         optionsDTO.setChosenQuerungsverkehre(List.of(oqv1, oqv2));
@@ -296,7 +296,7 @@ class FillPdfBeanServiceTest {
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
         final String department = "TestOU";
         final String tagesTyp = TagesTyp.SAMSTAG.name();
-        final MessstelleOptionsDTO optionsDTO = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto optionsDTO = new MessstelleOptionsDto();
         optionsDTO.setZeitraum(List.of(LocalDate.now()));
 
         FillPdfBeanService.fillBasicPdf(basicPdf, messstelle, department, optionsDTO, tagesTyp);
@@ -311,7 +311,7 @@ class FillPdfBeanServiceTest {
         MessstelleninformationenPdfComponent informationen = new MessstelleninformationenPdfComponent();
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
         final String tagesTyp = TagesTyp.SAMSTAG.name();
-        final MessstelleOptionsDTO optionsDTO = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto optionsDTO = new MessstelleOptionsDto();
         final ArrayList<LocalDate> localDates = new ArrayList<>();
         localDates.add(LocalDate.now().minusDays(1));
         localDates.add(LocalDate.now());
@@ -343,7 +343,7 @@ class FillPdfBeanServiceTest {
     @Test
     void createChartTitle() {
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
-        final MessstelleOptionsDTO optionsDTO = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto optionsDTO = new MessstelleOptionsDto();
         final Set<String> mqIds = new HashSet<>();
         messstelle.getMessquerschnitte().forEach(messquerschnitt -> mqIds.add(messquerschnitt.getMqId()));
         optionsDTO.setMessquerschnittIds(mqIds);
@@ -367,7 +367,7 @@ class FillPdfBeanServiceTest {
 
     @Test
     void getTimeblockForChartTitle_Messstelle() {
-        final MessstelleOptionsDTO optionsDTO = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto optionsDTO = new MessstelleOptionsDto();
         optionsDTO.setZeitblock(Zeitblock.ZB_00_06);
         assertThat(FillPdfBeanService.getTimeblockForChartTitle(optionsDTO), is("0 - 6 Uhr"));
         optionsDTO.setZeitblock(Zeitblock.ZB_10_15);
@@ -382,10 +382,10 @@ class FillPdfBeanServiceTest {
     void fillMessstelleninformationenGesamtauswertung() {
         MessstelleninformationenPdfComponent informationen = new MessstelleninformationenPdfComponent();
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
-        final MessstelleAuswertungOptionsDTO optionsDTO = new MessstelleAuswertungOptionsDTO();
+        final MessstelleAuswertungOptionsDto optionsDTO = new MessstelleAuswertungOptionsDto();
         optionsDTO.setJahre(List.of(2006, 2007, 2008));
         optionsDTO.setTagesTyp(TagesTyp.SAMSTAG);
-        optionsDTO.setFahrzeuge(new FahrzeugOptionsDTO());
+        optionsDTO.setFahrzeuge(new FahrzeugOptionsDto());
         optionsDTO.setZeitraum(List.of(AuswertungsZeitraum.JANUAR, AuswertungsZeitraum.FEBRUAR, AuswertungsZeitraum.MAERZ));
         boolean isSingleMessstelle = false;
 
@@ -424,10 +424,10 @@ class FillPdfBeanServiceTest {
 
     @Test
     void createChartTitleGesamtauswertung() {
-        final MessstelleAuswertungOptionsDTO options = new MessstelleAuswertungOptionsDTO();
-        final MessstelleAuswertungIdDTO messstelleAuswertungIdDTO = new MessstelleAuswertungIdDTO();
+        final MessstelleAuswertungOptionsDto options = new MessstelleAuswertungOptionsDto();
+        final MessstelleAuswertungIdDto messstelleAuswertungIdDTO = new MessstelleAuswertungIdDto();
         messstelleAuswertungIdDTO.setMstId("123");
-        options.setMessstelleAuswertungIds(Set.of(messstelleAuswertungIdDTO, new MessstelleAuswertungIdDTO()));
+        options.setMessstelleAuswertungIds(Set.of(messstelleAuswertungIdDTO, new MessstelleAuswertungIdDto()));
         assertThat(FillPdfBeanService.createChartTitle(options, new Messstelle()), is(FillPdfBeanService.CHART_TITLE_MEHRERE_MESSSTELLE));
 
         final Messstelle messstelle = new Messstelle();
@@ -453,10 +453,10 @@ class FillPdfBeanServiceTest {
 
     @Test
     void getGesamtauswertungTableRows() {
-        final List<StepLineSeriesEntryBaseDTO> seriesEntries = new ArrayList<>();
-        final StepLineSeriesEntryIntegerDTO entryInt = new StepLineSeriesEntryIntegerDTO();
+        final List<StepLineSeriesEntryBaseDto> seriesEntries = new ArrayList<>();
+        final StepLineSeriesEntryIntegerDto entryInt = new StepLineSeriesEntryIntegerDto();
         entryInt.setYAxisData(List.of(123, 456));
-        final StepLineSeriesEntryBigDecimalDTO entryDec = new StepLineSeriesEntryBigDecimalDTO();
+        final StepLineSeriesEntryBigDecimalDto entryDec = new StepLineSeriesEntryBigDecimalDto();
         entryDec.setYAxisData(List.of(BigDecimal.ONE, BigDecimal.TEN));
         seriesEntries.add(entryInt);
         seriesEntries.add(entryDec);
@@ -605,7 +605,7 @@ class FillPdfBeanServiceTest {
     @Test
     void getSelectedFahrzeugeAsText() {
         final String expected = "Lkw, Lz, Krad";
-        final FahrzeugOptionsDTO fahrzeugOptionsDTO = new FahrzeugOptionsDTO();
+        final FahrzeugOptionsDto fahrzeugOptionsDTO = new FahrzeugOptionsDto();
         fahrzeugOptionsDTO.setLastkraftwagen(true);
         fahrzeugOptionsDTO.setLastzuege(true);
         fahrzeugOptionsDTO.setKraftraeder(true);

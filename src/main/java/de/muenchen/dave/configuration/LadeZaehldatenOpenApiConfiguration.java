@@ -45,45 +45,45 @@ public class LadeZaehldatenOpenApiConfiguration {
     OpenApiCustomizer ladeZaehldatenOpenApiCustomizer() {
         return openApi -> {
             final Components components = openApi.getComponents();
-            components.addSchemas("LadeBelastungsplanDTO", belastungsplanSchema("DEFAULT", "BelastungsplanDataDTO"));
-            components.addSchemas("LadeBelastungsplanFjsDTO", belastungsplanSchema("FJS", "BelastungsplanFjsDataDTO"));
-            components.addSchemas("LadeBelastungsplanQjsDTO", belastungsplanSchema("QJS", "BelastungsplanQjsDataDTO"));
-            components.addSchemas("LadeBelastungsplanQuDTO", belastungsplanSchema("QU", "BelastungsplanQuDataDTO"));
-            components.addSchemas("LadeProcessedZaehldatenBelastungsplanDTO", belastungsplanUnion());
-            components.addSchemas("LadeProcessedZaehldatenDTO", processedZaehldatenSchema());
+            components.addSchemas("LadeBelastungsplanDto", belastungsplanSchema("DEFAULT", "BelastungsplanDataDto"));
+            components.addSchemas("LadeBelastungsplanFjsDto", belastungsplanSchema("FJS", "BelastungsplanFjsDataDto"));
+            components.addSchemas("LadeBelastungsplanQjsDto", belastungsplanSchema("QJS", "BelastungsplanQjsDataDto"));
+            components.addSchemas("LadeBelastungsplanQuDto", belastungsplanSchema("QU", "BelastungsplanQuDataDto"));
+            components.addSchemas("LadeProcessedZaehldatenBelastungsplanDto", belastungsplanUnion());
+            components.addSchemas("LadeProcessedZaehldatenDto", processedZaehldatenSchema());
 
             final ApiResponses responses = openApi.getPaths().get(PROCESSED_ZAEHLDATEN_PATH).getPost().getResponses();
             responses.addApiResponse("200", new ApiResponse()
                     .description("OK")
                     .content(new io.swagger.v3.oas.models.media.Content().addMediaType(
                             "application/json",
-                            new io.swagger.v3.oas.models.media.MediaType().schema(reference("LadeProcessedZaehldatenDTO")))));
+                            new io.swagger.v3.oas.models.media.MediaType().schema(reference("LadeProcessedZaehldatenDto")))));
         };
     }
 
     private Schema<?> processedZaehldatenSchema() {
         return new ObjectSchema()
-                .addProperty("zaehldatenTable", reference("LadeZaehldatenTableDTO"))
-                .addProperty("zaehldatenStepline", reference("LadeZaehldatenSteplineDTO"))
-                .addProperty("zaehldatenHeatmap", reference("LadeZaehldatenHeatmapDTO"))
-                .addProperty("zaehldatenBelastungsplan", reference("LadeProcessedZaehldatenBelastungsplanDTO"))
-                .addProperty("zaehldatenZeitreihe", reference("LadeZaehldatenZeitreiheDTO"))
+                .addProperty("zaehldatenTable", reference("LadeZaehldatenTableDto"))
+                .addProperty("zaehldatenStepline", reference("LadeZaehldatenStepLineDto"))
+                .addProperty("zaehldatenHeatmap", reference("LadeZaehldatenHeatmapDto"))
+                .addProperty("zaehldatenBelastungsplan", reference("LadeProcessedZaehldatenBelastungsplanDto"))
+                .addProperty("zaehldatenZeitreihe", reference("LadeZaehldatenZeitreiheDto"))
                 .required(List.of("zaehldatenTable", "zaehldatenStepline", "zaehldatenHeatmap", "zaehldatenBelastungsplan", "zaehldatenZeitreihe"));
     }
 
     private Schema<?> belastungsplanUnion() {
         return new Schema<>()
-                .addOneOfItem(reference("LadeBelastungsplanDTO"))
-                .addOneOfItem(reference("LadeBelastungsplanFjsDTO"))
-                .addOneOfItem(reference("LadeBelastungsplanQjsDTO"))
-                .addOneOfItem(reference("LadeBelastungsplanQuDTO"))
+                .addOneOfItem(reference("LadeBelastungsplanDto"))
+                .addOneOfItem(reference("LadeBelastungsplanFjsDto"))
+                .addOneOfItem(reference("LadeBelastungsplanQjsDto"))
+                .addOneOfItem(reference("LadeBelastungsplanQuDto"))
                 .discriminator(new Discriminator()
                         .propertyName("belastungsplanTyp")
                         .mapping(Map.of(
-                                "DEFAULT", "#/components/schemas/LadeBelastungsplanDTO",
-                                "FJS", "#/components/schemas/LadeBelastungsplanFjsDTO",
-                                "QJS", "#/components/schemas/LadeBelastungsplanQjsDTO",
-                                "QU", "#/components/schemas/LadeBelastungsplanQuDTO")));
+                                "DEFAULT", "#/components/schemas/LadeBelastungsplanDto",
+                                "FJS", "#/components/schemas/LadeBelastungsplanFjsDto",
+                                "QJS", "#/components/schemas/LadeBelastungsplanQjsDto",
+                                "QU", "#/components/schemas/LadeBelastungsplanQuDto")));
     }
 
     private Schema<?> belastungsplanSchema(final String belastungsplanTyp, final String dataSchema) {

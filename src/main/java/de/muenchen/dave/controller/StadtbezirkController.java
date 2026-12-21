@@ -1,6 +1,6 @@
 package de.muenchen.dave.controller;
 
-import de.muenchen.dave.domain.dtos.GebietseinheitenDTO;
+import de.muenchen.dave.domain.dtos.GebietseinheitenDto;
 import de.muenchen.dave.services.StadtbezirkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ public class StadtbezirkController {
      */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
-    public ResponseEntity<GebietseinheitenDTO> getGebietseinheiten() {
+    public ResponseEntity<GebietseinheitenDto> getGebietseinheiten() {
         log.debug("#getGebietseinheiten");
         try {
             return ResponseEntity.ok(stadtbezirkService.getGebietseinheiten());

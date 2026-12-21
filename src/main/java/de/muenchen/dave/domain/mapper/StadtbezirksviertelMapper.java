@@ -1,7 +1,7 @@
 package de.muenchen.dave.domain.mapper;
 
 import de.muenchen.dave.domain.StadtbezirksviertelEntity;
-import de.muenchen.dave.domain.dtos.StadtbezirksviertelDTO;
+import de.muenchen.dave.domain.dtos.StadtbezirksviertelDto;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,8 +11,8 @@ import org.mapstruct.MappingConstants;
 public interface StadtbezirksviertelMapper {
 
     @Mapping(target = "stadtbezirkNummer", source = "stadtbezirk.nummer")
-    StadtbezirksviertelDTO entity2Dto(StadtbezirksviertelEntity entity);
+    StadtbezirksviertelDto entity2Dto(StadtbezirksviertelEntity entity);
 
-    List<StadtbezirksviertelDTO> entities2Dtos(List<StadtbezirksviertelEntity> entities);
+    List<StadtbezirksviertelDto> entities2Dtos(List<StadtbezirksviertelEntity> entities);
 
 }

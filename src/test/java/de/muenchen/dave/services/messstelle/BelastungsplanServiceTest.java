@@ -6,12 +6,12 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 
-import de.muenchen.dave.domain.dtos.laden.messwerte.BelastungsplanMessquerschnitteDTO;
-import de.muenchen.dave.domain.dtos.laden.messwerte.LadeBelastungsplanMessquerschnittDataDTO;
-import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.ReadMessquerschnittDTO;
-import de.muenchen.dave.domain.dtos.messstelle.ReadMessstelleInfoDTO;
+import de.muenchen.dave.domain.dtos.laden.messwerte.BelastungsplanMessquerschnitteDto;
+import de.muenchen.dave.domain.dtos.laden.messwerte.LadeBelastungsplanMessquerschnittDataDto;
+import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.ReadMessquerschnittDto;
+import de.muenchen.dave.domain.dtos.messstelle.ReadMessstelleInfoDto;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.Rounding;
 import de.muenchen.dave.domain.enums.Verkehrsart;
@@ -67,7 +67,7 @@ class BelastungsplanServiceTest {
         totalSumOfAllMessquerschnitte.add(totalSumPerMessquerschnitt2);
 
         // expected
-        LadeBelastungsplanMessquerschnittDataDTO ladeBelastungsplanMessquerschnittDataDTO1 = new LadeBelastungsplanMessquerschnittDataDTO();
+        LadeBelastungsplanMessquerschnittDataDto ladeBelastungsplanMessquerschnittDataDTO1 = new LadeBelastungsplanMessquerschnittDataDto();
         ladeBelastungsplanMessquerschnittDataDTO1.setSumGv(50);
         ladeBelastungsplanMessquerschnittDataDTO1.setSumKfz(200);
         ladeBelastungsplanMessquerschnittDataDTO1.setSumRad(20);
@@ -77,7 +77,7 @@ class BelastungsplanServiceTest {
         ladeBelastungsplanMessquerschnittDataDTO1.setPercentGV(new BigDecimal("25.0"));
         ladeBelastungsplanMessquerschnittDataDTO1.setDirection("O");
 
-        LadeBelastungsplanMessquerschnittDataDTO ladeBelastungsplanMessquerschnittDataDTO2 = new LadeBelastungsplanMessquerschnittDataDTO();
+        LadeBelastungsplanMessquerschnittDataDto ladeBelastungsplanMessquerschnittDataDTO2 = new LadeBelastungsplanMessquerschnittDataDto();
         ladeBelastungsplanMessquerschnittDataDTO2.setSumGv(30);
         ladeBelastungsplanMessquerschnittDataDTO2.setSumKfz(100);
         ladeBelastungsplanMessquerschnittDataDTO2.setSumRad(10);
@@ -87,11 +87,11 @@ class BelastungsplanServiceTest {
         ladeBelastungsplanMessquerschnittDataDTO2.setPercentGV(new BigDecimal("30.0"));
         ladeBelastungsplanMessquerschnittDataDTO2.setDirection("W");
 
-        List<LadeBelastungsplanMessquerschnittDataDTO> ladeBelastungsplanMessquerschnittDataDTOS = new ArrayList<>();
+        List<LadeBelastungsplanMessquerschnittDataDto> ladeBelastungsplanMessquerschnittDataDTOS = new ArrayList<>();
         ladeBelastungsplanMessquerschnittDataDTOS.add(ladeBelastungsplanMessquerschnittDataDTO1);
         ladeBelastungsplanMessquerschnittDataDTOS.add(ladeBelastungsplanMessquerschnittDataDTO2);
 
-        BelastungsplanMessquerschnitteDTO expected = new BelastungsplanMessquerschnitteDTO();
+        BelastungsplanMessquerschnitteDto expected = new BelastungsplanMessquerschnitteDto();
         expected.setLadeBelastungsplanMessquerschnittDataDTOList(ladeBelastungsplanMessquerschnittDataDTOS);
         expected.setTotalGv(80);
         expected.setTotalKfz(300);
@@ -107,7 +107,7 @@ class BelastungsplanServiceTest {
 
         doReturn(getMessstelle()).when(messstelleService).readMessstelleInfo(anyString());
         //result
-        final MessstelleOptionsDTO options = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto options = new MessstelleOptionsDto();
         options.setMessquerschnittIds(Set.of("1", "2"));
         options.setRounding(Rounding.NONE);
         final IntervalDto interval = new IntervalDto();
@@ -140,7 +140,7 @@ class BelastungsplanServiceTest {
         totalSumOfAllMessquerschnitte.add(totalSumPerMessquerschnitt2);
 
         // expected
-        LadeBelastungsplanMessquerschnittDataDTO ladeBelastungsplanMessquerschnittDataDTO1 = new LadeBelastungsplanMessquerschnittDataDTO();
+        LadeBelastungsplanMessquerschnittDataDto ladeBelastungsplanMessquerschnittDataDTO1 = new LadeBelastungsplanMessquerschnittDataDto();
         ladeBelastungsplanMessquerschnittDataDTO1.setSumGv(50);
         ladeBelastungsplanMessquerschnittDataDTO1.setSumKfz(200);
         ladeBelastungsplanMessquerschnittDataDTO1.setSumRad(20);
@@ -150,7 +150,7 @@ class BelastungsplanServiceTest {
         ladeBelastungsplanMessquerschnittDataDTO1.setPercentGV(new BigDecimal("25.0"));
         ladeBelastungsplanMessquerschnittDataDTO1.setDirection("O");
 
-        LadeBelastungsplanMessquerschnittDataDTO ladeBelastungsplanMessquerschnittDataDTO2 = new LadeBelastungsplanMessquerschnittDataDTO();
+        LadeBelastungsplanMessquerschnittDataDto ladeBelastungsplanMessquerschnittDataDTO2 = new LadeBelastungsplanMessquerschnittDataDto();
         ladeBelastungsplanMessquerschnittDataDTO2.setSumGv(30);
         ladeBelastungsplanMessquerschnittDataDTO2.setSumKfz(100);
         ladeBelastungsplanMessquerschnittDataDTO2.setSumRad(10);
@@ -160,11 +160,11 @@ class BelastungsplanServiceTest {
         ladeBelastungsplanMessquerschnittDataDTO2.setPercentGV(new BigDecimal("30.0"));
         ladeBelastungsplanMessquerschnittDataDTO2.setDirection("W");
 
-        List<LadeBelastungsplanMessquerschnittDataDTO> ladeBelastungsplanMessquerschnittDataDTOS = new ArrayList<>();
+        List<LadeBelastungsplanMessquerschnittDataDto> ladeBelastungsplanMessquerschnittDataDTOS = new ArrayList<>();
         ladeBelastungsplanMessquerschnittDataDTOS.add(ladeBelastungsplanMessquerschnittDataDTO1);
         ladeBelastungsplanMessquerschnittDataDTOS.add(ladeBelastungsplanMessquerschnittDataDTO2);
 
-        BelastungsplanMessquerschnitteDTO expected = new BelastungsplanMessquerschnitteDTO();
+        BelastungsplanMessquerschnitteDto expected = new BelastungsplanMessquerschnitteDto();
         expected.setLadeBelastungsplanMessquerschnittDataDTOList(ladeBelastungsplanMessquerschnittDataDTOS);
         expected.setTotalGv(80);
         expected.setTotalKfz(300);
@@ -180,7 +180,7 @@ class BelastungsplanServiceTest {
 
         doReturn(getMessstelle()).when(messstelleService).readMessstelleInfo(anyString());
 
-        LadeMesswerteDTO spitzenStunde = new LadeMesswerteDTO();
+        LadeMesswerteDto spitzenStunde = new LadeMesswerteDto();
         spitzenStunde.setSortingIndex(5);
         spitzenStunde.setType("type");
         spitzenStunde.setStartUhrzeit(LocalTime.parse("14:00"));
@@ -205,7 +205,7 @@ class BelastungsplanServiceTest {
                 any()))
                 .thenReturn(spitzenStunde);
         //result
-        final MessstelleOptionsDTO options = new MessstelleOptionsDTO();
+        final MessstelleOptionsDto options = new MessstelleOptionsDto();
         options.setMessquerschnittIds(Set.of("1"));
         options.setZeitauswahl(Zeitauswahl.SPITZENSTUNDE_KFZ.getCapitalizedName());
         options.setRounding(Rounding.NONE);
@@ -235,7 +235,7 @@ class BelastungsplanServiceTest {
 
     @Test
     void roundNumberIfNeeded() {
-        final var options = new MessstelleOptionsDTO();
+        final var options = new MessstelleOptionsDto();
 
         options.setRounding(Rounding.R100);
         var result = belastungsplanService.roundNumberIfNeeded(null, options);
@@ -294,8 +294,8 @@ class BelastungsplanServiceTest {
         Assertions.assertThat(result).isNotNull().isEqualTo(101);
     }
 
-    ReadMessstelleInfoDTO getMessstelle() {
-        ReadMessstelleInfoDTO readMessstelleInfoDTO = new ReadMessstelleInfoDTO();
+    ReadMessstelleInfoDto getMessstelle() {
+        ReadMessstelleInfoDto readMessstelleInfoDTO = new ReadMessstelleInfoDto();
         readMessstelleInfoDTO.setId("123");
         readMessstelleInfoDTO.setMstId("13");
         readMessstelleInfoDTO.setStandort("Hauptstraße 1");
@@ -310,7 +310,7 @@ class BelastungsplanServiceTest {
         readMessstelleInfoDTO.setAbbaudatum(LocalDate.of(2023, 12, 31));
         readMessstelleInfoDTO.setKommentar("Messstelle an belebter Hauptstraße");
 
-        ReadMessquerschnittDTO readMessquerschnittDTO1 = new ReadMessquerschnittDTO();
+        ReadMessquerschnittDto readMessquerschnittDTO1 = new ReadMessquerschnittDto();
         readMessquerschnittDTO1.setId("1001");
         readMessquerschnittDTO1.setMqId("1");
         readMessquerschnittDTO1.setLongitude(9.1234);
@@ -322,7 +322,7 @@ class BelastungsplanServiceTest {
         readMessquerschnittDTO1.setAnzahlDetektoren(6);
         readMessquerschnittDTO1.setStandort("Autobahnauffahrt");
 
-        ReadMessquerschnittDTO readMessquerschnittDTO2 = new ReadMessquerschnittDTO();
+        ReadMessquerschnittDto readMessquerschnittDTO2 = new ReadMessquerschnittDto();
         readMessquerschnittDTO2.setId("112312");
         readMessquerschnittDTO2.setMqId("2");
         readMessquerschnittDTO2.setLongitude(10.5678);
@@ -334,7 +334,7 @@ class BelastungsplanServiceTest {
         readMessquerschnittDTO2.setAnzahlDetektoren(4);
         readMessquerschnittDTO2.setStandort("Kreuzung");
 
-        List<ReadMessquerschnittDTO> listMessquerschnitte = new ArrayList<>();
+        List<ReadMessquerschnittDto> listMessquerschnitte = new ArrayList<>();
         listMessquerschnitte.add(readMessquerschnittDTO1);
         listMessquerschnitte.add(readMessquerschnittDTO2);
         readMessstelleInfoDTO.setMessquerschnitte(listMessquerschnitte);
@@ -344,7 +344,7 @@ class BelastungsplanServiceTest {
 
     @Test
     void isDirectionNorthOrSouth() {
-        ReadMessstelleInfoDTO messstelle = getMessstelle();
+        ReadMessstelleInfoDto messstelle = getMessstelle();
         messstelle.getMessquerschnitte().getFirst().setFahrtrichtung("O");
         messstelle.getMessquerschnitte().getLast().setFahrtrichtung("W");
         Assertions.assertThat(belastungsplanService.isDirectionNorthOrSouth(messstelle)).isFalse();

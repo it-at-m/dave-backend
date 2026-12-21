@@ -1,9 +1,9 @@
 package de.muenchen.dave.domain.mapper;
 
-import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.ZaehlstelleTooltipDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleTooltipDTO;
+import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDto;
+import de.muenchen.dave.domain.dtos.ZaehlstelleTooltipDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleTooltipDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.detektor.Messstelle;
 import de.muenchen.dave.services.StadtbezirkService;
@@ -22,15 +22,15 @@ public interface SucheMapper {
 
     String UNBEKANNT = "unbekannt";
 
-    MessstelleTooltipDTO messstelleToMessstelleTooltipDTO(final Messstelle messstelle, @Context final StadtbezirkService stadtbezirkService);
+    MessstelleTooltipDto messstelleToMessstelleTooltipDTO(final Messstelle messstelle, @Context final StadtbezirkService stadtbezirkService);
 
-    MessstelleKarteDTO messstelleToMessstelleKarteDTO(final Messstelle messstelle, @Context final StadtbezirkService stadtbezirkService);
+    MessstelleKarteDto messstelleToMessstelleKarteDTO(final Messstelle messstelle, @Context final StadtbezirkService stadtbezirkService);
 
-    Set<MessstelleKarteDTO> messstelleToMessstelleKarteDTO(final List<Messstelle> messstellen, @Context final StadtbezirkService stadtbezirkService);
+    Set<MessstelleKarteDto> messstelleToMessstelleKarteDTO(final List<Messstelle> messstellen, @Context final StadtbezirkService stadtbezirkService);
 
     @AfterMapping
     default void messstelleToMessstelleKarteDTOAfterMapping(
-            @MappingTarget final MessstelleKarteDTO dto,
+            @MappingTarget final MessstelleKarteDto dto,
             final Messstelle bean,
             @Context final StadtbezirkService stadtbezirkService) {
         dto.setType("messstelle");
@@ -42,7 +42,7 @@ public interface SucheMapper {
 
     @AfterMapping
     default void messstelleToMessstelleTooltipDTOAfterMapping(
-            @MappingTarget final MessstelleTooltipDTO dto,
+            @MappingTarget final MessstelleTooltipDto dto,
             final Messstelle bean) {
         dto.setStadtbezirknummer(bean.getStadtbezirkNummer());
 
@@ -73,13 +73,13 @@ public interface SucheMapper {
      * @param kreuzungsname Kreuzungsname als String
      * @return TooltipDTO mit allen benötigten Feldern
      */
-    default ZaehlstelleTooltipDTO createZaehlstelleTooltip(
+    default ZaehlstelleTooltipDto createZaehlstelleTooltip(
             final Integer stadtbezirknummer,
             final String nummer,
             final Integer anzahlZaehlungen,
             final String datumLetzteZaehlung,
             final String kreuzungsname) {
-        final ZaehlstelleTooltipDTO zaehlstelleTooltipDTO = new ZaehlstelleTooltipDTO();
+        final ZaehlstelleTooltipDto zaehlstelleTooltipDTO = new ZaehlstelleTooltipDto();
         zaehlstelleTooltipDTO.setKreuzungsname(kreuzungsname);
         zaehlstelleTooltipDTO.setAnzahlZaehlungen(anzahlZaehlungen);
         zaehlstelleTooltipDTO.setStadtbezirknummer(stadtbezirknummer);
@@ -88,11 +88,11 @@ public interface SucheMapper {
         return zaehlstelleTooltipDTO;
     }
 
-    ZaehlstelleKarteDTO zaehlstelleToZaehlstelleKarteDTO(final Zaehlstelle zaehlstelle);
+    ZaehlstelleKarteDto zaehlstelleToZaehlstelleKarteDTO(final Zaehlstelle zaehlstelle);
 
     @AfterMapping
     default void zaehlstelleToZaehlstelleKarteDTOAfterMapping(
-            @MappingTarget final ZaehlstelleKarteDTO dto,
+            @MappingTarget final ZaehlstelleKarteDto dto,
             final Zaehlstelle bean) {
         dto.setType("zaehlstelle");
         dto.setFachId(bean.getNummer());

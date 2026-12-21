@@ -1,8 +1,8 @@
 package de.muenchen.dave.domain.mapper;
 
-import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDTO;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDto;
+import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDto;
+import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDto;
 import de.muenchen.dave.domain.pdf.helper.DatentabellePdfZaehldaten;
 import de.muenchen.dave.domain.pdf.helper.DatentabellePdfZaehldatum;
 import java.util.List;
@@ -31,16 +31,16 @@ public interface DatentabellePdfZaehldatumMapper {
                 @Mapping(target = "startUhrzeit", source = "ladeZaehldatumDTO.startUhrzeit", dateFormat = "HH:mm"),
         }
     )
-    DatentabellePdfZaehldatum ladeZaehldatumDTO2bean(LadeZaehldatumDTO ladeZaehldatumDTO);
+    DatentabellePdfZaehldatum ladeZaehldatumDTO2bean(LadeZaehldatumDto ladeZaehldatumDTO);
 
     @AfterMapping
-    default void toDatentabellePdfZaehldatum(@MappingTarget DatentabellePdfZaehldatum bean, LadeZaehldatumDTO dto) {
+    default void toDatentabellePdfZaehldatum(@MappingTarget DatentabellePdfZaehldatum bean, LadeZaehldatumDto dto) {
         if (StringUtils.equals(bean.getEndeUhrzeit(), UHRZEIT_23_59)) {
             bean.setEndeUhrzeit(UHRZEIT_24_00);
         }
     }
 
-    List<DatentabellePdfZaehldatum> ladeZaehldatumDTOList2beanList(List<LadeZaehldatumDTO> ladeZaehldatumDTOList);
+    List<DatentabellePdfZaehldatum> ladeZaehldatumDTOList2beanList(List<LadeZaehldatumDto> ladeZaehldatumDTOList);
 
     @Mappings(
         {
@@ -48,16 +48,16 @@ public interface DatentabellePdfZaehldatumMapper {
                 @Mapping(target = "startUhrzeit", source = "dto.startUhrzeit", dateFormat = "HH:mm"),
         }
     )
-    DatentabellePdfZaehldatum ladeMesswerteDTO2bean(LadeMesswerteDTO dto);
+    DatentabellePdfZaehldatum ladeMesswerteDTO2bean(LadeMesswerteDto dto);
 
     @AfterMapping
-    default void ladeMesswerteDTO2beanAfterMapping(@MappingTarget DatentabellePdfZaehldatum bean, LadeMesswerteDTO dto) {
+    default void ladeMesswerteDTO2beanAfterMapping(@MappingTarget DatentabellePdfZaehldatum bean, LadeMesswerteDto dto) {
         if (StringUtils.equals(bean.getEndeUhrzeit(), UHRZEIT_23_59)) {
             bean.setEndeUhrzeit(UHRZEIT_24_00);
         }
     }
 
-    List<DatentabellePdfZaehldatum> ladeMesswerteDTOList2beanList(List<LadeMesswerteDTO> LadeMesswerteDTOList);
+    List<DatentabellePdfZaehldatum> ladeMesswerteDTOList2beanList(List<LadeMesswerteDto> LadeMesswerteDTOList);
 
     @Mapping(target = "activeTabsFahrzeugtypen", ignore = true)
     @Mapping(target = "activeTabsFahrzeugklassen", ignore = true)
@@ -77,6 +77,6 @@ public interface DatentabellePdfZaehldatumMapper {
     @Mapping(target = "showGueterverkehr", source = "gueterverkehr")
     @Mapping(target = "showSchwerverkehrsanteilProzent", source = "schwerverkehrsanteilProzent")
     @Mapping(target = "showGueterverkehrsanteilProzent", source = "gueterverkehrsanteilProzent")
-    DatentabellePdfZaehldaten fahrzeugOptionsToDatentabellePdfZaehldaten(final FahrzeugOptionsDTO options);
+    DatentabellePdfZaehldaten fahrzeugOptionsToDatentabellePdfZaehldaten(final FahrzeugOptionsDto options);
 
 }

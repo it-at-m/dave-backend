@@ -1,18 +1,18 @@
 package de.muenchen.dave.services.pdfgenerator;
 
-import de.muenchen.dave.domain.dtos.OptionsDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenSteplineDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBaseDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBigDecimalDTO;
-import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryIntegerDTO;
-import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDTO;
-import de.muenchen.dave.domain.dtos.laden.messwerte.LadeProcessedMesswerteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungIdDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDTO;
+import de.muenchen.dave.domain.dtos.OptionsDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenStepLineDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBaseDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryBigDecimalDto;
+import de.muenchen.dave.domain.dtos.laden.StepLineSeriesEntryIntegerDto;
+import de.muenchen.dave.domain.dtos.laden.messwerte.LadeMesswerteDto;
+import de.muenchen.dave.domain.dtos.laden.messwerte.LadeProcessedMesswerteDto;
+import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungIdDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDto;
 import de.muenchen.dave.domain.elasticsearch.Knotenarm;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
@@ -165,7 +165,7 @@ public class FillPdfBeanService {
             final BasicMessstellePdf basicPdf,
             final Messstelle messstelle,
             final String department,
-            final MessstelleOptionsDTO optionsDTO,
+            final MessstelleOptionsDto optionsDTO,
             final String tagesTyp) {
         fillPdfBeanWithData(basicPdf, department);
         basicPdf.setMessstelleninformationen(fillMessstelleninformationen(basicPdf.getMessstelleninformationen(), messstelle, optionsDTO, tagesTyp));
@@ -185,7 +185,7 @@ public class FillPdfBeanService {
             final BasicMessstellePdf basicPdf,
             final Messstelle messstelle,
             final String department,
-            final MessstelleAuswertungOptionsDTO optionsDTO,
+            final MessstelleAuswertungOptionsDto optionsDTO,
             final boolean isSingleMessstelle) {
         fillPdfBeanWithData(basicPdf, department);
         basicPdf.setMessstelleninformationen(
@@ -218,7 +218,7 @@ public class FillPdfBeanService {
     protected static MessstelleninformationenPdfComponent fillMessstelleninformationen(
             final MessstelleninformationenPdfComponent messstelleninformationen,
             final Messstelle messstelle,
-            final MessstelleOptionsDTO optionsDTO,
+            final MessstelleOptionsDto optionsDTO,
             final String tagesTyp) {
         messstelleninformationen.setStandortNeeded(true);
         messstelleninformationen.setStandort(StringUtils.defaultIfEmpty(messstelle.getStandort(), StringUtils.EMPTY));
@@ -255,7 +255,7 @@ public class FillPdfBeanService {
     protected static MessstelleninformationenPdfComponent fillMessstelleninformationenGesamtauswertung(
             final MessstelleninformationenPdfComponent messstelleninformationen,
             final Messstelle messstelle,
-            final MessstelleAuswertungOptionsDTO optionsDTO,
+            final MessstelleAuswertungOptionsDto optionsDTO,
             final boolean isSingleMessstelle) {
         messstelleninformationen.setStandortNeeded(isSingleMessstelle);
         messstelleninformationen.setKommentarNeeded(isSingleMessstelle);
@@ -286,7 +286,7 @@ public class FillPdfBeanService {
      * @param options aktuelle Einstellungen
      * @return ausgewaehlte Verkehrsarten als String
      */
-    protected static String getSelectedFahrzeugeAsText(final FahrzeugOptionsDTO options) {
+    protected static String getSelectedFahrzeugeAsText(final FahrzeugOptionsDto options) {
         final List<String> selectedFahrzeuge = new ArrayList<>();
         // Fahrzeugtypen
         if (options.isPersonenkraftwagen()) {
@@ -370,7 +370,7 @@ public class FillPdfBeanService {
      * @param zaehlung Die im Frontend gewählte Zählung
      * @return chartTitle als String
      */
-    static String createChartTitleVerkehrsbeziehung(final OptionsDTO options, final Zaehlung zaehlung) {
+    static String createChartTitleVerkehrsbeziehung(final OptionsDto options, final Zaehlung zaehlung) {
         final StringBuilder chartTitle = new StringBuilder();
         final var zaehlart = Zaehlart.valueOf(zaehlung.getZaehlart());
         if (Zaehlart.QJS.equals(zaehlart) || Zaehlart.FJS.equals(zaehlart) || Zaehlart.QU.equals(zaehlart)) {
@@ -420,7 +420,7 @@ public class FillPdfBeanService {
         return chartTitle.toString();
     }
 
-    protected static List<DatatableTitle> createChartTitleAsList(final MessstelleOptionsDTO options, final Messstelle messstelle) {
+    protected static List<DatatableTitle> createChartTitleAsList(final MessstelleOptionsDto options, final Messstelle messstelle) {
         final List<DatatableTitle> titles = new ArrayList<>();
         if (options.getMessquerschnittIds().size() == messstelle.getMessquerschnitte().size()) {
             titles.add(new DatatableTitle(CHART_TITLE_GESAMTE_MESSSTELLE, "no_margin_top", "negativ_margin_bottom"));
@@ -448,7 +448,7 @@ public class FillPdfBeanService {
         return titles;
     }
 
-    protected static String createChartTitle(final MessstelleOptionsDTO options, final Messstelle messstelle) {
+    protected static String createChartTitle(final MessstelleOptionsDto options, final Messstelle messstelle) {
         final StringBuilder chartTitle = new StringBuilder();
         if (options.getMessquerschnittIds().size() == messstelle.getMessquerschnitte().size()) {
             chartTitle.append(CHART_TITLE_GESAMTE_MESSSTELLE);
@@ -470,7 +470,7 @@ public class FillPdfBeanService {
         return chartTitle.toString().trim();
     }
 
-    protected static String createChartTitle(final MessstelleAuswertungOptionsDTO options, final Messstelle messstelle) {
+    protected static String createChartTitle(final MessstelleAuswertungOptionsDto options, final Messstelle messstelle) {
         final StringBuilder chartTitle = new StringBuilder();
         if (options.getMessstelleAuswertungIds().size() > 1) {
             chartTitle.append(CHART_TITLE_MEHRERE_MESSSTELLE);
@@ -524,7 +524,7 @@ public class FillPdfBeanService {
      * @return true, wenn nicht alle {@link de.muenchen.dave.domain.Bewegungsbeziehung}en ausgewählt
      *         sind.
      */
-    static boolean getSchematischeUebersichtNeeded(final OptionsDTO optionsDTO, final Zaehlung zaehlung) {
+    static boolean getSchematischeUebersichtNeeded(final OptionsDto optionsDTO, final Zaehlung zaehlung) {
         final var zaehlart = Zaehlart.valueOf(zaehlung.getZaehlart());
         if (Zaehlart.QJS.equals(zaehlart)) {
             return optionsDTO.getChosenVerkehrsbeziehungen().size() != zaehlung.getVerkehrsbeziehungen().size();
@@ -542,11 +542,11 @@ public class FillPdfBeanService {
      *
      * @param optionsDTO Options aus dem Frontend
      */
-    protected static String getTimeblockForChartTitle(final OptionsDTO optionsDTO) {
+    protected static String getTimeblockForChartTitle(final OptionsDto optionsDTO) {
         return getTimeblockForChartTitle(optionsDTO.getZeitblock());
     }
 
-    protected static String getTimeblockForChartTitle(final MessstelleOptionsDTO optionsDTO) {
+    protected static String getTimeblockForChartTitle(final MessstelleOptionsDto optionsDTO) {
         return getTimeblockForChartTitle(optionsDTO.getZeitblock());
     }
 
@@ -602,11 +602,11 @@ public class FillPdfBeanService {
      * ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
      *
      * @param zaehlungId ID der Zaehlung
-     * @param optionsDTO als {@link OptionsDTO}
+     * @param optionsDTO als {@link OptionsDto}
      * @return Chart-Title as String
      * @throws DataNotFoundException wenn keine Zaehldaten gefunden wurden
      */
-    public String createChartTitleZeitauswahl(final String zaehlungId, final OptionsDTO optionsDTO) throws DataNotFoundException {
+    public String createChartTitleZeitauswahl(final String zaehlungId, final OptionsDto optionsDTO) throws DataNotFoundException {
         final StringBuilder chartTitle = new StringBuilder();
         if (Zeitauswahl.TAGESWERT.getCapitalizedName().equals(optionsDTO.getZeitauswahl())) {
             chartTitle.append(Zeitauswahl.TAGESWERT.getCapitalizedName());
@@ -626,16 +626,16 @@ public class FillPdfBeanService {
                         chartTitle.append(StringUtils.SPACE);
 
                         // Wenn Spitzenstunde ausgewählt soll die berechnete Spitzenstunde ebenfalls in der Überschrift erscheinen
-                        final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId),
+                        final LadeZaehldatenTableDto ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId),
                                 optionsDTO);
-                        final List<LadeZaehldatumDTO> ladeZaehldatumDTOs = ladeZaehldatenTableDTO.getZaehldaten();
+                        final List<LadeZaehldatumDto> ladeZaehldatumDTOs = ladeZaehldatenTableDTO.getZaehldaten();
 
-                        final Optional<LadeZaehldatumDTO> optSpitzenStundeBlock = ladeZaehldatumDTOs.stream()
+                        final Optional<LadeZaehldatumDto> optSpitzenStundeBlock = ladeZaehldatumDTOs.stream()
                                 .filter(ladeZaehldatumDTO -> (LadeZaehldatenService.SPITZENSTUNDE_BLOCK.equals(ladeZaehldatumDTO.getType())
                                         || LadeZaehldatenService.SPITZENSTUNDE_TAG.equals(ladeZaehldatumDTO.getType())))
                                 .findFirst();
                         if (optSpitzenStundeBlock.isPresent()) {
-                            final LadeZaehldatumDTO spitzenStundeBlock = optSpitzenStundeBlock.get();
+                            final LadeZaehldatumDto spitzenStundeBlock = optSpitzenStundeBlock.get();
 
                             chartTitle.append(spitzenStundeBlock.getStartUhrzeit());
                             chartTitle.append(StringUtils.SPACE);
@@ -656,7 +656,7 @@ public class FillPdfBeanService {
         return chartTitle.toString();
     }
 
-    public String createChartTitleZeitauswahl(final MessstelleOptionsDTO optionsDTO, final List<LadeMesswerteDTO> zaehldaten) {
+    public String createChartTitleZeitauswahl(final MessstelleOptionsDto optionsDTO, final List<LadeMesswerteDto> zaehldaten) {
         final StringBuilder chartTitle = new StringBuilder();
         if (Zeitauswahl.TAGESWERT.getCapitalizedName().equals(optionsDTO.getZeitauswahl())) {
             if (MesswerteBaseUtil.isDateRange(optionsDTO.getZeitraum())) {
@@ -678,12 +678,12 @@ public class FillPdfBeanService {
                         chartTitle.append(optionsDTO.getZeitauswahl());
                         chartTitle.append(StringUtils.SPACE);
                         // Wenn Spitzenstunde ausgewählt soll die berechnete Spitzenstunde ebenfalls in der Überschrift erscheinen
-                        final Optional<LadeMesswerteDTO> optSpitzenStundeBlock = zaehldaten.stream()
+                        final Optional<LadeMesswerteDto> optSpitzenStundeBlock = zaehldaten.stream()
                                 .filter(ladeZaehldatumDTO -> (LadeZaehldatenService.SPITZENSTUNDE_BLOCK.equals(ladeZaehldatumDTO.getType())
                                         || LadeZaehldatenService.SPITZENSTUNDE_TAG.equals(ladeZaehldatumDTO.getType())))
                                 .findFirst();
                         if (optSpitzenStundeBlock.isPresent()) {
-                            final LadeMesswerteDTO spitzenStundeBlock = optSpitzenStundeBlock.get();
+                            final LadeMesswerteDto spitzenStundeBlock = optSpitzenStundeBlock.get();
 
                             chartTitle.append(spitzenStundeBlock.getStartUhrzeit());
                             chartTitle.append(StringUtils.SPACE);
@@ -717,7 +717,7 @@ public class FillPdfBeanService {
      * @throws DataNotFoundException wenn keine Zaehlstelle oder Zaehlung gefunden wurde
      */
     public void fillBelastungsplanPdf(final DiagrammPdf diagrammPdf, final String zaehlungId,
-            final OptionsDTO options, final String chartAsBase64Png, final String department) throws DataNotFoundException {
+            final OptionsDto options, final String chartAsBase64Png, final String department) throws DataNotFoundException {
         final Zaehlstelle zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
         final Zaehlung zaehlung = this.indexService.getZaehlung(zaehlungId);
 
@@ -742,8 +742,8 @@ public class FillPdfBeanService {
     public void fillBelastungsplanPdf(
             final BelastungsplanMessstellePdf belastungsplanPdf,
             final String messstelleId,
-            final LadeProcessedMesswerteDTO messwerte,
-            final MessstelleOptionsDTO options,
+            final LadeProcessedMesswerteDto messwerte,
+            final MessstelleOptionsDto options,
             final String chartAsBase64Png,
             final String department) {
         final Messstelle messstelle = this.messstelleService.getMessstelle(messstelleId);
@@ -770,7 +770,7 @@ public class FillPdfBeanService {
      * @throws DataNotFoundException wenn keine Zaehlstelle oder Zaehlung gefunden wurde
      */
     public void fillGangliniePdf(final GangliniePdf gangliniePdf, final String zaehlungId,
-            final OptionsDTO options, final String chartAsBase64Png,
+            final OptionsDto options, final String chartAsBase64Png,
             final String schematischeUebersichtAsBase64Png, final String department) throws DataNotFoundException {
         final Zaehlstelle zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
         final Zaehlung zaehlung = this.indexService.getZaehlung(zaehlungId);
@@ -788,8 +788,8 @@ public class FillPdfBeanService {
         gangliniePdf.setSchematischeUebersichtNeeded(getSchematischeUebersichtNeeded(options, zaehlung));
         gangliniePdf.setSchematischeUebersichtAsBase64Png(schematischeUebersichtAsBase64Png);
 
-        final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId), options);
-        final List<LadeZaehldatumDTO> ladeZaehldatumDTOS = ladeZaehldatenTableDTO.getZaehldaten();
+        final LadeZaehldatenTableDto ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId), options);
+        final List<LadeZaehldatumDto> ladeZaehldatumDTOS = ladeZaehldatenTableDTO.getZaehldaten();
         final List<GanglinieTable> gtList = new ArrayList<>();
 
         // Initialisierung vor erstem Schleifendurchlauf
@@ -799,7 +799,7 @@ public class FillPdfBeanService {
         // Ausgewählte Fahrzeugklassen / -kategorien werden gemapped, damit nur diese im PDF angezeigt werden.
         this.diagrammPdfOptionsMapper.options2gangliniePdf(gangliniePdf, options);
 
-        for (final LadeZaehldatumDTO lzDto : ladeZaehldatumDTOS) {
+        for (final LadeZaehldatumDto lzDto : ladeZaehldatumDTOS) {
             // Type ist 'null', wenn normales Intervall. Es sind im Gangliniendiagramm nur Stunden-, Tageswerte gewuenscht
             if (LadeZaehldatenService.STUNDE.equals(lzDto.getType())
                     || LadeZaehldatenService.GESAMT.equals(lzDto.getType())
@@ -875,8 +875,8 @@ public class FillPdfBeanService {
     public void fillGangliniePdf(
             final GanglinieMessstellePdf gangliniePdf,
             final String messstelleId,
-            final LadeProcessedMesswerteDTO messwerte,
-            final MessstelleOptionsDTO options,
+            final LadeProcessedMesswerteDto messwerte,
+            final MessstelleOptionsDto options,
             final String chartAsBase64Png,
             final String schematischeUebersichtAsBase64Png,
             final String department) {
@@ -891,7 +891,7 @@ public class FillPdfBeanService {
         gangliniePdf.setSchematischeUebersichtNeeded(messstelle.getMessquerschnitte().size() > options.getMessquerschnittIds().size());
         gangliniePdf.setSchematischeUebersichtAsBase64Png(schematischeUebersichtAsBase64Png);
 
-        final List<LadeMesswerteDTO> messwerteDataTable = messwerte.getZaehldatenTable().getZaehldaten();
+        final List<LadeMesswerteDto> messwerteDataTable = messwerte.getZaehldatenTable().getZaehldaten();
         final List<GanglinieTable> gtList = new ArrayList<>();
 
         // Initialisierung vor erstem Schleifendurchlauf
@@ -901,7 +901,7 @@ public class FillPdfBeanService {
         // Ausgewählte Fahrzeugklassen / -kategorien werden gemapped, damit nur diese im PDF angezeigt werden.
         this.diagrammPdfOptionsMapper.options2gangliniePdf(gangliniePdf, options.getFahrzeuge());
 
-        for (final LadeMesswerteDTO messwert : messwerteDataTable) {
+        for (final LadeMesswerteDto messwert : messwerteDataTable) {
 
             // Wenn 60min ausgewählt sind, muss der Type auf Stunde gesetzt werden, wenn dieser leer ist
             if (options.getIntervall().getTypeZeitintervall() == TypeZeitintervall.STUNDE_KOMPLETT
@@ -991,13 +991,13 @@ public class FillPdfBeanService {
      */
     public void fillGesamtauswertungPdf(
             final GesamtauswertungMessstellePdf gesamtauswertungPdf,
-            final MessstelleAuswertungOptionsDTO options,
-            final LadeZaehldatenSteplineDTO auswertung,
+            final MessstelleAuswertungOptionsDto options,
+            final LadeZaehldatenStepLineDto auswertung,
             final String chartAsBase64Png,
             final String department) {
 
-        final Collection<MessstelleAuswertungIdDTO> messstelleAuswertungIdDTOS = CollectionUtils.emptyIfNull(options.getMessstelleAuswertungIds());
-        final Optional<MessstelleAuswertungIdDTO> messstelleAuswertungIdDTO = messstelleAuswertungIdDTOS.stream()
+        final Collection<MessstelleAuswertungIdDto> messstelleAuswertungIdDTOS = CollectionUtils.emptyIfNull(options.getMessstelleAuswertungIds());
+        final Optional<MessstelleAuswertungIdDto> messstelleAuswertungIdDTO = messstelleAuswertungIdDTOS.stream()
                 .findFirst();
         if (messstelleAuswertungIdDTO.isPresent()) {
             final Messstelle messstelle = this.messstelleService.getMessstelleByMstId(messstelleAuswertungIdDTO.get().getMstId());
@@ -1016,7 +1016,7 @@ public class FillPdfBeanService {
             this.diagrammPdfOptionsMapper.options2gesamtauswertungPdf(gesamtauswertungPdf, options.getFahrzeuge());
 
             final List<String> header = ListUtils.emptyIfNull(auswertung.getXAxisDataFirstChart());
-            final List<StepLineSeriesEntryBaseDTO> seriesEntries = ListUtils.emptyIfNull(auswertung.getSeriesEntriesFirstChart());
+            final List<StepLineSeriesEntryBaseDto> seriesEntries = ListUtils.emptyIfNull(auswertung.getSeriesEntriesFirstChart());
             final List<String> legend = ListUtils.emptyIfNull(auswertung.getLegend());
 
             final List<GesamtauswertungTableRow> gesamtauswertungTableRows = getGesamtauswertungTableRows(seriesEntries,
@@ -1080,7 +1080,7 @@ public class FillPdfBeanService {
      * @return Map<Nummer der Tabelle, Zeilen pro Tabelle>
      */
     protected static List<GesamtauswertungTableRow> getGesamtauswertungTableRows(
-            final List<StepLineSeriesEntryBaseDTO> seriesEntries,
+            final List<StepLineSeriesEntryBaseDto> seriesEntries,
             final List<String> legend,
             final boolean hasMultipleMessstellen,
             final List<String> header) {
@@ -1097,13 +1097,13 @@ public class FillPdfBeanService {
                     if (row.getCssColorBox().contains("%")) {
                         row.setCssColorBox(row.getCssColorBox().replace(" %", "-anteil"));
                     }
-                    final StepLineSeriesEntryBaseDTO baseDto = seriesEntries.get(index);
-                    if (baseDto.getClass() == StepLineSeriesEntryIntegerDTO.class) {
-                        final StepLineSeriesEntryIntegerDTO integerDto = (StepLineSeriesEntryIntegerDTO) baseDto;
+                    final StepLineSeriesEntryBaseDto baseDto = seriesEntries.get(index);
+                    if (baseDto.getClass() == StepLineSeriesEntryIntegerDto.class) {
+                        final StepLineSeriesEntryIntegerDto integerDto = (StepLineSeriesEntryIntegerDto) baseDto;
                         row.setGesamtauswertungTableColumns(
                                 integerDto.getYAxisData().stream().map(integer -> new GesamtauswertungTableColumn(convertZaehldata(integer))).toList());
-                    } else if (baseDto.getClass() == StepLineSeriesEntryBigDecimalDTO.class) {
-                        final StepLineSeriesEntryBigDecimalDTO bigdecimalDto = (StepLineSeriesEntryBigDecimalDTO) baseDto;
+                    } else if (baseDto.getClass() == StepLineSeriesEntryBigDecimalDto.class) {
+                        final StepLineSeriesEntryBigDecimalDto bigdecimalDto = (StepLineSeriesEntryBigDecimalDto) baseDto;
                         row.setGesamtauswertungTableColumns(bigdecimalDto.getYAxisData().stream()
                                 .map(bigDecimal -> new GesamtauswertungTableColumn(convertZaehldata(bigDecimal))).toList());
                     } else {
@@ -1152,7 +1152,7 @@ public class FillPdfBeanService {
      * @throws DataNotFoundException wenn keine Zaehlstelle/Zaehlung gefunden wurde
      */
     public void fillDatentabellePdf(final DatentabellePdf datentabellePdf, final String zaehlungId,
-            final OptionsDTO options, final String schematischeUebersichtAsBase64Png,
+            final OptionsDto options, final String schematischeUebersichtAsBase64Png,
             final String department) throws DataNotFoundException {
         final Zaehlstelle zaehlstelle = this.indexService.getZaehlstelleByZaehlungId(zaehlungId);
         final Zaehlung zaehlung = this.indexService.getZaehlung(zaehlungId);
@@ -1180,8 +1180,8 @@ public class FillPdfBeanService {
     public void fillDatentabellePdf(
             final DatentabelleMessstellePdf datentabellePdf,
             final String messstelleId,
-            final LadeProcessedMesswerteDTO messwerte,
-            final MessstelleOptionsDTO options,
+            final LadeProcessedMesswerteDto messwerte,
+            final MessstelleOptionsDto options,
             final String schematischeUebersichtAsBase64Png,
             final String department) {
         final Messstelle messstelle = this.messstelleService.getMessstelle(messstelleId);
@@ -1211,9 +1211,9 @@ public class FillPdfBeanService {
      * @return Befülltes Objekt vom Typ {@link DatentabellePdfZaehldaten}.
      * @throws DataNotFoundException wenn keine Zaehldaten gefunden wurden
      */
-    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final OptionsDTO options, final String zaehlungId) throws DataNotFoundException {
-        final LadeZaehldatenTableDTO ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId), options);
-        final List<LadeZaehldatumDTO> ladeZaehldatumDTOS = ladeZaehldatenTableDTO.getZaehldaten();
+    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final OptionsDto options, final String zaehlungId) throws DataNotFoundException {
+        final LadeZaehldatenTableDto ladeZaehldatenTableDTO = this.ladeZaehldatenService.ladeZaehldaten(UUID.fromString(zaehlungId), options);
+        final List<LadeZaehldatumDto> ladeZaehldatumDTOS = ladeZaehldatenTableDTO.getZaehldaten();
 
         // Bei Tageswert soll keine Uhrzeit angezeigt werden
         ladeZaehldatumDTOS.stream()
@@ -1247,12 +1247,12 @@ public class FillPdfBeanService {
         return datentabellePdfZaehldaten;
     }
 
-    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final MessstelleOptionsDTO options, final String messstelleId) {
-        final LadeProcessedMesswerteDTO messwerte = messwerteService.ladeMesswerte(messstelleId, options);
+    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final MessstelleOptionsDto options, final String messstelleId) {
+        final LadeProcessedMesswerteDto messwerte = messwerteService.ladeMesswerte(messstelleId, options);
         return getDatentabellePdfZaehldaten(options, messwerte.getZaehldatenTable().getZaehldaten());
     }
 
-    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final MessstelleOptionsDTO options, final List<LadeMesswerteDTO> ladeMesswerteDTOS) {
+    public DatentabellePdfZaehldaten getDatentabellePdfZaehldaten(final MessstelleOptionsDto options, final List<LadeMesswerteDto> ladeMesswerteDTOS) {
         // Bei Tageswert soll keine Uhrzeit angezeigt werden
         ladeMesswerteDTOS.stream()
                 .filter(ladeMesswerteDTO -> LadeZaehldatenService.TAGESWERT.equalsIgnoreCase(ladeMesswerteDTO.getType()))
@@ -1261,7 +1261,7 @@ public class FillPdfBeanService {
                     ladeMesswerteDTO.setStartUhrzeit(null);
                 });
 
-        final FahrzeugOptionsDTO fahrzeugOptions = options.getFahrzeuge();
+        final FahrzeugOptionsDto fahrzeugOptions = options.getFahrzeuge();
         final DatentabellePdfZaehldaten datentabellePdfZaehldaten = this.datentabellePdfZaehldatumMapper
                 .fahrzeugOptionsToDatentabellePdfZaehldaten(fahrzeugOptions);
 
@@ -1273,7 +1273,7 @@ public class FillPdfBeanService {
         return datentabellePdfZaehldaten;
     }
 
-    private int calcActiveTabsFahrzeugtypen(final OptionsDTO optionsDTO) {
+    private int calcActiveTabsFahrzeugtypen(final OptionsDto optionsDTO) {
         int activeTabsFahrzeugtypen = 0;
         if (optionsDTO.getPersonenkraftwagen()) {
             activeTabsFahrzeugtypen++;
@@ -1299,7 +1299,7 @@ public class FillPdfBeanService {
         return activeTabsFahrzeugtypen;
     }
 
-    private int calcActiveTabsFahrzeugtypen(final FahrzeugOptionsDTO optionsDTO) {
+    private int calcActiveTabsFahrzeugtypen(final FahrzeugOptionsDto optionsDTO) {
         int activeTabsFahrzeugtypen = 0;
         if (optionsDTO.isPersonenkraftwagen()) {
             activeTabsFahrzeugtypen++;
@@ -1328,7 +1328,7 @@ public class FillPdfBeanService {
         return activeTabsFahrzeugtypen;
     }
 
-    private int calcActiveTabsFahrzeugklassen(final OptionsDTO optionsDTO) {
+    private int calcActiveTabsFahrzeugklassen(final OptionsDto optionsDTO) {
         int activeTabsFahrzeugklasse = 0;
         if (optionsDTO.getKraftfahrzeugverkehr()) {
             activeTabsFahrzeugklasse++;
@@ -1342,7 +1342,7 @@ public class FillPdfBeanService {
         return activeTabsFahrzeugklasse;
     }
 
-    private int calcActiveTabsFahrzeugklassen(final FahrzeugOptionsDTO optionsDTO) {
+    private int calcActiveTabsFahrzeugklassen(final FahrzeugOptionsDto optionsDTO) {
         int activeTabsFahrzeugklasse = 0;
         if (optionsDTO.isKraftfahrzeugverkehr()) {
             activeTabsFahrzeugklasse++;
@@ -1356,7 +1356,7 @@ public class FillPdfBeanService {
         return activeTabsFahrzeugklasse;
     }
 
-    private int calcActiveTabsAnteile(final OptionsDTO optionsDTO) {
+    private int calcActiveTabsAnteile(final OptionsDto optionsDTO) {
         int activeTabsAnteile = 0;
         if (optionsDTO.getSchwerverkehrsanteilProzent()) {
             activeTabsAnteile++;
@@ -1367,7 +1367,7 @@ public class FillPdfBeanService {
         return activeTabsAnteile;
     }
 
-    private int calcActiveTabsAnteile(final FahrzeugOptionsDTO optionsDTO) {
+    private int calcActiveTabsAnteile(final FahrzeugOptionsDto optionsDTO) {
         int activeTabsAnteile = 0;
         if (optionsDTO.isSchwerverkehrsanteilProzent()) {
             activeTabsAnteile++;

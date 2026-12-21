@@ -3,10 +3,10 @@ package de.muenchen.dave.domain.mapper;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.ZaehlstelleTooltipDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleTooltipDTO;
+import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDto;
+import de.muenchen.dave.domain.dtos.ZaehlstelleTooltipDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleTooltipDto;
 import de.muenchen.dave.domain.elasticsearch.MessstelleRandomFactory;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.ZaehlstelleRandomFactory;
@@ -27,9 +27,9 @@ class SucheMapperTests {
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
         final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
         when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-Neuhausen");
-        final MessstelleTooltipDTO actual = mapper.messstelleToMessstelleTooltipDTO(messstelle, stadtbezirkService);
+        final MessstelleTooltipDto actual = mapper.messstelleToMessstelleTooltipDTO(messstelle, stadtbezirkService);
 
-        final MessstelleTooltipDTO expected = new MessstelleTooltipDTO();
+        final MessstelleTooltipDto expected = new MessstelleTooltipDto();
         expected.setMstId(messstelle.getMstId());
         expected.setStandort(messstelle.getStandort());
         expected.setStadtbezirknummer(messstelle.getStadtbezirkNummer());
@@ -49,8 +49,8 @@ class SucheMapperTests {
         final Messstelle messstelle = MessstelleRandomFactory.getMessstelle();
         final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
         when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-Neuhausen");
-        final MessstelleKarteDTO actual = mapper.messstelleToMessstelleKarteDTO(messstelle, stadtbezirkService);
-        final MessstelleKarteDTO expected = new MessstelleKarteDTO();
+        final MessstelleKarteDto actual = mapper.messstelleToMessstelleKarteDTO(messstelle, stadtbezirkService);
+        final MessstelleKarteDto expected = new MessstelleKarteDto();
         expected.setId(messstelle.getId());
         expected.setFachId(messstelle.getMstId());
         expected.setType("messstelle");
@@ -69,8 +69,8 @@ class SucheMapperTests {
     @Test
     void testZaehlstelleToZaehlstelleKarteDTO() {
         final Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
-        final ZaehlstelleKarteDTO actual = mapper.zaehlstelleToZaehlstelleKarteDTO(zaehlstelle);
-        final ZaehlstelleKarteDTO expected = new ZaehlstelleKarteDTO();
+        final ZaehlstelleKarteDto actual = mapper.zaehlstelleToZaehlstelleKarteDTO(zaehlstelle);
+        final ZaehlstelleKarteDto expected = new ZaehlstelleKarteDto();
         expected.setId(zaehlstelle.getId());
         expected.setFachId(zaehlstelle.getNummer());
         expected.setType("zaehlstelle");
@@ -93,10 +93,10 @@ class SucheMapperTests {
         final Integer anzahlZaehlungen = 12;
         final String datumLetzteZaehlung = "2024-02-16";
         final String kreuzungsname = "kreuzungsname";
-        final ZaehlstelleTooltipDTO actual = mapper.createZaehlstelleTooltip(stadtbezirknummer, nummer, anzahlZaehlungen,
+        final ZaehlstelleTooltipDto actual = mapper.createZaehlstelleTooltip(stadtbezirknummer, nummer, anzahlZaehlungen,
                 datumLetzteZaehlung, kreuzungsname);
 
-        final ZaehlstelleTooltipDTO expected = new ZaehlstelleTooltipDTO();
+        final ZaehlstelleTooltipDto expected = new ZaehlstelleTooltipDto();
         expected.setZaehlstellennnummer(nummer);
         expected.setStadtbezirknummer(stadtbezirknummer);
         expected.setAnzahlZaehlungen(anzahlZaehlungen);

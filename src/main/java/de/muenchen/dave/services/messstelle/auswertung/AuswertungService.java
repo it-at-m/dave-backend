@@ -1,15 +1,15 @@
 package de.muenchen.dave.services.messstelle.auswertung;
 
 import de.muenchen.dave.configuration.LogExecutionTime;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenSteplineDTO;
-import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDTO;
-import de.muenchen.dave.domain.dtos.messstelle.ReadMessfaehigkeitDTO;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenStepLineDto;
+import de.muenchen.dave.domain.dtos.messstelle.FahrzeugOptionsDto;
+import de.muenchen.dave.domain.dtos.messstelle.ReadMessfaehigkeitDto;
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.Auswertung;
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.AuswertungMessstelle;
 import de.muenchen.dave.domain.dtos.messstelle.auswertung.AuswertungMessstelleUndZeitraum;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.AuswertungMessstelleWithFileDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDTO;
-import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDTO;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.AuswertungMessstelleWithFileDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungDto;
+import de.muenchen.dave.domain.dtos.messstelle.auswertung.MessstelleAuswertungOptionsDto;
 import de.muenchen.dave.domain.enums.AuswertungsZeitraum;
 import de.muenchen.dave.domain.enums.Fahrzeugklasse;
 import de.muenchen.dave.domain.enums.TagesTyp;
@@ -54,7 +54,7 @@ public class AuswertungService {
 
     private final ValidierungService validierungService;
 
-    public List<MessstelleAuswertungDTO> getAllVisibleMessstellen() {
+    public List<MessstelleAuswertungDto> getAllVisibleMessstellen() {
         return messstelleService.getAllVisibleMessstellenForAuswertungOrderByMstIdAsc();
     }
 
@@ -69,9 +69,9 @@ public class AuswertungService {
      * @throws IOException
      */
     @LogExecutionTime
-    public AuswertungMessstelleWithFileDTO ladeAuswertungMessstellen(final MessstelleAuswertungOptionsDTO options) throws IOException {
+    public AuswertungMessstelleWithFileDto ladeAuswertungMessstellen(final MessstelleAuswertungOptionsDto options) throws IOException {
         log.debug("#ladeAuswertungMessstellen {}", options);
-        final var auswertungMessstellen = new AuswertungMessstelleWithFileDTO();
+        final var auswertungMessstellen = new AuswertungMessstelleWithFileDto();
         final var auswertungenMqByMstId = this.ladeAuswertungGroupedByMstId(options);
         final var zaehldatenMessstellen = this.createZaehldatenForGanglinie(options.getFahrzeuge(), auswertungenMqByMstId);
         auswertungMessstellen.setZaehldatenMessstellen(zaehldatenMessstellen);
@@ -89,8 +89,8 @@ public class AuswertungService {
      *            Gangliniendarstellung.
      * @return die aufbereiteten Daten für die Gangliniendarstellung.
      */
-    protected LadeZaehldatenSteplineDTO createZaehldatenForGanglinie(
-            final FahrzeugOptionsDTO fahrzeugOptions,
+    protected LadeZaehldatenStepLineDto createZaehldatenForGanglinie(
+            final FahrzeugOptionsDto fahrzeugOptions,
             final List<AuswertungMessstelle> auswertungenMessstellen) {
         final var auswertungenProMessstelle = ListUtils.emptyIfNull(auswertungenMessstellen);
         if (auswertungenProMessstelle.size() == 1) {
@@ -112,7 +112,7 @@ public class AuswertungService {
      *             Controller
      */
     protected byte[] createAuswertungMessstellenSpreadsheet(
-            final MessstelleAuswertungOptionsDTO options,
+            final MessstelleAuswertungOptionsDto options,
             final List<AuswertungMessstelle> auswertungenProMessstelle) throws IOException {
         if (CollectionUtils.isEmpty(options.getMessstelleAuswertungIds())) {
             throw new IllegalArgumentException("Es wurden keine Messstellen ausgewählt.");
@@ -127,7 +127,7 @@ public class AuswertungService {
      * @param options Definierte Optionen zum Laden der Daten
      * @return Liste an Auswertungen Pro Messstelle
      */
-    protected List<AuswertungMessstelle> ladeAuswertungGroupedByMstId(final MessstelleAuswertungOptionsDTO options) {
+    protected List<AuswertungMessstelle> ladeAuswertungGroupedByMstId(final MessstelleAuswertungOptionsDto options) {
 
         // Pro Jahr + Zeitintervall, z.B. Januar ein eintrag in der Liste
         final List<Zeitraum> zeitraeume = this.createZeitraeume(options.getZeitraum(), options.getJahre());
@@ -149,7 +149,7 @@ public class AuswertungService {
                             .getFahrzeugklasseAccordingChoosenFahrzeugoptions(options.getFahrzeuge(),
                                     messstelleService.getMessstelleByMstId(validateZeitraumAndTagesTypForMessstelle.getMstId()).getDetektierteVerkehrsart());
 
-                    List<ReadMessfaehigkeitDTO> relevantMessfaehigkeiten;
+                    List<ReadMessfaehigkeitDto> relevantMessfaehigkeiten;
                     TagesaggregatResponseDto tagesaggregatResponse = createEmptyTagesaggregatResponse(validateZeitraumAndTagesTypForMessstelle.getMqIds());
                     ValidierungService.ValidationResult validationResult = new ValidierungService.ValidationResult();
 
@@ -386,7 +386,7 @@ public class AuswertungService {
      * @return die Liste mit den Einzelzeiträumen bestehend aus dem Start- und Enddatum des
      *         Gültigkeitsbereichs der Messfähigkeit.
      */
-    protected List<List<LocalDate>> getZeitraeumeOfGivenMessfaehigkeiten(final List<ReadMessfaehigkeitDTO> messfaehigkeiten) {
+    protected List<List<LocalDate>> getZeitraeumeOfGivenMessfaehigkeiten(final List<ReadMessfaehigkeitDto> messfaehigkeiten) {
         return CollectionUtils.emptyIfNull(messfaehigkeiten)
                 .stream()
                 .map(messfaehigkeit -> List.of(LocalDate.parse(messfaehigkeit.getGueltigAb()), LocalDate.parse(messfaehigkeit.getGueltigBis())))
@@ -402,10 +402,10 @@ public class AuswertungService {
      * @return eine Kopie der Fahrzeugoptions mit Falsifizierten attributen entsprechend der
      *         Fahrzeugklasse.
      */
-    protected FahrzeugOptionsDTO getAdaptedFahrzeugOptionsAccordingFahrzeugklasseAndGivenFahrzeugOptions(
+    protected FahrzeugOptionsDto getAdaptedFahrzeugOptionsAccordingFahrzeugklasseAndGivenFahrzeugOptions(
             final Fahrzeugklasse fahrzeugklasse,
-            final FahrzeugOptionsDTO fahrzeugOptions) {
-        final FahrzeugOptionsDTO adaptedFahrzeugOptions = auswertungMapper.deepCopyOf(fahrzeugOptions);
+            final FahrzeugOptionsDto fahrzeugOptions) {
+        final FahrzeugOptionsDto adaptedFahrzeugOptions = auswertungMapper.deepCopyOf(fahrzeugOptions);
         if (Fahrzeugklasse.ACHT_PLUS_EINS.equals(fahrzeugklasse)) {
             return adaptedFahrzeugOptions;
         } else if (Fahrzeugklasse.ZWEI_PLUS_EINS.equals(fahrzeugklasse)) {
@@ -460,18 +460,18 @@ public class AuswertungService {
 
     /**
      * Setzt Attribute der Tagesaggregate in der gegebenen {@link TagesaggregatResponseDto} basierend
-     * auf den gewählten {@link FahrzeugOptionsDTO} auf null, wenn das Attribut in den Fahrzeugoptions
+     * auf den gewählten {@link FahrzeugOptionsDto} auf null, wenn das Attribut in den Fahrzeugoptions
      * den Wert false besitzt.
      *
      * @param tagesaggregatResponse Das {@link TagesaggregatResponseDto}, dessen Attribute null gesetzt
      *            werden sollen.
-     * @param fahrzeugOptions Die {@link FahrzeugOptionsDTO}, die die Kriterien für das Nullsetzen der
+     * @param fahrzeugOptions Die {@link FahrzeugOptionsDto}, die die Kriterien für das Nullsetzen der
      *            Attribute definiert.
      * @return Das modifizierte {@link TagesaggregatResponseDto} mit ggf. null gesetzten Attributen.
      */
     protected TagesaggregatResponseDto nullingAttributesOfTagesaggregateInTagesaggregatResponseAccordingChosenFahrzeugoptions(
             final TagesaggregatResponseDto tagesaggregatResponse,
-            final FahrzeugOptionsDTO fahrzeugOptions) {
+            final FahrzeugOptionsDto fahrzeugOptions) {
         final var nulledTagesaggregate = nullingAttributesOfTagesaggregatAccordingChosenFahrzeugoptions(
                 tagesaggregatResponse.getSumOverAllAggregatesOfAllMqId(),
                 fahrzeugOptions);
@@ -491,20 +491,20 @@ public class AuswertungService {
 
     /**
      * Setzt bestimmte Attribute des {@link TagesaggregatDto} auf null, basierend auf den gewählten
-     * {@link FahrzeugOptionsDTO}.
+     * {@link FahrzeugOptionsDto}.
      *
      * Diese Methode überprüft die verschiedenen Optionen in {@code fahrzeugOptions} und setzt die
      * entsprechenden Attribute im {@code tagesaggregat} auf null, wenn die jeweilige Option false ist.
      *
      * @param tagesaggregat Das {@link TagesaggregatDto}, dessen Attribute null gesetzt werden sollen.
-     * @param fahrzeugOptions Die {@link FahrzeugOptionsDTO}, die die Kriterien für das Nullsetzen der
+     * @param fahrzeugOptions Die {@link FahrzeugOptionsDto}, die die Kriterien für das Nullsetzen der
      *            Attribute definiert.
      * @return Das modifizierte {@link TagesaggregatDto} mit null gesetzten Attributen, die nicht den
      *         gewählten Fahrzeugoptionen entsprechen.
      */
     protected TagesaggregatDto nullingAttributesOfTagesaggregatAccordingChosenFahrzeugoptions(
             final TagesaggregatDto tagesaggregat,
-            final FahrzeugOptionsDTO fahrzeugOptions) {
+            final FahrzeugOptionsDto fahrzeugOptions) {
         if (!fahrzeugOptions.isKraftfahrzeugverkehr()) {
             tagesaggregat.setSummeKraftfahrzeugverkehr(null);
         }

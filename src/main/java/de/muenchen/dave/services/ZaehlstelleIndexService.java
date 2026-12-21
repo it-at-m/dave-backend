@@ -1,16 +1,16 @@
 package de.muenchen.dave.services;
 
 import de.muenchen.dave.configuration.CachingConfiguration;
-import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDTO;
-import de.muenchen.dave.domain.dtos.OpenZaehlungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.UpdateStatusDTO;
-import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
+import de.muenchen.dave.domain.dtos.LeseZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.NextZaehlstellennummerDto;
+import de.muenchen.dave.domain.dtos.OpenZaehlungDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.UpdateStatusDto;
+import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.Participant;
@@ -81,9 +81,9 @@ public class ZaehlstelleIndexService {
         this.sanitizationService = sanitizationService;
     }
 
-    public BackendIdDTO speichereZaehlstelle(final BearbeiteZaehlstelleDTO zaehlstelle)
+    public BackendIdDto speichereZaehlstelle(final BearbeiteZaehlstelleDto zaehlstelle)
             throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException {
-        final var backendIdDto = new BackendIdDTO();
+        final var backendIdDto = new BackendIdDto();
         sanitizationService.sanitizeBearbeiteZaehlstelleDto(zaehlstelle);
         if (StringUtils.isEmpty(zaehlstelle.getId())) {
             final var alreadySavedZaehlstelle = zaehlstelleIndex.findByNummer(zaehlstelle.getNummer());
@@ -124,7 +124,7 @@ public class ZaehlstelleIndexService {
      * @return ID der
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
-    public String erstelleZaehlstelle(final BearbeiteZaehlstelleDTO zdto) throws BrokenInfrastructureException {
+    public String erstelleZaehlstelle(final BearbeiteZaehlstelleDto zdto) throws BrokenInfrastructureException {
 
         final Zaehlstelle zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
         zaehlstelle.setId(UUID.randomUUID().toString());
@@ -145,7 +145,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Wenn die Daten nicht geladen werden konnten
      */
-    public String erneuereZaehlstelle(final BearbeiteZaehlstelleDTO zdto, final String zaehlstelleId)
+    public String erneuereZaehlstelle(final BearbeiteZaehlstelleDto zdto, final String zaehlstelleId)
             throws BrokenInfrastructureException, DataNotFoundException {
         final Optional<Zaehlstelle> zsto = this.zaehlstelleIndex.findById(zaehlstelleId);
         if (zsto.isPresent()) {
@@ -173,7 +173,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Bei Ladefehlern
      */
-    public Zaehlung erstelleZaehlung(final BearbeiteZaehlungDTO zdto, final String zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
+    public Zaehlung erstelleZaehlung(final BearbeiteZaehlungDto zdto, final String zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
         final Zaehlung zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
         // Set Zaehlung ID
         if (StringUtils.isEmpty(zaehlung.getId())) {
@@ -212,7 +212,7 @@ public class ZaehlstelleIndexService {
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      * @throws DataNotFoundException Bei Ladefehlern
      */
-    public Zaehlung erneuereZaehlung(final BearbeiteZaehlungDTO zdto, final String zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
+    public Zaehlung erneuereZaehlung(final BearbeiteZaehlungDto zdto, final String zaehlstelleId) throws BrokenInfrastructureException, DataNotFoundException {
         final Zaehlung zaehlung = this.zaehlungMapper.bearbeiteDto2bean(zdto);
         // Set Zaehlung ID
         if (StringUtils.isEmpty(zaehlung.getId())) {
@@ -420,9 +420,9 @@ public class ZaehlstelleIndexService {
     }
 
     @Cacheable(value = CachingConfiguration.READ_ZAEHLSTELLE_DTO, key = "{#p0, #p1}")
-    public LeseZaehlstelleDTO readZaehlstelleDTO(final String zaehlstelleId, final boolean isFachadmin) throws DataNotFoundException {
+    public LeseZaehlstelleDto readZaehlstelleDTO(final String zaehlstelleId, final boolean isFachadmin) throws DataNotFoundException {
         log.debug("Zugriff auf #readZaehlstelleDTO");
-        final LeseZaehlstelleDTO leseZaehlstelleDTO = this.zaehlstelleMapper.bean2LeseZaehlstelleDto(this.getZaehlstelle(zaehlstelleId));
+        final LeseZaehlstelleDto leseZaehlstelleDTO = this.zaehlstelleMapper.bean2LeseZaehlstelleDto(this.getZaehlstelle(zaehlstelleId));
         // Alle Zaehlung mit einem Status != ACTIVE werden ausgefilter (wenn kein Fachadmin angemeldet ist)
         leseZaehlstelleDTO.setZaehlungen(
                 leseZaehlstelleDTO.getZaehlungen().stream()
@@ -447,7 +447,7 @@ public class ZaehlstelleIndexService {
         return leseZaehlstelleDTO;
     }
 
-    public BearbeiteZaehlstelleDTO readEditZaehlstelleDTO(final String zaehlstelleId) throws DataNotFoundException {
+    public BearbeiteZaehlstelleDto readEditZaehlstelleDTO(final String zaehlstelleId) throws DataNotFoundException {
         return this.zaehlstelleMapper.bean2bearbeiteDto(this.getZaehlstelle(zaehlstelleId));
     }
 
@@ -460,9 +460,9 @@ public class ZaehlstelleIndexService {
      * @param stadtbezirksnummer Nummer des Stadtbezirks der Zaehlstelle
      * @return naechste Zaehlstellennummer
      */
-    public NextZaehlstellennummerDTO getNextZaehlstellennummer(final String partOfzaehlstelleId, final Integer stadtbezirksnummer) {
+    public NextZaehlstellennummerDto getNextZaehlstellennummer(final String partOfzaehlstelleId, final Integer stadtbezirksnummer) {
         final List<Zaehlstelle> zaehlstellen = this.zaehlstelleIndex.findAllByNummerStartsWithAndStadtbezirkNummer(partOfzaehlstelleId, stadtbezirksnummer);
-        final NextZaehlstellennummerDTO dto = new NextZaehlstellennummerDTO();
+        final NextZaehlstellennummerDto dto = new NextZaehlstellennummerDto();
         if (CollectionUtils.isNotEmpty(zaehlstellen)) {
             final AtomicInteger lastZaehlstellennummer = new AtomicInteger(0);
             zaehlstellen.forEach(zaehlstelle -> {
@@ -488,10 +488,10 @@ public class ZaehlstelleIndexService {
      * @return Liste mit allen für Extern relevanten Zählungen
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
-    public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String diensleisterkennung, final boolean isFachadmin)
+    public List<ExternalZaehlungDto> getZaehlungenForExternal(final String diensleisterkennung, final boolean isFachadmin)
             throws BrokenInfrastructureException {
         log.debug(String.format("getZaehlungenForExternal(|%s|, |%s|)", diensleisterkennung, isFachadmin));
-        final List<ExternalZaehlungDTO> zaehlungen = new ArrayList<>();
+        final List<ExternalZaehlungDto> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
             final String[] status = {
@@ -556,8 +556,8 @@ public class ZaehlstelleIndexService {
      * @return Liste mit allen relevanten Zählungen
      * @throws BrokenInfrastructureException Bei Fehler in Verbindung mit ElasticSearch
      */
-    public List<OpenZaehlungDTO> getOpenZaehlungen() throws BrokenInfrastructureException {
-        final List<OpenZaehlungDTO> zaehlungen = new ArrayList<>();
+    public List<OpenZaehlungDto> getOpenZaehlungen() throws BrokenInfrastructureException {
+        final List<OpenZaehlungDto> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
             final String[] status = {
@@ -591,7 +591,7 @@ public class ZaehlstelleIndexService {
             allByStatus.forEach(zaehlstelle -> {
                 zaehlstelle.getZaehlungen().forEach(zaehlung -> {
                     if (statusAsList.contains(zaehlung.getStatus())) {
-                        final OpenZaehlungDTO openZaehlungDTO = this.zaehlungMapper.bean2OpenZaehlungDto(zaehlung);
+                        final OpenZaehlungDto openZaehlungDTO = this.zaehlungMapper.bean2OpenZaehlungDto(zaehlung);
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             openZaehlungDTO.setZaehlstellenNummer(zaehlstelle.getNummer());
                         }
@@ -649,17 +649,17 @@ public class ZaehlstelleIndexService {
     private void updateStatusOfZaehlung(final Zaehlung zaehlung, final Status newStatus, final Zaehlstelle zaehlstelle) throws BrokenInfrastructureException {
         zaehlung.setStatus(newStatus.name());
         this.erneuereZaehlung(zaehlung, zaehlstelle.getId());
-        final UpdateStatusDTO updateStatusDTO = new UpdateStatusDTO();
+        final UpdateStatusDto updateStatusDTO = new UpdateStatusDto();
         updateStatusDTO.setStatus(zaehlung.getStatus());
         this.messageService.saveUpdateMessageForZaehlungStatus(zaehlung.getId(), updateStatusDTO);
     }
 
-    public List<LadeZaehlstelleWithUnreadMessageDTO> readZaehlstellenWithUnreadMessages() {
-        final List<LadeZaehlstelleWithUnreadMessageDTO> zaehlstellen = readZaehlstellenWithUnreadMessages(Participant.MOBILITAETSREFERAT.getParticipantId());
+    public List<LadeZaehlstelleWithUnreadMessageDto> readZaehlstellenWithUnreadMessages() {
+        final List<LadeZaehlstelleWithUnreadMessageDto> zaehlstellen = readZaehlstellenWithUnreadMessages(Participant.MOBILITAETSREFERAT.getParticipantId());
         zaehlstellen.forEach(zaehlstelle -> {
             final var filteredZaehlungen = zaehlstelle.getZaehlungen()
                     .stream()
-                    .filter(LadeZaehlungWithUnreadMessageDTO::getUnreadMessagesMobilitaetsreferat)
+                    .filter(LadeZaehlungWithUnreadMessageDto::getUnreadMessagesMobilitaetsreferat)
                     .collect(Collectors.toList());
             zaehlstelle.setZaehlungen(filteredZaehlungen);
         });
@@ -674,7 +674,7 @@ public class ZaehlstelleIndexService {
      * @return LadeZaehlstelleWithUnreadMessageDTOs bei denen für einen bestimmten Participant
      *         ungelesene Nachrichten vorliegen
      */
-    public List<LadeZaehlstelleWithUnreadMessageDTO> readZaehlstellenWithUnreadMessages(final int participantId) {
+    public List<LadeZaehlstelleWithUnreadMessageDto> readZaehlstellenWithUnreadMessages(final int participantId) {
         final List<Zaehlstelle> zaehlstellen;
         if (Participant.DIENSTLEISTER.getParticipantId() == participantId) {
             zaehlstellen = this.zaehlstelleIndex.findAllByZaehlungenUnreadMessagesDienstleisterTrue();

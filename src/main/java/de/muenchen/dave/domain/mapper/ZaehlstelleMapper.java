@@ -1,14 +1,14 @@
 package de.muenchen.dave.domain.mapper;
 
-import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.LeseZaehlungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.external.ExternalZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleVisumDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
+import de.muenchen.dave.domain.dtos.LeseZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.LeseZaehlungDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.external.ExternalZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleVisumDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlstelleWithUnreadMessageDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlungWithUnreadMessageDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.services.StadtbezirkService;
@@ -29,15 +29,15 @@ import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ZaehlstelleMapper {
 
-    BearbeiteZaehlstelleDTO bean2bearbeiteDto(Zaehlstelle bean);
+    BearbeiteZaehlstelleDto bean2bearbeiteDto(Zaehlstelle bean);
 
     @Mapping(target = "zaehlungen", ignore = true)
-    LadeZaehlstelleVisumDTO bean2ladeVisumDto(Zaehlstelle bean);
+    LadeZaehlstelleVisumDto bean2ladeVisumDto(Zaehlstelle bean);
 
-    Zaehlstelle bearbeiteDto2bean(BearbeiteZaehlstelleDTO dto, @Context StadtbezirkService stadtbezirkService);
+    Zaehlstelle bearbeiteDto2bean(BearbeiteZaehlstelleDto dto, @Context StadtbezirkService stadtbezirkService);
 
     @AfterMapping
-    default void toZaehlstelle(@MappingTarget Zaehlstelle bean, BearbeiteZaehlstelleDTO dto, @Context StadtbezirkService stadtbezirkService) {
+    default void toZaehlstelle(@MappingTarget Zaehlstelle bean, BearbeiteZaehlstelleDto dto, @Context StadtbezirkService stadtbezirkService) {
         bean.setPunkt(new GeoPoint(dto.getLat(), dto.getLng()));
 
         if (dto.getPunkt() != null && dto.getPunkt().getLat() > 0 && dto.getPunkt().getLon() > 0) {
@@ -59,29 +59,29 @@ public interface ZaehlstelleMapper {
         }
     }
 
-    SucheZaehlstelleSuggestDTO bean2SucheZaehlstelleSuggestDto(Zaehlstelle bean);
+    SucheZaehlstelleSuggestDto bean2SucheZaehlstelleSuggestDto(Zaehlstelle bean);
 
     @AfterMapping
-    default void toSucheZaehlstelleSuggestDto(@MappingTarget SucheZaehlstelleSuggestDTO dto, Zaehlstelle bean) {
+    default void toSucheZaehlstelleSuggestDto(@MappingTarget SucheZaehlstelleSuggestDto dto, Zaehlstelle bean) {
         dto.setText(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk());
     }
 
-    LeseZaehlstelleDTO bean2LeseZaehlstelleDto(Zaehlstelle bean);
+    LeseZaehlstelleDto bean2LeseZaehlstelleDto(Zaehlstelle bean);
 
-    LadeZaehlstelleWithUnreadMessageDTO bean2LadeZaehlstelleWithUnreadMessageDTO(Zaehlstelle bean);
+    LadeZaehlstelleWithUnreadMessageDto bean2LadeZaehlstelleWithUnreadMessageDTO(Zaehlstelle bean);
 
     @AfterMapping
-    default void toLeseZaehlstelleDto(@MappingTarget LeseZaehlstelleDTO dto, Zaehlstelle bean) {
+    default void toLeseZaehlstelleDto(@MappingTarget LeseZaehlstelleDto dto, Zaehlstelle bean) {
         dto.setLat(bean.getPunkt().getLat());
         dto.setLng(bean.getPunkt().getLon());
     }
 
-    ExternalZaehlstelleDTO bean2ExternalDto(Zaehlstelle bean);
+    ExternalZaehlstelleDto bean2ExternalDto(Zaehlstelle bean);
 
-    LadeAuswertungZaehlstelleKoordinateDTO bean2LadeAuswertungZaehlstelleKoordinateDto(Zaehlstelle bean);
+    LadeAuswertungZaehlstelleKoordinateDto bean2LadeAuswertungZaehlstelleKoordinateDto(Zaehlstelle bean);
 
     @AfterMapping
-    default void toLadeAuswertungZaehlstelleKoordinateDto(@MappingTarget LadeAuswertungZaehlstelleKoordinateDTO dto, Zaehlstelle bean) {
+    default void toLadeAuswertungZaehlstelleKoordinateDto(@MappingTarget LadeAuswertungZaehlstelleKoordinateDto dto, Zaehlstelle bean) {
         dto.setLat(bean.getPunkt().getLat());
         dto.setLng(bean.getPunkt().getLon());
         final Zaehlung newestZaehlung = bean.getZaehlungen().stream()
@@ -90,12 +90,12 @@ public interface ZaehlstelleMapper {
         dto.setLetzteZaehlung(newestZaehlung != null ? newestZaehlung.getDatum() : null);
     }
 
-    LeseZaehlungDTO bean2LeseDto(Zaehlung bean);
+    LeseZaehlungDto bean2LeseDto(Zaehlung bean);
 
-    LadeZaehlungWithUnreadMessageDTO bean2LadeZaehlungWithUnreadMessageDTO(Zaehlung bean);
+    LadeZaehlungWithUnreadMessageDto bean2LadeZaehlungWithUnreadMessageDTO(Zaehlung bean);
 
     @AfterMapping
-    default void toLeseZaehlungDTO(@MappingTarget LeseZaehlungDTO dto, Zaehlung bean) {
+    default void toLeseZaehlungDTO(@MappingTarget LeseZaehlungDto dto, Zaehlung bean) {
         dto.setLat(bean.getPunkt().getLat());
         dto.setLng(bean.getPunkt().getLon());
     }

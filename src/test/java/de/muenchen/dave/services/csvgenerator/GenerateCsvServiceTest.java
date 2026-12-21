@@ -5,10 +5,10 @@ import static org.hamcrest.Matchers.is;
 
 import de.muenchen.dave.domain.csv.CsvMetaObject;
 import de.muenchen.dave.domain.csv.DatentabelleCsvZaehldatum;
-import de.muenchen.dave.domain.dtos.OptionsDTO;
-import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDTO;
+import de.muenchen.dave.domain.dtos.OptionsDto;
+import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDto;
 import de.muenchen.dave.domain.elasticsearch.*;
 import de.muenchen.dave.domain.enums.*;
 import de.muenchen.dave.services.GenerateCsvService;
@@ -66,8 +66,8 @@ class GenerateCsvServiceTest {
         return table;
     }
 
-    private static OptionsDTO getOptionsDTO() {
-        OptionsDTO optionsDTO = new OptionsDTO();
+    private static OptionsDto getOptionsDTO() {
+        OptionsDto optionsDTO = new OptionsDto();
         optionsDTO.setZaehldauer(Zaehldauer.DAUER_2_X_4_STUNDEN);
         optionsDTO.setIntervall(ZaehldatenIntervall.STUNDE_VIERTEL);
         optionsDTO.setZeitblock(Zeitblock.ZB_00_06);
@@ -128,7 +128,7 @@ class GenerateCsvServiceTest {
         CsvMetaObject metaObject = new CsvMetaObject();
         metaObject.setZaehlstelle(zaehlstelle);
         metaObject.setZaehlung(zaehlung);
-        OptionsDTO options = GenerateCsvServiceTest.getOptionsDTO();
+        OptionsDto options = GenerateCsvServiceTest.getOptionsDTO();
 
         // Zählart N; Alle Verkehrsbeziehungen
         String expected = "133301;N;04.11.2020;Von: Alle - Nach: Alle;;;;;;;;;;;;";
@@ -164,7 +164,7 @@ class GenerateCsvServiceTest {
         vb2.setNach(3);
         vb2.setStrassenseite(Himmelsrichtung.O);
         zaehlung.setVerkehrsbeziehungen(List.of(vb1, vb2));
-        final OptionsVerkehrsbeziehungDTO ovb1 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb1 = new OptionsVerkehrsbeziehungDto();
         ovb1.setVon(1);
         ovb1.setNach(3);
         ovb1.setStrassenseite(Himmelsrichtung.W);
@@ -173,7 +173,7 @@ class GenerateCsvServiceTest {
         assertThat(csvService.getMetaData(metaObject, header, options), is(expected));
 
         // Zählart QjS; Alle Verkehrsbeziehungen
-        final OptionsVerkehrsbeziehungDTO ovb2 = new OptionsVerkehrsbeziehungDTO();
+        final OptionsVerkehrsbeziehungDto ovb2 = new OptionsVerkehrsbeziehungDto();
         ovb2.setVon(1);
         ovb2.setNach(3);
         ovb2.setStrassenseite(Himmelsrichtung.O);
@@ -192,7 +192,7 @@ class GenerateCsvServiceTest {
         lv2.setStrassenseite(Himmelsrichtung.O);
         lv2.setRichtung(Bewegungsrichtung.EIN);
         zaehlung.setLaengsverkehr(List.of(lv1, lv2));
-        final OptionsLaengsverkehrDTO olv1 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv1 = new OptionsLaengsverkehrDto();
         olv1.setKnotenarm(1);
         olv1.setStrassenseite(Himmelsrichtung.W);
         olv1.setRichtung(Bewegungsrichtung.EIN);
@@ -201,7 +201,7 @@ class GenerateCsvServiceTest {
         assertThat(csvService.getMetaData(metaObject, header, options), is(expected));
 
         // Zählart FjS; Alle Verkehrsbeziehungen
-        final OptionsLaengsverkehrDTO olv2 = new OptionsLaengsverkehrDTO();
+        final OptionsLaengsverkehrDto olv2 = new OptionsLaengsverkehrDto();
         olv2.setKnotenarm(1);
         olv2.setStrassenseite(Himmelsrichtung.O);
         olv2.setRichtung(Bewegungsrichtung.EIN);
@@ -218,7 +218,7 @@ class GenerateCsvServiceTest {
         qv2.setKnotenarm(4);
         qv2.setRichtung(Himmelsrichtung.S);
         zaehlung.setQuerungsverkehr(List.of(qv1, qv2));
-        final OptionsQuerungsverkehrDTO oqv1 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv1 = new OptionsQuerungsverkehrDto();
         oqv1.setKnotenarm(4);
         oqv1.setRichtung(Himmelsrichtung.N);
         options.setChosenQuerungsverkehre(List.of(oqv1));
@@ -226,7 +226,7 @@ class GenerateCsvServiceTest {
         assertThat(csvService.getMetaData(metaObject, header, options), is(expected));
 
         // Zählart Qu; Alle Verkehrsbeziehungen
-        final OptionsQuerungsverkehrDTO oqv2 = new OptionsQuerungsverkehrDTO();
+        final OptionsQuerungsverkehrDto oqv2 = new OptionsQuerungsverkehrDto();
         oqv2.setKnotenarm(4);
         oqv2.setRichtung(Himmelsrichtung.S);
         options.setChosenQuerungsverkehre(List.of(oqv1, oqv2));

@@ -8,16 +8,16 @@ import co.elastic.clients.elasticsearch.core.search.FieldSuggester;
 import co.elastic.clients.elasticsearch.core.search.Suggester;
 import com.google.common.collect.Lists;
 import de.muenchen.dave.configuration.CachingConfiguration;
-import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
-import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
+import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDto;
+import de.muenchen.dave.domain.dtos.ZaehlartenKarteDto;
+import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDto;
+import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDto;
+import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDto;
+import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDto;
+import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDto;
+import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDto;
 import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
@@ -97,15 +97,15 @@ public class SucheService {
      * @param zaehlungen zu verarbeitende Zählungen
      * @return Zählarten, gruppiert nach Koordinaten
      */
-    public static Set<ZaehlartenKarteDTO> mapZaehlungenToZaehlartenKarte(final List<Zaehlung> zaehlungen) {
-        final Set<ZaehlartenKarteDTO> zaehlartenKarteSet = new HashSet<>();
+    public static Set<ZaehlartenKarteDto> mapZaehlungenToZaehlartenKarte(final List<Zaehlung> zaehlungen) {
+        final Set<ZaehlartenKarteDto> zaehlartenKarteSet = new HashSet<>();
         CollectionUtils.emptyIfNull(zaehlungen).forEach(zaehlung -> {
             log.debug("Zaehlung: {}", zaehlung.toString());
-            final var zaehlartenKarte = new ZaehlartenKarteDTO();
+            final var zaehlartenKarte = new ZaehlartenKarteDto();
             zaehlartenKarte.setLatitude(zaehlung.getPunkt().getLat());
             zaehlartenKarte.setLongitude(zaehlung.getPunkt().getLon());
-            final Optional<ZaehlartenKarteDTO> optZaehlartenKarte = zaehlartenKarteSet.stream()
-                    .filter(zaehlartenKarteDTO -> zaehlartenKarteDTO.equals(zaehlartenKarte))
+            final Optional<ZaehlartenKarteDto> optZaehlartenKarte = zaehlartenKarteSet.stream()
+                    .filter(zaehlartenKarteDto -> zaehlartenKarteDto.equals(zaehlartenKarte))
                     .findFirst();
             final var kuerzelZaehlart = Zaehlart.getKuerzelForZaehlartOrNullIfZaehlartNotExisting(zaehlung.getZaehlart());
             if (!Objects.isNull(kuerzelZaehlart)) {
@@ -131,9 +131,9 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen
      * @return sichtbare Suchvorschläge
      */
-    public SucheComplexSuggestsDTO getComplexSuggestSichtbarDatenportal(
+    public SucheComplexSuggestsDto getComplexSuggestSichtbarDatenportal(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+            final SearchAndFilterOptionsDto searchAndFilterOptions) {
         final var sucheComplexSuggests = this.getComplexSuggest(query, searchAndFilterOptions, false);
         final var zaehlstellenSuggests = ListUtils.emptyIfNull(sucheComplexSuggests.getZaehlstellenSuggests())
                 .stream()
@@ -167,20 +167,20 @@ public class SucheService {
      *            false
      * @return DTO mit alle Suchvorschlaegen
      */
-    public SucheComplexSuggestsDTO getComplexSuggest(
+    public SucheComplexSuggestsDto getComplexSuggest(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDto searchAndFilterOptions,
             final boolean isForAdminportal) {
         final String q = this.createQueryString(query);
         log.debug("query '{}'", q);
 
-        final SucheComplexSuggestsDTO dto = new SucheComplexSuggestsDTO();
+        final SucheComplexSuggestsDto dto = new SucheComplexSuggestsDto();
 
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
             // Zählstellen
             final Page<Zaehlstelle> zaehlstellen = this.zaehlstelleIndex.suggestSearch(q, PageRequest.of(0, 3));
 
-            final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
+            final List<SucheZaehlstelleSuggestDto> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen.toList(), isForAdminportal)
                     .stream()
                     .map(this.zaehlstelleMapper::bean2SucheZaehlstelleSuggestDto)
@@ -190,7 +190,7 @@ public class SucheService {
 
             // Zählungen
             final List<Zaehlung> zaehlungen = this.findZaehlung(zaehlstellen, query);
-            final List<SucheZaehlungSuggestDTO> sucheZaehlungSuggestDtos = zaehlungen.stream()
+            final List<SucheZaehlungSuggestDto> sucheZaehlungSuggestDtos = zaehlungen.stream()
                     .map(this.zaehlungMapper::bean2SucheZaehlungSuggestDto)
                     .collect(Collectors.toList());
 
@@ -236,11 +236,11 @@ public class SucheService {
                     "@securityContextInformationExtractorService.isFachadmin(), " +
                     "@securityContextInformationExtractorService.isAnwender()}"
     )
-    public Set<ErhebungsstelleKarteDTO> sucheErhebungsstellenForKarteDatenportal(
+    public Set<ErhebungsstelleKarteDto> sucheErhebungsstellenForKarteDatenportal(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+            final SearchAndFilterOptionsDto searchAndFilterOptions) {
         log.debug("Zugriff auf den Service #sucheErhebungsstelleSichtbarDatenportal");
-        final Set<ErhebungsstelleKarteDTO> searchResult = sucheErhebungsstellenForKarte(query, searchAndFilterOptions, false);
+        final Set<ErhebungsstelleKarteDto> searchResult = sucheErhebungsstellenForKarte(query, searchAndFilterOptions, false);
         final boolean isRoleAdmin = securityContextInformationExtractorService.isFachadmin();
         if (isRoleAdmin) {
             return searchResult;
@@ -274,18 +274,18 @@ public class SucheService {
                     "@securityContextInformationExtractorService.isFachadmin(), " +
                     "@securityContextInformationExtractorService.isAnwender()}"
     )
-    public Set<ErhebungsstelleKarteDTO> sucheErhebungsstellenForKarte(
+    public Set<ErhebungsstelleKarteDto> sucheErhebungsstellenForKarte(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDto searchAndFilterOptions,
             final boolean isForAdminportal) {
         log.debug("Zugriff auf den Service #sucheErhebungsstelle");
-        final Set<ErhebungsstelleKarteDTO> searchResult = new HashSet<>();
+        final Set<ErhebungsstelleKarteDto> searchResult = new HashSet<>();
         if (searchAndFilterOptions.isSearchInMessstellen()) {
-            final Set<MessstelleKarteDTO> messstellen = sucheMessstellenForKarte(query, searchAndFilterOptions);
+            final Set<MessstelleKarteDto> messstellen = sucheMessstellenForKarte(query, searchAndFilterOptions);
             searchResult.addAll(messstellen);
         }
         if (searchAndFilterOptions.isSearchInZaehlstellen()) {
-            final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, isForAdminportal);
+            final Set<ZaehlstelleKarteDto> zaehlstellen = sucheZaehlstellenForKarte(query, isForAdminportal);
             searchResult.addAll(zaehlstellen);
         }
         return searchResult;
@@ -300,7 +300,7 @@ public class SucheService {
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
      * @return Karten-DTOs der passenden Zählstellen
      */
-    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final boolean isForAdminportal) {
+    private Set<ZaehlstelleKarteDto> sucheZaehlstellenForKarte(final String query, final boolean isForAdminportal) {
         final List<Zaehlstelle> zaehlstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
@@ -334,9 +334,9 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return passende Messstellenvorschläge
      */
-    private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+    private List<SucheMessstelleSuggestDto> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDto searchAndFilterOptions) {
         final Page<Messstelle> messstellen = this.messstelleIndex.suggestSearch(query, PageRequest.of(0, 3));
-        final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
+        final List<SucheMessstelleSuggestDto> sucheMessstelleSuggestDTOS = messstellen.stream()
                 .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
                         .contains(messstelle.getDetektierteVerkehrsart()))
                 .map(this.messstelleMapper::bean2SucheMessstelleSuggestDto)
@@ -352,7 +352,7 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return Karten-DTOs der passenden Messstellen
      */
-    private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
+    private Set<MessstelleKarteDto> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsDto searchAndFilterOptions) {
         final List<Messstelle> messstellen;
         final PageRequest pageable = PageRequest.of(0, 10000);
         if (StringUtils.isEmpty(query)) {
@@ -451,8 +451,8 @@ public class SucheService {
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
      * @return Karten-DTOs der erlaubten Zählstellen
      */
-    private Set<ZaehlstelleKarteDTO> filterZaehlstellenKarte(final List<Zaehlstelle> zaehlstellen, final boolean isForAdminportal) {
-        final Set<ZaehlstelleKarteDTO> zaehlstelleKarteDTOSet = new HashSet<>();
+    private Set<ZaehlstelleKarteDto> filterZaehlstellenKarte(final List<Zaehlstelle> zaehlstellen, final boolean isForAdminportal) {
+        final Set<ZaehlstelleKarteDto> zaehlstelleKarteDTOSet = new HashSet<>();
 
         for (final Zaehlstelle zaehlstelle : this.filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)) {
             final boolean isRoleAdmin = securityContextInformationExtractorService.isFachadmin();
@@ -471,7 +471,7 @@ public class SucheService {
             final String nummer = zaehlstelle.getNummer();
             final Integer anzahlZaehlungen = CollectionUtils.emptyIfNull(zaehlstelle.getZaehlungen()).size();
 
-            final ZaehlstelleKarteDTO zaehlstelleKarteDTO = sucheMapper.zaehlstelleToZaehlstelleKarteDTO(zaehlstelle);
+            final ZaehlstelleKarteDto zaehlstelleKarteDTO = sucheMapper.zaehlstelleToZaehlstelleKarteDTO(zaehlstelle);
             zaehlstelleKarteDTO.setLetzteZaehlungId(letzteZaehlungId);
 
             zaehlstelleKarteDTO.setTooltip(
@@ -501,7 +501,7 @@ public class SucheService {
      * @return Liste an Vorschlaegen
      */
     @SneakyThrows
-    private List<SucheWordSuggestDTO> getSuggestions(final String q) {
+    private List<SucheWordSuggestDto> getSuggestions(final String q) {
         final String[] splittedWords = q.split(StringUtils.SPACE);
         final String query = splittedWords[splittedWords.length - 1];
         final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
@@ -564,7 +564,7 @@ public class SucheService {
                     return true;
                 })
                 .map(suggestedText -> prefix + suggestedText)
-                .map(SucheWordSuggestDTO::new)
+                .map(SucheWordSuggestDto::new)
                 .toList();
     }
 

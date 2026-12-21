@@ -9,11 +9,11 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 
 import com.google.common.base.Splitter;
-import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDTORandomFactory;
-import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
+import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDtoRandomFactory;
+import de.muenchen.dave.domain.dtos.LeseZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlstelleDto;
+import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
 import de.muenchen.dave.domain.elasticsearch.ZaehlstelleRandomFactory;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
@@ -36,7 +36,7 @@ public class ZaehlstelleMapperTests {
 
     @Test
     public void testBearbeiteDto2bean() {
-        BearbeiteZaehlstelleDTO dto = BearbeiteZaehlstelleDTORandomFactory.getOne();
+        BearbeiteZaehlstelleDto dto = BearbeiteZaehlstelleDtoRandomFactory.getOne();
         final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
         Mockito.when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
         Zaehlstelle bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkService);
@@ -66,7 +66,7 @@ public class ZaehlstelleMapperTests {
     public void testBean2BearbeiteDto() {
         Zaehlstelle bean = ZaehlstelleRandomFactory.getOne();
 
-        final BearbeiteZaehlstelleDTO dto = this.mapper.bean2bearbeiteDto(bean);
+        final BearbeiteZaehlstelleDto dto = this.mapper.bean2bearbeiteDto(bean);
 
         assertThat(dto, hasProperty("nummer", equalTo(bean.getNummer())));
         assertThat(dto, hasProperty("stadtbezirkNummer", equalTo(bean.getStadtbezirkNummer())));
@@ -81,7 +81,7 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testToSucheCounterSuggestDto() {
         Zaehlstelle bean = ZaehlstelleRandomFactory.getOne();
-        SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
+        SucheZaehlstelleSuggestDto dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
 
         assertThat(dto, hasProperty("id", equalTo(bean.getId())));
         assertThat(dto, hasProperty("text", equalTo(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk())));
@@ -90,7 +90,7 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testBean2LeseZaehlstelleDto() {
         Zaehlstelle bean = ZaehlstelleRandomFactory.getOne();
-        LeseZaehlstelleDTO dto = this.mapper.bean2LeseZaehlstelleDto(bean);
+        LeseZaehlstelleDto dto = this.mapper.bean2LeseZaehlstelleDto(bean);
 
         // Check Zählstelle
         assertThat(dto.getId(), is(equalTo(bean.getId())));
@@ -115,8 +115,8 @@ public class ZaehlstelleMapperTests {
         zaehlung.setDatum(LocalDate.of(2019, 1, 1));
         zaehlstelle.getZaehlungen().add(zaehlung);
 
-        final LadeAuswertungZaehlstelleKoordinateDTO result = mapper.bean2LadeAuswertungZaehlstelleKoordinateDto(zaehlstelle);
-        final LadeAuswertungZaehlstelleKoordinateDTO expected = new LadeAuswertungZaehlstelleKoordinateDTO();
+        final LadeAuswertungZaehlstelleKoordinateDto result = mapper.bean2LadeAuswertungZaehlstelleKoordinateDto(zaehlstelle);
+        final LadeAuswertungZaehlstelleKoordinateDto expected = new LadeAuswertungZaehlstelleKoordinateDto();
         expected.setNummer("123456");
         expected.setKommentar("Ein Kommentar");
         expected.setLetzteZaehlung(LocalDate.of(2019, 1, 1));

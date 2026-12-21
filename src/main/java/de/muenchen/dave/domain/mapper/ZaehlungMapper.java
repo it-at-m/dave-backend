@@ -1,13 +1,13 @@
 package de.muenchen.dave.domain.mapper;
 
-import de.muenchen.dave.domain.dtos.OpenZaehlungDTO;
-import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDTO;
-import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDTO;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlungDTO;
-import de.muenchen.dave.domain.dtos.laden.LadeZaehlungVisumDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
+import de.muenchen.dave.domain.dtos.OpenZaehlungDto;
+import de.muenchen.dave.domain.dtos.OptionsLaengsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsQuerungsverkehrDto;
+import de.muenchen.dave.domain.dtos.OptionsVerkehrsbeziehungDto;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlungDto;
+import de.muenchen.dave.domain.dtos.laden.LadeZaehlungVisumDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDto;
 import de.muenchen.dave.domain.elasticsearch.Laengsverkehr;
 import de.muenchen.dave.domain.elasticsearch.Querungsverkehr;
 import de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung;
@@ -37,14 +37,14 @@ public interface ZaehlungMapper {
 
     DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
 
-    Zaehlung bearbeiteDto2bean(BearbeiteZaehlungDTO dto);
+    Zaehlung bearbeiteDto2bean(BearbeiteZaehlungDto dto);
 
-    BearbeiteZaehlungDTO bean2BearbeiteDto(Zaehlung bean);
+    BearbeiteZaehlungDto bean2BearbeiteDto(Zaehlung bean);
 
-    LadeZaehlungVisumDTO bean2ladeVisumDto(Zaehlung bean);
+    LadeZaehlungVisumDto bean2ladeVisumDto(Zaehlung bean);
 
     @AfterMapping
-    default void toZaehlung(@MappingTarget Zaehlung bean, BearbeiteZaehlungDTO dto) {
+    default void toZaehlung(@MappingTarget Zaehlung bean, BearbeiteZaehlungDto dto) {
         if (ObjectUtils.isNotEmpty(dto.getDatum())) {
             bean.setJahr(String.valueOf(dto.getDatum().getYear()));
             bean.setMonat(ZaehldatenProcessingUtil.getMonatTextuell(dto.getDatum()));
@@ -103,7 +103,7 @@ public interface ZaehlungMapper {
     }
 
     @AfterMapping
-    default void toBearbeiteZaehlungDTO(@MappingTarget BearbeiteZaehlungDTO dto, Zaehlung bean) {
+    default void toBearbeiteZaehlungDTO(@MappingTarget BearbeiteZaehlungDto dto, Zaehlung bean) {
 
         if (Zaehlart.FJS.name().equals(dto.getZaehlart())) {
             final var laengsverkehr = bean.getLaengsverkehr();
@@ -129,16 +129,16 @@ public interface ZaehlungMapper {
         }
     }
 
-    LadeZaehlungDTO bean2LadeDto(Zaehlung bean);
+    LadeZaehlungDto bean2LadeDto(Zaehlung bean);
 
     @AfterMapping
-    default void toLadeZaehlungDTO(@MappingTarget LadeZaehlungDTO dto, Zaehlung bean) {
+    default void toLadeZaehlungDTO(@MappingTarget LadeZaehlungDto dto, Zaehlung bean) {
         dto.setLat(bean.getPunkt().getLat());
         dto.setLng(bean.getPunkt().getLon());
     }
 
     @AfterMapping
-    default void toZaehlung(@MappingTarget Zaehlung bean, LadeZaehlungDTO dto) {
+    default void toZaehlung(@MappingTarget Zaehlung bean, LadeZaehlungDto dto) {
         bean.setJahr(String.valueOf(dto.getDatum().getYear()));
         bean.setMonat(ZaehldatenProcessingUtil.getMonatTextuell(dto.getDatum()));
         bean.setJahreszeit(IndexServiceUtils.jahreszeitenDetector(dto.getDatum()));
@@ -169,18 +169,18 @@ public interface ZaehlungMapper {
         }
     }
 
-    SucheZaehlungSuggestDTO bean2SucheZaehlungSuggestDto(Zaehlung bean);
+    SucheZaehlungSuggestDto bean2SucheZaehlungSuggestDto(Zaehlung bean);
 
     @AfterMapping
-    default void toSucheZaehlungSuggestDTO(@MappingTarget SucheZaehlungSuggestDTO dto, Zaehlung bean) {
+    default void toSucheZaehlungSuggestDTO(@MappingTarget SucheZaehlungSuggestDto dto, Zaehlung bean) {
         dto.setText(bean.getDatum().format(DATE_TIME_FORMATTER) + StringUtils.SPACE + bean.getProjektName());
     }
 
-    OpenZaehlungDTO bean2OpenZaehlungDto(final Zaehlung bean);
+    OpenZaehlungDto bean2OpenZaehlungDto(final Zaehlung bean);
 
-    List<OptionsVerkehrsbeziehungDTO> mapVerkehrsbeziehungen(final List<Verkehrsbeziehung> verkehrsbeziehungen);
+    List<OptionsVerkehrsbeziehungDto> mapVerkehrsbeziehungen(final List<Verkehrsbeziehung> verkehrsbeziehungen);
 
-    List<OptionsQuerungsverkehrDTO> mapQuerungsverkehre(final List<Querungsverkehr> querungsverkehre);
+    List<OptionsQuerungsverkehrDto> mapQuerungsverkehre(final List<Querungsverkehr> querungsverkehre);
 
-    List<OptionsLaengsverkehrDTO> mapLaengsverkehre(final List<Laengsverkehr> laengsverkehre);
+    List<OptionsLaengsverkehrDto> mapLaengsverkehre(final List<Laengsverkehr> laengsverkehre);
 }

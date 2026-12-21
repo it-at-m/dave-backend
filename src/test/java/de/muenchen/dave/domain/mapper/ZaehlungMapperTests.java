@@ -7,9 +7,9 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 
-import de.muenchen.dave.domain.dtos.BearbeiteZaehlungDTORandomFactory;
-import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
+import de.muenchen.dave.domain.dtos.BearbeiteZaehlungDtoRandomFactory;
+import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDto;
+import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDto;
 import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
 import de.muenchen.dave.domain.enums.Wetter;
@@ -33,7 +33,7 @@ public class ZaehlungMapperTests {
 
     @Test
     public void testBearbeiteDto2bean() {
-        BearbeiteZaehlungDTO dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        BearbeiteZaehlungDto dto = BearbeiteZaehlungDtoRandomFactory.getOne();
         Zaehlung bean = this.mapper.bearbeiteDto2bean(dto);
 
         assertThat(bean, hasProperty("datum", equalTo(dto.getDatum())));
@@ -84,7 +84,7 @@ public class ZaehlungMapperTests {
     @Test
     public void testBean2BearbeiteDto() {
         Zaehlung bean = ZaehlungRandomFactory.getOne();
-        BearbeiteZaehlungDTO dto = this.mapper.bean2BearbeiteDto(bean);
+        BearbeiteZaehlungDto dto = this.mapper.bean2BearbeiteDto(bean);
 
         assertThat(dto, hasProperty("datum", equalTo(bean.getDatum())));
         assertThat(dto, hasProperty("zaehlart", equalTo(bean.getZaehlart())));
@@ -107,7 +107,7 @@ public class ZaehlungMapperTests {
     @Test
     public void testBean2SucheZaehlungsSuggestDto() {
         Zaehlung bean = ZaehlungRandomFactory.getOne();
-        SucheZaehlungSuggestDTO dto = this.mapper.bean2SucheZaehlungSuggestDto(bean);
+        SucheZaehlungSuggestDto dto = this.mapper.bean2SucheZaehlungSuggestDto(bean);
 
         assertThat(dto, hasProperty("id", equalTo(bean.getId())));
         assertThat(dto, hasProperty("text",

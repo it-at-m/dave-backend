@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
-import de.muenchen.dave.domain.dtos.OptionsDTO;
+import de.muenchen.dave.domain.dtos.OptionsDto;
 import de.muenchen.dave.domain.dtos.laden.*;
 import de.muenchen.dave.domain.elasticsearch.PkwEinheit;
 import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
@@ -92,7 +92,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithKfzAndRadData() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.RAD));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.RAD));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.KFZ, Fahrzeug.RAD));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
@@ -108,9 +108,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.KFZ, Fahrzeug.RAD))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("KFZ", ((BelastungsplanDataDTO) dto.getValue1()).getLabel());
+        assertEquals("KFZ", ((BelastungsplanDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -118,7 +118,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithKfzAndFussData() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.KFZ, Fahrzeug.FUSS));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
@@ -134,9 +134,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.KFZ, Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("KFZ", ((BelastungsplanDataDTO) dto.getValue1()).getLabel());
+        assertEquals("KFZ", ((BelastungsplanDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -144,7 +144,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussData() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
@@ -160,9 +160,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.RAD, Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("RAD", ((BelastungsplanDataDTO) dto.getValue1()).getLabel());
+        assertEquals("RAD", ((BelastungsplanDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -170,7 +170,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithFussOnlyData() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.FUSS));
         zaehlstelle.setZaehlungen(List.of(zaehlung));
@@ -186,9 +186,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("FUSS", ((BelastungsplanDataDTO) dto.getValue1()).getLabel());
+        assertEquals("FUSS", ((BelastungsplanDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -196,7 +196,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataQjs() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.QJS.name());
@@ -213,9 +213,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("FUSS", ((BelastungsplanQjsDataDTO) dto.getValue1()).getLabel());
+        assertEquals("FUSS", ((BelastungsplanQjsDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -223,7 +223,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataFjs() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.FJS.name());
@@ -240,9 +240,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("FUSS", ((BelastungsplanFjsDataDTO) dto.getValue1()).getLabel());
+        assertEquals("FUSS", ((BelastungsplanFjsDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -250,7 +250,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithFussDataQu() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.FUSS));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.FUSS));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.QU.name());
@@ -267,9 +267,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("FUSS", ((BelastungsplanQuDataDTO) dto.getValue1()).getLabel());
+        assertEquals("FUSS", ((BelastungsplanQuDataDto) dto.getValue1()).getLabel());
     }
 
     /**
@@ -277,7 +277,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataQjs() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.RAD));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.QJS.name());
@@ -294,10 +294,10 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.RAD, Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("RAD", ((BelastungsplanQjsDataDTO) dto.getValue1()).getLabel());
-        assertTrue((((BelastungsplanQjsDataDTO) dto.getValue2()).getLabel()).isEmpty());
+        assertEquals("RAD", ((BelastungsplanQjsDataDto) dto.getValue1()).getLabel());
+        assertTrue((((BelastungsplanQjsDataDto) dto.getValue2()).getLabel()).isEmpty());
     }
 
     /**
@@ -305,7 +305,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataFjs() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.RAD));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.FJS.name());
@@ -322,10 +322,10 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.RAD, Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("RAD", ((BelastungsplanFjsDataDTO) dto.getValue1()).getLabel());
-        assertTrue((((BelastungsplanFjsDataDTO) dto.getValue2()).getLabel()).isEmpty());
+        assertEquals("RAD", ((BelastungsplanFjsDataDto) dto.getValue1()).getLabel());
+        assertTrue((((BelastungsplanFjsDataDto) dto.getValue2()).getLabel()).isEmpty());
     }
 
     /**
@@ -333,7 +333,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
      */
     @Test
     public void testLadeProcessedZaehldatenBelastungsplanWithRadAndFussDataQu() throws DataNotFoundException {
-        OptionsDTO options = createTestOptions(List.of(Fahrzeug.RAD));
+        OptionsDto options = createTestOptions(List.of(Fahrzeug.RAD));
         Zaehlstelle zaehlstelle = ZaehlstelleRandomFactory.getOne();
         Zaehlung zaehlung = createTestZaehlung(List.of(Fahrzeug.RAD, Fahrzeug.FUSS));
         zaehlung.setZaehlart(Zaehlart.QU.name());
@@ -350,10 +350,10 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 .thenReturn(List.of(
                         createTestZeitintervall(zaehlung.getId(), List.of(Fahrzeug.RAD, Fahrzeug.FUSS))));
 
-        AbstractLadeBelastungsplanDTO<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
+        AbstractLadeBelastungsplanDto<?> dto = service.ladeProcessedZaehldatenBelastungsplan(zaehlung.getId(), options);
 
-        assertEquals("RAD", ((BelastungsplanQuDataDTO) dto.getValue1()).getLabel());
-        assertTrue((((BelastungsplanQuDataDTO) dto.getValue2()).getLabel()).isEmpty());
+        assertEquals("RAD", ((BelastungsplanQuDataDto) dto.getValue1()).getLabel());
+        assertTrue((((BelastungsplanQuDataDto) dto.getValue2()).getLabel()).isEmpty());
     }
 
     /**
@@ -362,12 +362,12 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     @Test
     void testGetBelastungsplanDTOWhenDifferenzFalse() throws Exception {
         ProcessZaehldatenBelastungsplanService serviceSpy = Mockito.spy(service);
-        final OptionsDTO options = new OptionsDTO();
+        final OptionsDto options = new OptionsDto();
         options.setDifferenzdatenDarstellen(false);
 
-        final LadeBelastungsplanDTO expected = new LadeBelastungsplanDTO();
+        final LadeBelastungsplanDto expected = new LadeBelastungsplanDto();
 
-        doReturn(expected).when(serviceSpy).ladeProcessedZaehldatenBelastungsplan(anyString(), any(OptionsDTO.class));
+        doReturn(expected).when(serviceSpy).ladeProcessedZaehldatenBelastungsplan(anyString(), any(OptionsDto.class));
         Zaehlstelle zaehlstelle = new Zaehlstelle();
         Zaehlung zaehlung1 = new Zaehlung();
         zaehlung1.setId("zaehlung-1");
@@ -379,7 +379,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
 
         assertSame(expected, result);
         verify(serviceSpy, times(1)).ladeProcessedZaehldatenBelastungsplan(eq("zaehlung-1"), eq(options));
-        verify(serviceSpy, never()).getDifferenzdatenBelastungsplanDTO(anyString(), any(OptionsDTO.class));
+        verify(serviceSpy, never()).getDifferenzdatenBelastungsplanDTO(anyString(), any(OptionsDto.class));
     }
 
     /**
@@ -388,13 +388,13 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
     @Test
     void testGetBelastungsplanDTOWhenDifferenzTrue() throws Exception {
         ProcessZaehldatenBelastungsplanService serviceSpy = Mockito.spy(service);
-        final OptionsDTO options = new OptionsDTO();
+        final OptionsDto options = new OptionsDto();
         options.setDifferenzdatenDarstellen(true);
         options.setVergleichszaehlungsId("vergleich-1");
 
-        final LadeBelastungsplanDTO expected = new LadeBelastungsplanDTO();
+        final LadeBelastungsplanDto expected = new LadeBelastungsplanDto();
 
-        doReturn(expected).when(serviceSpy).getDifferenzdatenBelastungsplanDTO(anyString(), any(OptionsDTO.class));
+        doReturn(expected).when(serviceSpy).getDifferenzdatenBelastungsplanDTO(anyString(), any(OptionsDto.class));
         Zaehlstelle zaehlstelle = new Zaehlstelle();
         Zaehlung zaehlung1 = new Zaehlung();
         zaehlung1.setId("zaehlung-1");
@@ -410,13 +410,13 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
 
         assertSame(expected, result);
         verify(serviceSpy, times(1)).getDifferenzdatenBelastungsplanDTO(eq("zaehlung-1"), eq(options));
-        verify(serviceSpy, never()).ladeProcessedZaehldatenBelastungsplan(anyString(), any(OptionsDTO.class));
+        verify(serviceSpy, never()).ladeProcessedZaehldatenBelastungsplan(anyString(), any(OptionsDto.class));
     }
 
     @Test
     void testCalculateDifferenzdatenDTO() {
-        final LadeBelastungsplanDTO dto1 = new LadeBelastungsplanDTO();
-        BelastungsplanDataDTO belastungsplanData = new BelastungsplanDataDTO();
+        final LadeBelastungsplanDto dto1 = new LadeBelastungsplanDto();
+        BelastungsplanDataDto belastungsplanData = new BelastungsplanDataDto();
         belastungsplanData.setValues(getBigDecimalTwoDimArrayAsc());
         belastungsplanData.setFilled(true);
         belastungsplanData.setLabel(Fahrzeug.KFZ.getName());
@@ -433,7 +433,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         dto1.setValue2(belastungsplanData);
         dto1.setValue3(belastungsplanData);
 
-        belastungsplanData = new BelastungsplanDataDTO();
+        belastungsplanData = new BelastungsplanDataDto();
         belastungsplanData.setValues(getBigDecimalTwoDimArrayDesc());
         belastungsplanData.setFilled(true);
         belastungsplanData.setLabel(Fahrzeug.KFZ.getName());
@@ -447,7 +447,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                 BigDecimal.valueOf(7), BigDecimal.valueOf(6), BigDecimal.valueOf(5),
                 BigDecimal.valueOf(4), BigDecimal.valueOf(3), BigDecimal.valueOf(2) });
 
-        final LadeBelastungsplanDTO dto2 = new LadeBelastungsplanDTO();
+        final LadeBelastungsplanDto dto2 = new LadeBelastungsplanDto();
         dto2.setValue1(belastungsplanData);
         dto2.setValue2(belastungsplanData);
         dto2.setValue3(belastungsplanData);
@@ -455,7 +455,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         dto1.setStreets(new String[] { "Arnulfstraße", "Joseph-Spital-Straße", "Sonnenstraße", null, null, null, "Joseph-Spital-Straße", null });
         dto2.setStreets(new String[] { "Arnulfstraße", "Joseph-Spital-Str.", "Sonnenstraße", null, "Abengauerweg", null, "Joseph-Spital-Str.", null });
 
-        final LadeBelastungsplanDTO calculated = ProcessZaehldatenBelastungsplanService.calculateDifferenzdatenDTO(dto1, dto2);
+        final LadeBelastungsplanDto calculated = ProcessZaehldatenBelastungsplanService.calculateDifferenzdatenDTO(dto1, dto2);
 
         assertThat((calculated.getValue1()).getValues(), is(getDifferenzwert()));
         assertThat((calculated.getValue2()).getValues(), is(getDifferenzwert()));
@@ -492,9 +492,9 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
 
     @Test
     public void testRoundToNearestIfRoundingIsChoosen() {
-        final OptionsDTO options = new OptionsDTO();
+        final OptionsDto options = new OptionsDto();
         options.setRounding(Rounding.NONE);
-        LadeZaehldatumDTO ladeZaehldatumDTO = new LadeZaehldatumDTO();
+        LadeZaehldatumDto ladeZaehldatumDTO = new LadeZaehldatumDto();
         ladeZaehldatumDTO.setType("TEST");
         ladeZaehldatumDTO.setStartUhrzeit(LocalTime.of(8, 0));
         ladeZaehldatumDTO.setEndeUhrzeit(LocalTime.of(9, 0));
@@ -503,12 +503,12 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         ladeZaehldatumDTO.setFahrradfahrer(49);
         ladeZaehldatumDTO.setFussgaenger(51);
 
-        LadeZaehldatumDTO result = RoundingService.roundToNearestIfRoundingIsChosen(ladeZaehldatumDTO, options);
+        LadeZaehldatumDto result = RoundingService.roundToNearestIfRoundingIsChosen(ladeZaehldatumDTO, options);
         assertThat(result, is(ladeZaehldatumDTO));
 
         options.setRounding(Rounding.R10);
         result = RoundingService.roundToNearestIfRoundingIsChosen(ladeZaehldatumDTO, options);
-        LadeZaehldatumTageswertDTO expectedTageswert = new LadeZaehldatumTageswertDTO();
+        LadeZaehldatumTageswertDto expectedTageswert = new LadeZaehldatumTageswertDto();
         expectedTageswert.setType("TEST");
         expectedTageswert.setStartUhrzeit(LocalTime.of(8, 0));
         expectedTageswert.setEndeUhrzeit(LocalTime.of(9, 0));
@@ -523,7 +523,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
 
         options.setRounding(Rounding.R100);
         result = RoundingService.roundToNearestIfRoundingIsChosen(ladeZaehldatumDTO, options);
-        expectedTageswert = new LadeZaehldatumTageswertDTO();
+        expectedTageswert = new LadeZaehldatumTageswertDto();
         expectedTageswert.setType("TEST");
         expectedTageswert.setStartUhrzeit(LocalTime.of(8, 0));
         expectedTageswert.setEndeUhrzeit(LocalTime.of(9, 0));
@@ -585,7 +585,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         when(zaehlung.getZaehlart()).thenReturn(Zaehlart.N.name());
         when(zaehlung.getKreisverkehr()).thenReturn(Boolean.FALSE);
 
-        final OptionsDTO options = new OptionsDTO();
+        final OptionsDto options = new OptionsDto();
         options.setZeitauswahl(LadeZaehldatenService.ZEITAUSWAHL_SPITZENSTUNDE_KFZ);
         options.setZeitblock(Zeitblock.ZB_06_10);
 
@@ -596,7 +596,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
             overall.setEndeUhrzeit(LocalDateTime.of(2022, 1, 1, 8, 0));
             spitzenstunden.add(overall);
 
-            when(ladeZaehldatenService.extractZeitintervalleSpitzenstundeFor15MinuteIntervals(eq(zaehlungId), any(), any(), any(OptionsDTO.class)))
+            when(ladeZaehldatenService.extractZeitintervalleSpitzenstundeFor15MinuteIntervals(eq(zaehlungId), any(), any(), any(OptionsDto.class)))
                     .thenReturn(spitzenstunden);
 
             final List<Zeitintervall> zeitintervalle = List.of(new Zeitintervall());
@@ -628,7 +628,7 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
                             any(), any()),
                     times(1));
             verify(ladeZaehldatenService, times(1)).extractZeitintervalleSpitzenstundeFor15MinuteIntervals(eq(zaehlungId), any(), eq(Boolean.FALSE),
-                    any(OptionsDTO.class));
+                    any(OptionsDto.class));
             verify(zeitintervallRepository, times(1))
                     .findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndTypeInOrderBySortingIndexAsc(
                             eq(zaehlungId), eq(overall.getStartUhrzeit()), eq(overall.getEndeUhrzeit()), eq(Set.of(TypeZeitintervall.STUNDE_VIERTEL)));
@@ -691,8 +691,8 @@ public class ProcessZaehldatenBelastungsplanServiceTest {
         return zaehlung;
     }
 
-    private OptionsDTO createTestOptions(final List<Fahrzeug> fahrzeuge) {
-        OptionsDTO options = new OptionsDTO();
+    private OptionsDto createTestOptions(final List<Fahrzeug> fahrzeuge) {
+        OptionsDto options = new OptionsDto();
         options.setZeitblock(Zeitblock.ZB_06_19);
         options.setIntervall(ZaehldatenIntervall.STUNDE_VIERTEL);
         options.setGueterverkehrsanteilProzent(false);

@@ -1,0 +1,30 @@
+package de.muenchen.dave.domain.dtos.laden;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.math.BigDecimal;
+import lombok.Data;
+
+@Data
+@JsonIgnoreProperties(
+        value = {
+                "startUhrzeit",
+                "endeUhrzeit",
+                "pkw",
+                "lkw",
+                "lastzuege",
+                "busse",
+                "kraftraeder",
+                "fussgaenger",
+                "pkwEinheiten"
+        }
+)
+public class LadeZaehldatumTageswertDto extends LadeZaehldatumDto {
+
+    private BigDecimal kfz;
+
+    private BigDecimal schwerverkehr;
+
+    private BigDecimal gueterverkehr;
+
+    private Integer fahrradfahrer;
+}
