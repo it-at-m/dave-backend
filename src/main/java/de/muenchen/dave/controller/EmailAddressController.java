@@ -56,7 +56,7 @@ public class EmailAddressController {
      * @return Die Email-Adresse
      */
     @PreAuthorize("hasRole(T(de.muenchen.dave.security.AuthoritiesEnum).FACHADMIN.name())")
-    @GetMapping(value = "/emailAddresses", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/email-addresses", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<List<EmailAddressDTO>> getEmailAddresses() {
         log.debug("Lade die Email-Adresseen");
