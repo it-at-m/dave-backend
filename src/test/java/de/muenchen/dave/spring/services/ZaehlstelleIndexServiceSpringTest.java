@@ -103,7 +103,7 @@ public class ZaehlstelleIndexServiceSpringTest {
                 zaehlstelle1,
                 zaehlstelle2,
                 zaehlstelle3));
-        when(zaehlstellenRepository.findAllByStatus(anyString(), any())).thenReturn(resultFindAllByStatus);
+        when(zaehlstellenRepository.findAllByStatus(any(), any())).thenReturn(resultFindAllByStatus);
 
         final List<OpenZaehlungDTO> openZaehlungen = this.zaehlstelleService.getOpenZaehlungen();
 

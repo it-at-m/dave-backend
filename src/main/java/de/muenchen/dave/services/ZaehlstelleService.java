@@ -27,7 +27,12 @@ import de.muenchen.dave.services.persist.BewegungsbeziehungSynchronisierungsServ
 import de.muenchen.dave.services.persist.KnotenarmSynchronisierungsService;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -342,6 +347,8 @@ public class ZaehlstelleService {
 
     /**
      * Setzt die Felder der Zählstelle, die sich auf die zuletzt durchgeführte Zählung beziehen.
+     *
+     * @param zaehlstelle
      */
     private void updateZaehlstelleWithLetzteZaehlung(final ZaehlstelleEntity zaehlstelle) {
         final ZaehlungEntity letzteZaehlung = IndexServiceUtils.getLetzteAktiveZaehlung(zaehlstelle.getZaehlungen());
@@ -482,16 +489,32 @@ public class ZaehlstelleService {
         final List<ExternalZaehlungDTO> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
-            final List<Status> statusAsList = List.of(
+            final Status[] status = {
                     Status.COUNTING,
                     Status.CORRECTION,
-                    Status.INSTRUCTED);
+                    Status.INSTRUCTED
+            };
+            final List<Status> statusAsList = Arrays.asList(status);
+
+            // ElasticSearch Syntax zum Suchen nach dem Status
+            // zaehlungen.status:INSTRUCTED OR zaehlungen.status:CORRECTION OR zaehlungen.status:COUNTING
+            // Wird anhand des Arrays status zusammengebaut
+            final String or = " OR ";
+            final String field = "zaehlungen.status:";
+            final StringBuilder query = new StringBuilder();
+            for (int index = 0; index < status.length;) {
+                query.append(field);
+                query.append(status[index].name());
+                index++;
+                if (index < status.length) {
+                    query.append(or);
+                }
+            }
 
             // Da eine Liste mit Zaehlstellen zurück kommt, müssen alle relevanten Zäehlungen
             // anhand des Status herausgesucht werden. Ist eine Zählung relevant, so werden die
             // benötigten Daten aus der Zählstelle in das Objekt kopiert.
-            final List<ZaehlstelleEntity> allByExternalStatus = this.zaehlstellenRepository.findAllByStatusIn(statusAsList,
-                    pageable).toList();
+            final List<ZaehlstelleEntity> allByExternalStatus = this.zaehlstellenRepository.findAllByStatus(new String(query), pageable).toList();
             allByExternalStatus.forEach(zaehlstelle -> {
                 final var externalZaehlstelle = this.zaehlstelleMapper.bean2ExternalDto(zaehlstelle);
                 externalZaehlstelle.getZaehlungen().forEach(zaehlung -> {
@@ -531,21 +554,37 @@ public class ZaehlstelleService {
         final List<OpenZaehlungDTO> zaehlungen = new ArrayList<>();
         final PageRequest pageable = PageRequest.of(0, 10000);
         try {
-            final List<Status> statusAsList = List.of(
-                    Status.CREATED,
-                    Status.INSTRUCTED,
-                    Status.COUNTING,
-                    Status.ACCOMPLISHED,
-                    Status.CORRECTION);
+            final String[] status = {
+                    Status.CREATED.name(),
+                    Status.INSTRUCTED.name(),
+                    Status.COUNTING.name(),
+                    Status.ACCOMPLISHED.name(),
+                    Status.CORRECTION.name()
+            };
+            final List<String> statusAsList = Arrays.asList(status);
+
+            // ElasticSearch Syntax zum Suchen nach dem Status
+            // zaehlungen.status:INSTRUCTED OR zaehlungen.status:CORRECTION OR zaehlungen.status:COUNTING
+            // Wird anhand des Arrays status zusammengebaut
+            final String or = " OR ";
+            final String field = "zaehlungen.status:";
+            final StringBuilder query = new StringBuilder();
+            for (int index = 0; index < status.length;) {
+                query.append(field);
+                query.append(status[index]);
+                index++;
+                if (index < status.length) {
+                    query.append(or);
+                }
+            }
 
             // Da eine Liste mit Zaehlstellen zurück kommt, müssen alle relevanten Zäehlungen
             // anhand des Status herausgesucht werden. Ist eine Zählung relevant, so werden die
             // benötigten Daten aus der Zählstelle in das Objekt kopiert.
-            final List<ZaehlstelleEntity> allByStatus = this.zaehlstellenRepository.findAllByStatusIn(statusAsList,
-                    pageable).toList();
+            final List<ZaehlstelleEntity> allByStatus = this.zaehlstellenRepository.findAllByStatus(new String(query), pageable).toList();
             allByStatus.forEach(zaehlstelle -> {
                 zaehlstelle.getZaehlungen().forEach(zaehlung -> {
-                    if (statusAsList.contains(zaehlung.getStatus())) {
+                    if (statusAsList.contains(zaehlung.getStatus().toString())) {
                         final OpenZaehlungDTO openZaehlungDTO = this.zaehlungMapper.bean2OpenZaehlungDto(zaehlung);
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             openZaehlungDTO.setZaehlstellenNummer(zaehlstelle.getNummer());

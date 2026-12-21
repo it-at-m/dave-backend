@@ -102,7 +102,7 @@ class ExternalZaehlungPersistierungsServiceSpringTest {
         zst.getZaehlungen().getFirst().setStatus(Status.COUNTING);
         indexResult.add(zst);
 
-        when(this.zaehlstelleIndex.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(indexResult));
+        when(this.zaehlstelleIndex.findAllByStatus(any(), any())).thenReturn(new PageImpl<>(indexResult));
 
         final List<ExternalZaehlungDTO> zaehlungenForExternal = this.externalZaehlungPersistierungsService
                 .getZaehlungenForExternal(zst.getZaehlungen().getFirst().getDienstleisterkennung(), false);

@@ -29,16 +29,31 @@ public interface ZaehlstellenRepository extends JpaRepository<ZaehlstelleEntity,
 
     @Query(
             value = """
-                    SELECT DISTINCT z
-                    FROM ZaehlstelleEntity z JOIN z.zaehlungen zaehlung
-                    WHERE zaehlung.status IN :status
+                    SELECT z.*
+                    FROM {h-schema}zaehlstelle z
+                    WHERE EXISTS (
+                            SELECT 1
+                            FROM {h-schema}zaehlung za
+                            WHERE za.zaehlstelle_id = z.id
+                              AND za.status = ANY (
+                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
+                              )
+                       )
                     """,
             countQuery = """
-                    SELECT COUNT(DISTINCT z.id)
-                    FROM ZaehlstelleEntity z JOIN z.zaehlungen zaehlung
-                    WHERE zaehlung.status IN :status
-                    """
+                    SELECT count(*)
+                    FROM {h-schema}zaehlstelle z
+                    WHERE EXISTS (
+                            SELECT 1
+                            FROM {h-schema}zaehlung za
+                            WHERE za.zaehlstelle_id = z.id
+                              AND za.status = ANY (
+                                  regexp_split_to_array(replace(:query, 'zaehlungen.status:', ''), '\\s+OR\\s+')
+                              )
+                       )
+                    """,
+            nativeQuery = true
     )
-    Page<ZaehlstelleEntity> findAllByStatusIn(@Param("status") List<Status> status, Pageable pageable);
+    Page<ZaehlstelleEntity> findAllByStatus(@Param("query") String query, Pageable pageable);
 
 }

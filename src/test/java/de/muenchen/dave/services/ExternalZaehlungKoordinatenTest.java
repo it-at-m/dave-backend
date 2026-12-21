@@ -39,7 +39,7 @@ class ExternalZaehlungKoordinatenTest {
         final ZaehlungEntity nichtRelevant = new ZaehlungEntity();
         nichtRelevant.setStatus(Status.CREATED);
         zaehlstelle.setZaehlungen(List.of(zaehlung, nichtRelevant));
-        when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        when(repository.findAllByStatus(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = zaehlstelleService.getZaehlungenForExternal("dienstleister", false);
 
@@ -59,7 +59,7 @@ class ExternalZaehlungKoordinatenTest {
         final ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setStatus(Status.INSTRUCTED);
         zaehlstelle.setZaehlungen(List.of(zaehlung));
-        when(repository.findAllByStatusIn(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
+        when(repository.findAllByStatus(any(), any())).thenReturn(new PageImpl<>(List.of(zaehlstelle)));
 
         final var result = zaehlstelleService.getZaehlungenForExternal(null, true);
 
