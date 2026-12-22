@@ -135,6 +135,7 @@ public class ZaehlungEntity extends BaseEntity {
     private List<String> geographie = List.of();
 
     @Column(name = "kategorien", columnDefinition = "text[]")
+    @Enumerated(EnumType.STRING)
     private Set<Fahrzeug> kategorien = Set.of();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
