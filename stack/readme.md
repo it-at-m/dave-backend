@@ -11,8 +11,14 @@ Im File .env sind drei Variablen für die docker-compose.yml hinterlegt:
 Enthält die Konfiguration für pgAdmin zum automatischen Verbinden mit der Datenbank.
 
 # Allgemein
-1. Podman starten
-2. docker-compose.yml starten (docker compose up)
+
+1. Die im stack-Ordner befindlichen Dateien in folgender Struktur lokal ablegen.
+  - ./pgadmin/pgpass
+  - ./pgadmin/servers.json
+  - ./env
+  - ./docker-compose.yml
+3. Podman starten
+4. docker-compose.yml im Oirdner mit den obig beschriebenen Dateien mit Befehl starten `podman compose up`
 
 Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für folgende Bereiche angelegt. Diese überstehen den Neustart des Rechners und des Containers.
 * pg_data: Enthält die Daten der Postgre-Datenbank
@@ -33,10 +39,10 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 
 # Backup mittels Kibana einspielen
 ## Backup vorbereiten (WSL)
-1. WSL als podman-machine-default starten
-2. Verzeichnis wechseln ins Volume vom Backup: cd /home/user/.local/share/containers/storage/volumes/dave-stack_elastic-backup
-3. Rechte des Ordners _data anpassen: sudo chmod 777 _data
-4. Alle Files des Backups nach _data kopieren: cp -r /mnt/c/path/to/backup/* _data
+1. WSL als podman-machine-default mit Befehl `wsl -d podman-machine-default` starten
+2. Verzeichnis wechseln ins Volume vom Backup: `cd /home/user/.local/share/containers/storage/volumes/dave-stack_elastic-backup`
+3. Rechte des Ordners _data anpassen: `sudo chmod 777 _data`
+4. Alle Files des Backups nach _data kopieren: `cp -r /mnt/c/path/to/backup/* _data`
 
 ## Snapshot mittels Kibana einspielen
 1. Im Browser http://localhost:5601 aufrufen
