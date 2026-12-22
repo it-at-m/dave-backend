@@ -13,10 +13,10 @@ Enthält die Konfiguration für pgAdmin zum automatischen Verbinden mit der Date
 # Allgemein
 
 1. Die im stack-Ordner befindlichen Dateien in folgender Struktur lokal ablegen.
-  - ./pgadmin/pgpass
-  - ./pgadmin/servers.json
-  - ./env
-  - ./docker-compose.yml
+    - ./pgadmin/pgpass
+    - ./pgadmin/servers.json
+    - ./env
+    - ./docker-compose.yml
 3. Podman starten
 4. docker-compose.yml im Oirdner mit den obig beschriebenen Dateien mit Befehl starten `podman compose up`
 
