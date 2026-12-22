@@ -150,18 +150,24 @@ public abstract class ZaehlungPersistierungsService {
             hochrechnung.setFaktorSv(BigDecimal.ZERO);
             hochrechnung.setFaktorGv(BigDecimal.ZERO);
         } else if (Objects.nonNull(hochrechnungsfaktor)) {
-            hochrechnung.setFaktorKfz(BigDecimal.valueOf(hochrechnungsfaktor.getKfz()));
-            hochrechnung.setFaktorSv(BigDecimal.valueOf(hochrechnungsfaktor.getSv()));
-            hochrechnung.setFaktorGv(BigDecimal.valueOf(hochrechnungsfaktor.getGv()));
+            if (hochrechnungsfaktor.getKfz() != null)
+                hochrechnung.setFaktorKfz(BigDecimal.valueOf(hochrechnungsfaktor.getKfz()));
+            if (hochrechnungsfaktor.getSv() != null)
+                hochrechnung.setFaktorSv(BigDecimal.valueOf(hochrechnungsfaktor.getSv()));
+            if (hochrechnungsfaktor.getGv() != null)
+                hochrechnung.setFaktorGv(BigDecimal.valueOf(hochrechnungsfaktor.getGv()));
         } else {
             // Kein Hochrechnungsfaktor in Parameter gegeben.
             hochrechnung.setFaktorKfz(BigDecimal.ONE);
             hochrechnung.setFaktorSv(BigDecimal.ONE);
             hochrechnung.setFaktorGv(BigDecimal.ONE);
         }
-        hochrechnung.setHochrechnungKfz(ladeZaehldatumDTO.getKfz().multiply(hochrechnung.getFaktorKfz()));
-        hochrechnung.setHochrechnungGv(ladeZaehldatumDTO.getGueterverkehr().multiply(hochrechnung.getFaktorGv()));
-        hochrechnung.setHochrechnungSv(ladeZaehldatumDTO.getSchwerverkehr().multiply(hochrechnung.getFaktorSv()));
+        if (hochrechnung.getFaktorKfz() != null)
+            hochrechnung.setHochrechnungKfz(ladeZaehldatumDTO.getKfz().multiply(hochrechnung.getFaktorKfz()));
+        if (hochrechnung.getFaktorGv() != null)
+            hochrechnung.setHochrechnungGv(ladeZaehldatumDTO.getGueterverkehr().multiply(hochrechnung.getFaktorGv()));
+        if (hochrechnung.getFaktorSv() != null)
+            hochrechnung.setHochrechnungSv(ladeZaehldatumDTO.getSchwerverkehr().multiply(hochrechnung.getFaktorSv()));
         return hochrechnung;
     }
 
