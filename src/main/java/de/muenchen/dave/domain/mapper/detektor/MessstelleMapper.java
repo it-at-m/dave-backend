@@ -66,6 +66,7 @@ public interface MessstelleMapper {
     @Mapping(target = "fahrzeugklasse", ignore = true)
     @Mapping(target = "detektierteVerkehrsart", ignore = true)
     @Mapping(target = "suchwoerter", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     @Mapping(target = "messquerschnitte", ignore = true)
     @Mapping(target = "messfaehigkeiten", ignore = true)
     @Mapping(target = "lageplanVorhanden", ignore = true)

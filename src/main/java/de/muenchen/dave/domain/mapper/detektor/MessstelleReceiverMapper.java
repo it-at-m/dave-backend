@@ -38,6 +38,7 @@ public interface MessstelleReceiverMapper {
 
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     MessstelleEntity createMessstelle(final MessstelleDto dto, @Context final StadtbezirkService stadtbezirkService);
 
     @Mapping(target = "latitude", ignore = true)
@@ -123,6 +124,7 @@ public interface MessstelleReceiverMapper {
     @Mapping(target = "fahrzeugklasse", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
+    @Mapping(target = "suchwoerterNeu", ignore = true)
     MessstelleEntity updateMessstelle(@MappingTarget final MessstelleEntity existing, final MessstelleDto dto,
             @Context final StadtbezirkService stadtbezirkService);
 

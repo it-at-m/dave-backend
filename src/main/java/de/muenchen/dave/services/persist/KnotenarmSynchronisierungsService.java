@@ -5,6 +5,7 @@ import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.mapper.KnotenarmMapper;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.services.SuchwoerterNeuUtil;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -54,5 +55,9 @@ public class KnotenarmSynchronisierungsService {
 
         zaehlung.getKnotenarme().removeIf(entity -> knotenarmDtos.stream()
                 .noneMatch(dtoKnotenarm -> entity.getNummer().equals(dtoKnotenarm.getNummer())));
+
+        // suchwoerter_neu kann erst nach der Synchronisierung der Knotenarme neu gesetzt werden
+        zaehlung.setSuchwoerterNeu(
+                SuchwoerterNeuUtil.generateSuchwoerterNeu(zaehlung));
     }
 }

@@ -1,45 +1,41 @@
 package de.muenchen.dave.services;
 
-import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import co.elastic.clients.elasticsearch.core.SearchRequest;
-import co.elastic.clients.elasticsearch.core.search.CompletionSuggestOption;
-import co.elastic.clients.elasticsearch.core.search.CompletionSuggester;
-import co.elastic.clients.elasticsearch.core.search.FieldSuggester;
-import co.elastic.clients.elasticsearch.core.search.Suggester;
-import com.google.common.collect.Lists;
 import de.muenchen.dave.configuration.CachingConfiguration;
 import de.muenchen.dave.domain.dtos.ErhebungsstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlartenKarteDTO;
 import de.muenchen.dave.domain.dtos.ZaehlstelleKarteDTO;
 import de.muenchen.dave.domain.dtos.messstelle.MessstelleKarteDTO;
-import de.muenchen.dave.domain.dtos.suche.SearchAndFilterOptionsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheComplexSuggestsDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheMessstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheWordSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
-import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
-import de.muenchen.dave.domain.elasticsearch.CustomSuggest;
+import de.muenchen.dave.domain.dtos.suche.*;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.mapper.SearchAndFilterOptionsMapper;
 import de.muenchen.dave.domain.mapper.SucheMapper;
 import de.muenchen.dave.domain.mapper.ZaehlstelleMapper;
 import de.muenchen.dave.domain.mapper.ZaehlungMapper;
 import de.muenchen.dave.domain.mapper.detektor.MessstelleMapper;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
+import de.muenchen.dave.domain.suche.SearchAndFilterOptionsMessstelle;
+import de.muenchen.dave.domain.suche.SearchAndFilterOptionsZaehlstelle;
+import de.muenchen.dave.domain.suche.ZaehlstelleSuggestSearchResult;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.repositories.CustomSuggestRepository;
 import de.muenchen.dave.repositories.MessstellenRepository;
 import de.muenchen.dave.repositories.ZaehlstellenRepository;
 import de.muenchen.dave.security.SecurityContextInformationExtractorService;
-import de.muenchen.dave.util.DaveConstants;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.regex.Pattern;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
@@ -48,9 +44,8 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -58,15 +53,13 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class SucheService {
 
-    private static final Pattern DE_DATE = Pattern.compile("\\d{1,2}[.]\\d{0,2}[.]{0,1}\\d{0,4}");
-
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT);
-
     private final ZaehlstellenRepository zaehlstellenRepository;
 
     private final ZaehlstelleMapper zaehlstelleMapper;
 
     private final MessstellenRepository messstellenRepository;
+
+    private final CustomSuggestRepository customSuggestRepository;
 
     private final MessstelleMapper messstelleMapper;
 
@@ -74,13 +67,11 @@ public class SucheService {
 
     private final SucheMapper sucheMapper;
 
-    private final StadtbezirkService stadtbezirkService;
-
-    private final ElasticsearchClient elasticsearchClient;
-
-    private final ElasticsearchOperations elasticsearchOperations;
+    private final SearchAndFilterOptionsMapper searchAndFilterOptionsMapper;
 
     private final SecurityContextInformationExtractorService securityContextInformationExtractorService;
+
+    private final StadtbezirkService stadtbezirkService;
 
     /**
      * Bündelt die Kürzel bekannter Zählarten der Zählungen nach deren Koordinaten für die
@@ -117,8 +108,7 @@ public class SucheService {
 
     /**
      * Ermittelt Suchvorschläge für das Datenportal und entfernt alle explizit als nicht sichtbar
-     * markierten
-     * Zählstellen-, Zählungs- und Messstellenvorschläge.
+     * markierten Zählstellen-, Zählungs- und Messstellenvorschläge.
      *
      * @param query Suchquery
      * @param searchAndFilterOptions Filteroptionen
@@ -155,26 +145,36 @@ public class SucheService {
      * Vorschläge für eine bestimmte Zählung.
      *
      * @param query Suchquery
-     * @param searchAndFilterOptions Filteroptionen
+     * @param searchAndFilterOptionsDto Filteroptionen
      * @param isForAdminportal Ist true, wenn die Anfrage für das Adminportal ausgeführt wird, sonst
      *            false
      * @return DTO mit alle Suchvorschlaegen
      */
     public SucheComplexSuggestsDTO getComplexSuggest(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
-        final String q = this.createQueryString(query);
-        log.debug("query '{}'", q);
+        final String formattedQuery = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        log.debug("query '{}'", formattedQuery);
 
+        // query besteht aus nicht gültigen Zeichen
         final SucheComplexSuggestsDTO dto = new SucheComplexSuggestsDTO();
+        if (StringUtils.isNotBlank(query) && formattedQuery.isBlank()) {
+            return dto;
+        }
 
-        if (searchAndFilterOptions.isSearchInZaehlstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInZaehlstellen()) {
             // Zählstellen
-            final Page<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, PageRequest.of(0, 3));
+            final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
+                    .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
+            final List<ZaehlstelleSuggestSearchResult> zaehlstellenSuchtreffer = this.zaehlstellenRepository
+                    .suggestSearchWithMatchingZaehlungen(formattedQuery, searchAndFilterOptions, PageRequest.of(0, 3));
+            final List<ZaehlstelleEntity> zaehlstellen = zaehlstellenSuchtreffer.stream()
+                    .map(ZaehlstelleSuggestSearchResult::getZaehlstelle)
+                    .toList();
 
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
-                    .filterZaehlungenForEachZaehlstelle(zaehlstellen.toList(), isForAdminportal)
+                    .filterZaehlungenForEachZaehlstelle(zaehlstellen, isForAdminportal)
                     .stream()
                     .map(this.zaehlstelleMapper::bean2SucheZaehlstelleSuggestDto)
                     .collect(Collectors.toList());
@@ -182,31 +182,47 @@ public class SucheService {
             dto.setZaehlstellenSuggests(sucheZaehlstelleSuggestDTOS);
 
             // Zählungen
-            final List<ZaehlungEntity> zaehlungen = this.findZaehlung(zaehlstellen, query);
+            final List<ZaehlungEntity> zaehlungen = new ArrayList<>();
+            final Map<UUID, ZaehlstelleEntity> zaehlstelleByZaehlungId = new HashMap<>();
+            // Ausfiltern der nicht sichtbaren und nicht erlaubten Zählungen:
+            zaehlstellenSuchtreffer.forEach(suchtreffer -> {
+                final ZaehlstelleEntity zaehlstelle = suchtreffer.getZaehlstelle();
+                final Set<UUID> erlaubteZaehlungIds = CollectionUtils.emptyIfNull(zaehlstelle.getZaehlungen())
+                        .stream()
+                        .map(ZaehlungEntity::getId)
+                        .collect(Collectors.toSet());
+                suchtreffer.getMatchingZaehlungen().stream()
+                        .filter(zaehlung -> erlaubteZaehlungIds.contains(zaehlung.getId()))
+                        .findAny()
+                        .ifPresent(zaehlung -> {
+                            zaehlungen.add(zaehlung);
+                            zaehlstelleByZaehlungId.put(zaehlung.getId(), zaehlstelle);
+                        });
+            });
             final List<SucheZaehlungSuggestDTO> sucheZaehlungSuggestDtos = zaehlungen.stream()
                     .map(this.zaehlungMapper::bean2SucheZaehlungSuggestDto)
                     .collect(Collectors.toList());
 
-            sucheZaehlungSuggestDtos.forEach(zaehlung -> zaehlstellen.get().forEach(zst -> {
-                if (!zst.getZaehlungen().isEmpty()) {
-                    final Optional<ZaehlungEntity> first = zst.getZaehlungen().stream()
-                            .filter(zaehlungFilter -> zaehlungFilter.getId().equals(UUID.fromString(zaehlung.getId()))).findFirst();
-                    if (first.isPresent()) {
-                        zaehlung.setZaehlstelleId(String.valueOf(zst.getId()));
-                        zaehlung.setSichtbarDatenportal(zst.getSichtbarDatenportal());
-                    }
+            // Zählungs-Suggests um deren Zählstellen-Infos anreichern
+            sucheZaehlungSuggestDtos.forEach(zaehlung -> {
+                final ZaehlstelleEntity zaehlstelle = zaehlstelleByZaehlungId.get(UUID.fromString(zaehlung.getId()));
+                if (zaehlstelle != null) {
+                    zaehlung.setZaehlstelleId(String.valueOf(zaehlstelle.getId()));
+                    zaehlung.setSichtbarDatenportal(zaehlstelle.getSichtbarDatenportal());
                 }
-            }));
+            });
 
             dto.setZaehlungenSuggests(sucheZaehlungSuggestDtos);
         }
 
         // Wörter
-        dto.setWordSuggests(this.getSuggestions(query));
+        dto.setWordSuggests(this.getWordSuggestions(query));
 
-        if (searchAndFilterOptions.isSearchInMessstellen()) {
+        if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
             // Messstellen
-            dto.setMessstellenSuggests(getMessstellenSuggest(q, searchAndFilterOptions));
+            final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
+                    searchAndFilterOptionsDto.getFahrzeugklassen());
+            dto.setMessstellenSuggests(getMessstellenSuggest(formattedQuery, searchAndFilterOptions));
         }
 
         return dto;
@@ -253,7 +269,7 @@ public class SucheService {
      *
      * @param query Suchanfrage; bei einer leeren Suchanfrage werden alle Erhebungsstellen
      *            berücksichtigt
-     * @param searchAndFilterOptions Auswahl der zu durchsuchenden Erhebungsstellenarten und
+     * @param searchAndFilterOptionsDto Auswahl der zu durchsuchenden Erhebungsstellenarten und
      *            Verkehrsarten der Messstellen
      * @param isForAdminportal {@code true}, wenn die Anfrage für das Adminportal ausgeführt wird,
      *            sonst {@code false}
@@ -269,53 +285,42 @@ public class SucheService {
     )
     public Set<ErhebungsstelleKarteDTO> sucheErhebungsstellenForKarte(
             final String query,
-            final SearchAndFilterOptionsDTO searchAndFilterOptions,
+            final SearchAndFilterOptionsDTO searchAndFilterOptionsDto,
             final boolean isForAdminportal) {
         log.debug("Zugriff auf den Service #sucheErhebungsstelle");
         final Set<ErhebungsstelleKarteDTO> searchResult = new HashSet<>();
-        if (searchAndFilterOptions.isSearchInMessstellen()) {
+        // query besteht aus nicht gültigen Zeichen
+        if (StringUtils.isNotBlank(query) && this.createQueryString(query).isBlank()) {
+            return searchResult;
+        }
+        if (searchAndFilterOptionsDto.isSearchInMessstellen()) {
+            final var searchAndFilterOptions = new SearchAndFilterOptionsMessstelle(searchAndFilterOptionsDto.getStadtbezirkNummern(),
+                    searchAndFilterOptionsDto.getFahrzeugklassen());
             final Set<MessstelleKarteDTO> messstellen = sucheMessstellenForKarte(query, searchAndFilterOptions);
             searchResult.addAll(messstellen);
         }
-        if (searchAndFilterOptions.isSearchInZaehlstellen()) {
-            final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, isForAdminportal);
+        if (searchAndFilterOptionsDto.isSearchInZaehlstellen()) {
+            final var searchAndFilterOptions = this.searchAndFilterOptionsMapper
+                    .toSearchAndFilterOptionsZaehlstelle(searchAndFilterOptionsDto);
+            final Set<ZaehlstelleKarteDTO> zaehlstellen = sucheZaehlstellenForKarte(query, searchAndFilterOptions, isForAdminportal);
             searchResult.addAll(zaehlstellen);
         }
         return searchResult;
     }
 
     /**
-     * Sucht Zählstellen für die Karte per Volltext oder Datumsbereich und filtert ihre Zählungen
-     * abhängig
-     * von Portal und Benutzerrolle.
+     * Sucht Zählstellen für die Karte per Volltext und filtert ihre Zählungen
+     * abhängig von Portal und Benutzerrolle.
      *
      * @param query Suchanfrage; bei leerer Anfrage werden alle Zählstellen berücksichtigt
      * @param isForAdminportal ob die Anfrage vom Adminportal stammt
      * @return Karten-DTOs der passenden Zählstellen
      */
-    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final boolean isForAdminportal) {
-        final List<ZaehlstelleEntity> zaehlstellen;
-        final PageRequest pageable = PageRequest.of(0, 10000);
-        if (StringUtils.isEmpty(query)) {
-            zaehlstellen = this.zaehlstellenRepository.findAll();
-        } else {
-            if (this.isDatumsbereichSuche(query)) {
-                final String[] words = query.split(StringUtils.SPACE);
-                final LocalDate startDate = this.getLocalDateOfString(words[1]);
-                final LocalDate endDate = this.getLocalDateOfString(words[3]);
-                // Extraktion aller Zählstellen welche Zählungen im Zeitraum gegeben in der Suchquery besitzen.
-                zaehlstellen = this.zaehlstellenRepository.findAll()
-                        .stream()
-                        .filter(zaehlstelle -> zaehlstelle.getZaehlungen()
-                                .stream()
-                                .anyMatch(zaehlung -> this.isDateEqualOrAfter(zaehlung.getDatum(), startDate)
-                                        && this.isDateEqualOrBefore(zaehlung.getDatum(), endDate)))
-                        .toList();
-            } else {
-                final String q = this.createQueryString(query);
-                zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, pageable).toList();
-            }
-        }
+    private Set<ZaehlstelleKarteDTO> sucheZaehlstellenForKarte(final String query, final SearchAndFilterOptionsZaehlstelle searchAndFilterOptions,
+            final boolean isForAdminportal) {
+        final Pageable pageable = StringUtils.isBlank(query) ? Pageable.unpaged() : PageRequest.of(0, 10000);
+        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        final List<ZaehlstelleEntity> zaehlstellen = this.zaehlstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
         return this.filterZaehlstellenKarte(zaehlstellen, isForAdminportal);
     }
 
@@ -327,11 +332,9 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return passende Messstellenvorschläge
      */
-    private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final Page<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, PageRequest.of(0, 3));
+    private List<SucheMessstelleSuggestDTO> getMessstellenSuggest(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
+        final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(query, searchAndFilterOptions, PageRequest.of(0, 3));
         final List<SucheMessstelleSuggestDTO> sucheMessstelleSuggestDTOS = messstellen.stream()
-                .filter(messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart())
-                        .contains(messstelle.getDetektierteVerkehrsart()))
                 .map(this.messstelleMapper::bean2SucheMessstelleSuggestDto)
                 .collect(Collectors.toList());
         log.debug("Found {} messstelle(n)", sucheMessstelleSuggestDTOS.size());
@@ -345,57 +348,12 @@ public class SucheService {
      * @param searchAndFilterOptions Filteroptionen für die Verkehrsart
      * @return Karten-DTOs der passenden Messstellen
      */
-    private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsDTO searchAndFilterOptions) {
-        final List<MessstelleEntity> messstellen;
-        final PageRequest pageable = PageRequest.of(0, 10000);
-        if (StringUtils.isEmpty(query)) {
-            messstellen = this.messstellenRepository.findAll();
-        } else {
-            final String q = this.createQueryString(query);
-            log.debug("query '{}'", q);
-            messstellen = this.messstellenRepository.suggestSearch(q, pageable).toList();
-        }
-        final var filteredMessstellen = messstellen.stream().filter(
-                messstelle -> CollectionUtils.emptyIfNull(searchAndFilterOptions.getMessstelleVerkehrsart()).contains(messstelle.getDetektierteVerkehrsart()))
-                .toList();
-        return sucheMapper.messstelleToMessstelleKarteDTO(filteredMessstellen, stadtbezirkService);
-    }
-
-    private boolean isDateEqualOrAfter(final LocalDate datum, final LocalDate datumAfter) {
-        return datum.isEqual(datumAfter) || datum.isAfter(datumAfter);
-    }
-
-    private boolean isDateEqualOrBefore(final LocalDate datum, final LocalDate datumBefore) {
-        return datum.isBefore(datumBefore) || datum.isEqual(datumBefore);
-    }
-
-    /**
-     * Hilfmethode, um zu testen, ob es sich um eine Suche nach einem Datumsbereich handelt. Kriterien:
-     * - Exakt 4 Suchbegriffe enthalten
-     * - 'von' und 'bis' müssen enthalten sein
-     * - 'von' ist Begriff 1, 'bis' ist Begriff 3
-     * - Begriffe 2 und 4 sind ein Datum
-     *
-     * @param query Suchanfrage
-     * @return true/false
-     */
-    private boolean isDatumsbereichSuche(final String query) {
-        final String[] split = query.trim().split(StringUtils.SPACE);
-        if (query.contains("von") && query.contains("bis") && split.length == 4) {
-            return split[0].trim().equalsIgnoreCase("von") && split[2].trim().equalsIgnoreCase("bis") && this.isDate(split[1]) && this.isDate(split[3]);
-        }
-        return false;
-    }
-
-    /**
-     * Wandelt einen String der Form dd.MM.YYYY in ein Localdate an
-     *
-     * @param dateAsString Datum als String
-     * @return LocalDate
-     */
-    private LocalDate getLocalDateOfString(final String dateAsString) {
-        final String[] splitted = this.cleanseDateAndReturnIfWordIsDateOrJustReturnWord(dateAsString).split("\\.");
-        return LocalDate.of(Integer.parseInt(splitted[2]), Integer.parseInt(splitted[1]), Integer.parseInt(splitted[0]));
+    private Set<MessstelleKarteDTO> sucheMessstellenForKarte(final String query, final SearchAndFilterOptionsMessstelle searchAndFilterOptions) {
+        final Pageable pageable = StringUtils.isBlank(query) ? Pageable.unpaged() : PageRequest.of(0, 10000);
+        final String q = StringUtils.isBlank(query) ? StringUtils.EMPTY : this.createQueryString(query);
+        log.debug("query '{}'", q);
+        final List<MessstelleEntity> messstellen = this.messstellenRepository.suggestSearch(q, searchAndFilterOptions, pageable);
+        return sucheMapper.messstelleToMessstelleKarteDTO(messstellen, stadtbezirkService);
     }
 
     /**
@@ -486,224 +444,59 @@ public class SucheService {
 
     /**
      * Holt die Suggestions passend zur Query.
-     * <p>
-     * Es findet die Verwendung des Completion Suggester Anwendung:
-     * <a href=
-     * "https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester">...</a>
      *
      * @param q text
      * @return Liste an Vorschlaegen
      */
-    @SneakyThrows
-    private List<SucheWordSuggestDTO> getSuggestions(final String q) {
+    private List<SucheWordSuggestDTO> getWordSuggestions(final String q) {
+        if (StringUtils.isBlank(q)) {
+            return List.of();
+        }
+
         final String[] splittedWords = q.split(StringUtils.SPACE);
         final String query = splittedWords[splittedWords.length - 1];
         final String[] wordsForPrefix = ArrayUtils.subarray(splittedWords, 0, splittedWords.length - 1);
-        final String prefix = Stream.of(wordsForPrefix)
-                /*
-                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-                 * und dann entsprechend aufbereitet, dass damit
-                 * gesucht werden kann.
-                 */
-                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-                .collect(Collectors.joining(StringUtils.SPACE))
+        final String prefix = String.join(StringUtils.SPACE, wordsForPrefix)
                 .concat(StringUtils.SPACE);
 
-        /*
-         * Erstellen der Query:
-         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-         */
-        final var completionSuggester = new CompletionSuggester.Builder()
-                .field("suggest")
-                .fuzzy(fuzzyBuilder -> fuzzyBuilder.fuzziness("0"))
-                .skipDuplicates(true)
-                .size(3)
-                .build();
-        final var fieldSuggester = new FieldSuggester.Builder()
-                .prefix(query)
-                .completion(completionSuggester)
-                .build();
-        final var suggester = new Suggester.Builder()
-                .suggesters("zaehlstelle-suggest", fieldSuggester)
-                .build();
-        final var searchRequest = new SearchRequest.Builder()
-                .index(elasticsearchOperations.getIndexCoordinatesFor(CustomSuggest.class).getIndexName())
-                .source(sourceBuilder -> sourceBuilder.filter(filterBuilder -> filterBuilder.includes("suggest")))
-                .suggest(suggester)
-                .build();
+        final String escapedQuery = query
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
 
-        /*
-         * Ausführen der Query und Extrahieren der Suchwortvorschläge:
-         * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#querying
-         *
-         * Die nachfolgenden Aufrufe der Fluent-API bilden den Aufbau der Response eines
-         * Completion-Suggester ab.
-         */
-        return elasticsearchClient
-                .search(searchRequest, CustomSuggest.class)
-                .suggest()
-                .values()
+        return this.customSuggestRepository.findSuggestionsStartingWith(escapedQuery, PageRequest.of(0, 3))
                 .stream()
-                .filter(CollectionUtils::isNotEmpty)
-                .flatMap(Collection::stream)
-                .flatMap(suggestion -> CollectionUtils.emptyIfNull(suggestion.completion().options()).stream())
-                .map(CompletionSuggestOption::text)
                 .filter(StringUtils::isNotEmpty)
-                .filter(suggestedText -> {
-                    if (isDatumsbereichSuggestion(prefix) && isDate(suggestedText)) {
-                        final LocalDate prefixDate = getLocalDateOfString(wordsForPrefix[1]);
-                        final LocalDate suggestedDate = getLocalDateOfString(suggestedText);
-                        return suggestedDate.isAfter(prefixDate);
-                    }
-                    return true;
-                })
                 .map(suggestedText -> prefix + suggestedText)
                 .map(SucheWordSuggestDTO::new)
                 .toList();
-    }
 
-    /**
-     * Hilfmethode, um zu testen, ob es sich um eine Suggestion nach einem Datumsbereich handelt.
-     * Kriterien:
-     * - Exakt 3 Suchbegriffe enthalten
-     * - 'von' und 'bis' müssen enthalten sein
-     * - 'von' ist Begriff 1, 'bis' ist Begriff 3
-     * - Begriffe 2 ist ein Datum
-     *
-     * @param query Suchanfrage
-     * @return true/false
-     */
-    private boolean isDatumsbereichSuggestion(final String query) {
-        final String[] split = query.trim().split(StringUtils.SPACE);
-        if (query.contains("von") && query.contains("bis") && split.length == 3) {
-            return split[0].trim().equalsIgnoreCase("von") && split[2].trim().equalsIgnoreCase("bis") && this.isDate(split[1]);
-        }
-        return false;
-    }
-
-    /**
-     * Findet alle Zählungen, die zur Suchanfrage passen könnten.
-     *
-     * @param pz zeahlstellen
-     * @param query suchanfrage
-     * @return liste zaehlungen
-     */
-    private List<ZaehlungEntity> findZaehlung(final Page<ZaehlstelleEntity> pz, final String query) {
-        return pz.get()
-                .map(zst -> this.checkZaehlstelleForZaehlung(zst, query))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Check die Zählstelle, ob sich darin Zählungen befinden, die direkt angezeigt werden können. Im
-     * ersten Schritt werden hierfür das Datum und der
-     * Projektname hergenommen. Bei Bedarf können diese zwei Parameter auch durch weitere Attrubute
-     * erweitert werden.
-     *
-     * @param zaehlstelle zu pruefen
-     * @param query Suchwoerter
-     * @return passende ZaehlungEntity
-     */
-    public Optional<ZaehlungEntity> checkZaehlstelleForZaehlung(final ZaehlstelleEntity zaehlstelle, final String query) {
-        final Optional<ZaehlungEntity> optionalZaehlung;
-        if (!zaehlstelle.getZaehlungen().isEmpty()) {
-            final List<String> words = Lists.newArrayList(query.split(StringUtils.SPACE));
-            optionalZaehlung = zaehlstelle.getZaehlungen().stream()
-                    .filter(z -> this.filterZaehlung(words, z))
-                    .findAny();
-        } else {
-            optionalZaehlung = Optional.empty();
-        }
-        return optionalZaehlung;
-    }
-
-    /**
-     * Prüft, ob eines der Suchworte auf die angegebenen Attribute einer Zählung passt.
-     *
-     * @param words Liste der Suchworte
-     * @param z ZaehlungEntity
-     * @return gefunden = true
-     */
-    public boolean filterZaehlung(final List<String> words, final ZaehlungEntity z) {
-        final Optional<String> finding = words.stream()
-                .filter(
-                        w -> z.getDatum().format(DATE_TIME_FORMATTER).startsWith(this.cleanseDateAndReturnIfWordIsDateOrJustReturnWord(w)) ||
-                                z.getSuchwoerter().stream().anyMatch(s -> StringUtils.startsWithIgnoreCase(s, w)))
-                .findAny();
-        return finding.isPresent();
     }
 
     /**
      * Erstellt den Query String mit suffix Wildcards. Dadurch muss der Anwender sich gar keine Gedanken
-     * machen, ob er jetzt eine Wildcard benötigt, oder
-     * nicht.
+     * machen, ob er jetzt eine Wildcard benötigt, oder nicht. Alle Zeichen außer Unicode-Buchstaben
+     * und Ziffern werden als Trenner behandelt. Damit werden insbesondere die PostgreSQL-tsquery-
+     * Operatoren {@code &}, {@code |}, {@code !}, {@code <->} und {@code <N>} sowie Gruppierungen mit
+     * Klammern und die Operatorzeichen {@code :} und {@code *} nicht als Syntax übernommen.
      *
      * @param query Suchquery
-     * @return Suchquery mit Wildcards
+     * @return bereinigte Suchquery mit Präfix-Wildcards; leer, wenn die Eingabe keine Buchstaben oder
+     *         Ziffern enthält
      */
     public String createQueryString(final String query) {
-        final var wildcard = "* ";
-        final String[] words = query.split(StringUtils.SPACE);
-        return Stream.of(words)
-                /*
-                 * Es wird jedes Wort geprüft, ob es ein Datum ist
-                 * und dann entsprechend aufbereitet, dass damit
-                 * gesucht werden kann.
-                 */
-                .map(this::cleanseDateAndReturnIfWordIsDateOrJustReturnWord)
-                .collect(Collectors.joining(wildcard))
+        // Nur Buchstaben und Ziffern in die tsquery übernehmen;
+        // Operatorzeichen werden zu Trennern.
+        final String sanitizedQuery = query.replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+        if (sanitizedQuery.isEmpty()) {
+            return StringUtils.EMPTY;
+        }
+
+        final var wildcard = ":* "; // PostgreSQL-Präfixsyntax
+        final String[] words = sanitizedQuery.split("\\s+");
+        return String.join(wildcard, words)
                 .concat(wildcard)
                 .trim();
-    }
-
-    /**
-     * Checkt, ob ein Suchstring ein Datum ist.
-     *
-     * @param x Suchstring
-     * @return Datum oder nicht
-     */
-    public boolean isDate(final String x) {
-        return DE_DATE.matcher(x).matches();
-    }
-
-    /**
-     * Fügt in ein Datum führende Nullen ein und ergänzt das Jahr ggf. um die Tausender. Wenn es sich
-     * nicht um ein Datum handelt, dann wird einfach der String
-     * wieder zurück gegeben.
-     *
-     * @param word Suchwort
-     * @return korrigiertes Datum oder ursprüngliches Wort
-     */
-    public String cleanseDateAndReturnIfWordIsDateOrJustReturnWord(final String word) {
-
-        if (this.isDate(word)) {
-            final String[] x = word.split("\\.");
-            final StringBuilder result = new StringBuilder();
-
-            if (x.length > 0) {
-                final String d = x[0].length() < 2 ? 0 + x[0] : x[0];
-                result.append(d).append(".");
-            }
-
-            if (x.length > 1) {
-                final String m = x[1].length() < 2 ? 0 + x[1] : x[1];
-                result.append(m).append(".");
-            }
-
-            if (x.length > 2) {
-                int yearPrefix = 20;
-                if (Integer.parseInt(x[2]) > 88) {
-                    yearPrefix = 19;
-                }
-                final String y = x[2].length() < 4 ? yearPrefix + x[2] : x[2];
-                result.append(y);
-            }
-            return result.toString();
-        } else {
-            return word;
-        }
     }
 
     /**

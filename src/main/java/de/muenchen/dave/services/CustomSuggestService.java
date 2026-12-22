@@ -28,7 +28,7 @@ public class CustomSuggestService {
      * @param zaehlstelle neue zu verschlagwortende ZaehlstelleEntity
      */
     public void createSuggestionsForZaehlstelle(final ZaehlstelleEntity zaehlstelle) {
-        this.createSuggestions(zaehlstelle.getId(), CustomSuggestGenerator.forZaehlstelle(zaehlstelle));
+        this.createSuggestions(zaehlstelle.getId(), SuchwoerterNeuGenerator.generateSuchwoerterNeu(zaehlstelle));
     }
 
     /**
@@ -37,7 +37,7 @@ public class CustomSuggestService {
      * @param zaehlung neue zu verschlagwortende ZaehlungEntity
      */
     public void createSuggestionsForZaehlung(final ZaehlungEntity zaehlung) {
-        this.createSuggestions(zaehlung.getId(), CustomSuggestGenerator.forZaehlung(zaehlung));
+        this.createSuggestions(zaehlung.getId(), SuchwoerterNeuGenerator.generateSuchwoerterNeu(zaehlung));
     }
 
     /**
@@ -46,7 +46,7 @@ public class CustomSuggestService {
      * @param messstelle neue zu verschlagwortende Messstelle
      */
     public void createSuggestionsForMessstelle(final MessstelleEntity messstelle) {
-        this.createSuggestions(messstelle.getId(), CustomSuggestGenerator.forMessstelle(messstelle));
+        this.createSuggestions(messstelle.getId(), SuchwoerterNeuGenerator.generateSuchwoerterNeu(messstelle));
     }
 
     /**

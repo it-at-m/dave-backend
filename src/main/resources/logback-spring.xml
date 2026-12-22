@@ -6,7 +6,7 @@
 
     <springProperty scope="context" name="springAppName" source="spring.application.name"/>
 
-    <springProfile name="local | unittest | debugging">
+    <springProfile name="local | local-447 | unittest | debugging">
         <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
             <encoder>
                 <pattern>
