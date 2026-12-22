@@ -18,7 +18,7 @@ Enthält die Konfiguration für pgAdmin zum automatischen Verbinden mit der Date
     - ./env
     - ./docker-compose.yml
 3. Podman starten
-4. docker-compose.yml im Oirdner mit den obig beschriebenen Dateien mit Befehl starten `podman compose up`
+4. docker-compose.yml im Ordner mit den obig beschriebenen Dateien mit Befehl starten `podman compose up`
 
 Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für folgende Bereiche angelegt. Diese überstehen den Neustart des Rechners und des Containers.
 * pg_data: Enthält die Daten der Postgre-Datenbank
@@ -28,8 +28,8 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 * kibana-data: Enthält die Daten von Kibana
 
 # Backup in Postgre einspielen
-1. Im Browser http://localhost:5050/ aufrufen (PG4Admin)
-2. Mit der Datenbank dave-db verbinden, Login mit Nutzer **dave**. Passwort **1234**
+1. Im Browser `http://localhost:5050/` aufrufen (PG4Admin)
+2. Mit der Datenbank `dave-db` verbinden, Login mit Nutzer **dave**. Passwort **1234**
 3. Unter Schemas das Schema **dave** anlegen
 4. Rechte Maustaste auf das neue Schema und **Restore** auswählen
 5. Unter Filename das Icon rechts anklicken, dann auf die 3 Pünktchen gehen und Upload auswählen. 
@@ -45,12 +45,12 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 4. Alle Files des Backups nach _data kopieren: `cp -r /mnt/c/path/to/backup/* _data`
 
 ## Snapshot mittels Kibana einspielen
-1. Im Browser http://localhost:5601 aufrufen
+1. Im Browser `http://localhost:5601` aufrufen
 2. Login mit Nutzer **elastic**. Passwort **changeme**
 3. Management -> Stack Management -> Snapshot and Restore wechseln (http://localhost:5601/app/management/data/snapshot_restore/snapshots)
 4. Einmalig das Repository einrichten (register repository)
    1. Beliebigen Namen vergeben und Shared file system auswählen. Weiter mit next 
-   2. Unter Location folgendes eintragen: /usr/share/elasticsearch/backup , Readonly repository aktivieren und weiter mit register.
+   2. Unter Location folgendes eintragen: `/usr/share/elasticsearch/backup` , Readonly repository aktivieren und weiter mit register.
    3. Im Reiter Snapshots auf den Name des Backup klicke und restore auswählen
    4. Unter Data Streams and indices alle abwählen und nur die Indices von Dave aktivieren.
    5. Zweimal weiter mit next, dann auf restore snapshot klicken
@@ -60,8 +60,8 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 # Erzeugen des Fingerprints
 Damit das Backend mit dem Elasticsearch-Server kommunizieren kann, wird der Fingerprint des Zertifikats benötigt.
 1. Podman -> Containers -> elastic-1 -> terminal
-2. cd config/certs/elastic
-3. openssl x509 -fingerprint -sha256 -in elastic.crt
+2. `cd config/certs/elastic`
+3. `openssl x509 -fingerprint -sha256 -in elastic.crt`
 4. Fingerprint kopieren und in application-local.yml einfügen.
 
 # Anpassungen application-local.yml
