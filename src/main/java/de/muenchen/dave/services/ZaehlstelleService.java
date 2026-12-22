@@ -631,13 +631,15 @@ public class ZaehlstelleService {
         // Alle Zählstellen mit Zählungen im Status INSTRUCTED suchen
         final List<ZaehlstelleEntity> allByZaehlungenStatusInstructed = this.zaehlstellenRepository.findAllByZaehlungenStatus(Status.INSTRUCTED);
         for (final ZaehlstelleEntity zaehlstelle : allByZaehlungenStatusInstructed) {
-            for (final ZaehlungEntity zaehlung : zaehlstelle.getZaehlungen()) {
-                if (Objects.equals(zaehlung.getStatus(), Status.INSTRUCTED)) {
-                    // Wenn Das Datum der Zählung <= LocalDate.now() ist, dann Status auf COUNTING ändern
-                    if (zaehlung.getDatum().isBefore(LocalDate.now()) || zaehlung.getDatum().isEqual(LocalDate.now())) {
-                        this.updateStatusOfZaehlung(zaehlung, Status.COUNTING, zaehlstelle);
-                    }
-                }
+            // Erst nach dem Durchlaufen aktualisieren, da erneuereZaehlung die Liste der Zählungen ersetzt,
+            // sonst ConcurrentModificationException
+            final List<ZaehlungEntity> zaehlungenToUpdate = zaehlstelle.getZaehlungen().stream()
+                    .filter(zaehlung -> Objects.equals(zaehlung.getStatus(), Status.INSTRUCTED))
+                    // Wenn das Datum der Zählung <= LocalDate.now() ist, dann Status auf COUNTING ändern.
+                    .filter(zaehlung -> !zaehlung.getDatum().isAfter(LocalDate.now()))
+                    .toList();
+            for (final ZaehlungEntity zaehlung : zaehlungenToUpdate) {
+                this.updateStatusOfZaehlung(zaehlung, Status.COUNTING, zaehlstelle);
             }
         }
     }
@@ -692,10 +694,13 @@ public class ZaehlstelleService {
     public void updateStatusOfZaehlung(final UUID zaehlungId, final Status newStatus) throws BrokenInfrastructureException {
         final Optional<ZaehlstelleEntity> zaehlstelle = this.zaehlstellenRepository.findByZaehlungenId(zaehlungId);
         if (zaehlstelle.isPresent()) {
-            for (final ZaehlungEntity zaehlung : zaehlstelle.get().getZaehlungen()) {
-                if (zaehlung.getId().equals(zaehlungId)) {
-                    this.updateStatusOfZaehlung(zaehlung, newStatus, zaehlstelle.get());
-                }
+            // Die Zählung erst nach der Suche erneuern, da dabei die Zählungsliste ersetzt wird,
+            // sonst ConcurrentModificationException
+            final Optional<ZaehlungEntity> zaehlung = zaehlstelle.get().getZaehlungen().stream()
+                    .filter(z -> z.getId().equals(zaehlungId))
+                    .findFirst();
+            if (zaehlung.isPresent()) {
+                this.updateStatusOfZaehlung(zaehlung.get(), newStatus, zaehlstelle.get());
             }
         }
     }
