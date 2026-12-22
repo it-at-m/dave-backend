@@ -11,8 +11,14 @@ Im File .env sind drei Variablen für die docker-compose.yml hinterlegt:
 Enthält die Konfiguration für pgAdmin zum automatischen Verbinden mit der Datenbank.
 
 # Allgemein
-1. Podman starten
-2. docker-compose.yml starten (docker compose up)
+
+1. Die im stack-Ordner befindlichen Dateien in folgender Struktur lokal ablegen.
+    - ./pgadmin/pgpass
+    - ./pgadmin/servers.json
+    - ./env
+    - ./docker-compose.yml
+3. Podman starten
+4. docker-compose.yml im Ordner mit den obig beschriebenen Dateien mit Befehl starten `podman compose up`
 
 Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für folgende Bereiche angelegt. Diese überstehen den Neustart des Rechners und des Containers.
 * pg_data: Enthält die Daten der Postgre-Datenbank
@@ -22,28 +28,29 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 * kibana-data: Enthält die Daten von Kibana
 
 # Backup in Postgre einspielen
-1. Im Browser http://localhost:5050/ aufrufen (PG4Admin)
-2. Mit der Datenbank dave-db verbinden, Login mit Nutzer **dave**. Passwort **1234**
-3. Unter Schemas die beiden Schemata **dave** und **dave_ng** anlegen
-4. Rechte Maustaste auf eines der neuen Schemata und **Restore** auswählen
+1. Im Browser `http://localhost:5050/` aufrufen (PG4Admin)
+2. Mit der Datenbank `dave-db` verbinden, Login mit Nutzer **dave**. Passwort **1234**
+3. Unter Schemas das Schema **dave** anlegen
+4. Rechte Maustaste auf das neue Schema und **Restore** auswählen
 5. Unter Filename das Icon rechts anklicken, dann auf die 3 Pünktchen gehen und Upload auswählen. 
-6. Hier die beiden Backup-Files **dave-schema und **dave-ng-schema** hochladen. 
-7. Zuletzt nun im jeweiligen Schema das passende Backup auswählen uns einspielen.
+6. Hier das Backup-File hochladen. 
+7. Nun das Backup auswählen und im Tab **Data Options** im Abschnitt **Do not save** die Slider für **Owner** und **Privileges** aktivieren.
+8. **Restore** ausführen.
 
 # Backup mittels Kibana einspielen
-## Backup vorberieten (WSL)
-1. WSL als podman-machine-default starten
-2. Verzeichnis wechseln ins Volume vom Backup: cd /home/user/.local/share/containers/storage/volumes/dave-stack_elastic-backup
-3. Rechte des Ordners _data anpassen: sudo chmod 777 _data
-4. Alle Files des Backups nach _data kopieren: cp -r /mnt/c/path/to/backup/backup_es/* _data
+## Backup vorbereiten (WSL)
+1. WSL als podman-machine-default mit Befehl `wsl -d podman-machine-default` starten
+2. Verzeichnis wechseln ins Volume vom Backup: `cd /home/user/.local/share/containers/storage/volumes/dave-stack_elastic-backup`
+3. Rechte des Ordners _data anpassen: `sudo chmod 777 _data`
+4. Alle Files des Backups nach _data kopieren: `cp -r /mnt/c/path/to/backup/* _data`
 
 ## Snapshot mittels Kibana einspielen
-1. Im Browser http://localhost:5601 aufrufen
+1. Im Browser `http://localhost:5601` aufrufen
 2. Login mit Nutzer **elastic**. Passwort **changeme**
 3. Management -> Stack Management -> Snapshot and Restore wechseln (http://localhost:5601/app/management/data/snapshot_restore/snapshots)
 4. Einmalig das Repository einrichten (register repository)
    1. Beliebigen Namen vergeben und Shared file system auswählen. Weiter mit next 
-   2. Unter Location folgendes eintragen: /usr/share/elasticsearch/backup , Readonly repository aktivieren und weiter mit register.
+   2. Unter Location folgendes eintragen: `/usr/share/elasticsearch/backup` , Readonly repository aktivieren und weiter mit register.
    3. Im Reiter Snapshots auf den Name des Backup klicke und restore auswählen
    4. Unter Data Streams and indices alle abwählen und nur die Indices von Dave aktivieren.
    5. Zweimal weiter mit next, dann auf restore snapshot klicken
@@ -53,8 +60,8 @@ Beim ersten Start der docker-compose.yml wird je ein persistentes Volume für fo
 # Erzeugen des Fingerprints
 Damit das Backend mit dem Elasticsearch-Server kommunizieren kann, wird der Fingerprint des Zertifikats benötigt.
 1. Podman -> Containers -> elastic-1 -> terminal
-2. cd config/certs/elastic
-3. openssl x509 -fingerprint -sha256 -in elastic.crt
+2. `cd config/certs/elastic`
+3. `openssl x509 -fingerprint -sha256 -in elastic.crt`
 4. Fingerprint kopieren und in application-local.yml einfügen.
 
 # Anpassungen application-local.yml
