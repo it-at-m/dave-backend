@@ -22,7 +22,7 @@ class ExternalZaehlungKoordinatenTest {
     private final ZaehlstellenRepository repository = mock(ZaehlstellenRepository.class);
     private final ZaehlstelleMapper mapper = Mappers.getMapper(ZaehlstelleMapper.class);
     private final ZaehlstelleService zaehlstelleService = new ZaehlstelleService(
-            null, mapper, null, null, repository, null, null, null, null, null, null);
+            null, mapper, null, null, repository, null, null, null, null, null);
 
     ExternalZaehlungKoordinatenTest() throws BrokenInfrastructureException {
     }

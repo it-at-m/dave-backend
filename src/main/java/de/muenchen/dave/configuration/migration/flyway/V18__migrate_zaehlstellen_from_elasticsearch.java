@@ -57,7 +57,6 @@ public class V18__migrate_zaehlstellen_from_elasticsearch
                  created_time,
                 version,
                 nummer,
-                stadtbezirk,
                 stadtbezirk_nummer,
                 kommentar,
                 latitude,
@@ -74,7 +73,6 @@ public class V18__migrate_zaehlstellen_from_elasticsearch
                 :createdTime,
                 :version,
                 :nummer,
-                :stadtbezirk,
                 :stadtbezirkNummer,
                 :kommentar,
                 :latitude,
@@ -236,7 +234,6 @@ public class V18__migrate_zaehlstellen_from_elasticsearch
                 .createdTime(LocalDateTime.now())
                 .version(INITIAL_VERSION)
                 .nummer(source.getNummer())
-                .stadtbezirk(source.getStadtbezirk())
                 .stadtbezirkNummer(source.getStadtbezirkNummer())
                 .kommentar(source.getKommentar())
                 .latitude(punkt == null ? null : punkt.getLat())
@@ -260,7 +257,6 @@ public class V18__migrate_zaehlstellen_from_elasticsearch
                 .addValue("createdTime", importObject.getCreatedTime())
                 .addValue("version", importObject.getVersion())
                 .addValue("nummer", importObject.getNummer())
-                .addValue("stadtbezirk", importObject.getStadtbezirk())
                 .addValue("stadtbezirkNummer", importObject.getStadtbezirkNummer())
                 .addValue("kommentar", importObject.getKommentar())
                 .addValue("latitude", importObject.getLatitude())
@@ -480,7 +476,6 @@ public class V18__migrate_zaehlstellen_from_elasticsearch
         private LocalDateTime createdTime;
         private Long version;
         private String nummer;
-        private String stadtbezirk;
         private Integer stadtbezirkNummer;
         private String kommentar;
         private Double latitude;

@@ -264,7 +264,6 @@ public class SucheServiceSpringTests {
         ZaehlstelleEntity z1 = new ZaehlstelleEntity();
         z1.setId(ZAEHLSTELLE_1_ID);
         z1.setNummer("Z01");
-        z1.setStadtbezirk("Moosach");
         z1.setLongitude(1D);
         z1.setLatitude(1D);
         z1.setSichtbarDatenportal(true);
@@ -297,7 +296,6 @@ public class SucheServiceSpringTests {
         ZaehlstelleEntity z2 = new ZaehlstelleEntity();
         z2.setId(ZAEHLSTELLE_2_ID);
         z2.setNummer("Z02");
-        z2.setStadtbezirk("Sendling");
         z2.setLongitude(2D);
         z2.setLatitude(2D);
         z2.setSichtbarDatenportal(true);
@@ -319,7 +317,6 @@ public class SucheServiceSpringTests {
         ZaehlstelleEntity z3 = new ZaehlstelleEntity();
         z3.setId(ZAEHLSTELLE_3_ID);
         z3.setNummer("Z03");
-        z3.setStadtbezirk("Schwabing");
         z3.setLatitude(3D);
         z3.setLongitude(3D);
         z3.setSichtbarDatenportal(true);
@@ -352,7 +349,6 @@ public class SucheServiceSpringTests {
         ZaehlstelleEntity z4 = new ZaehlstelleEntity();
         z4.setId(ZAEHLSTELLE_4_ID);
         z4.setNummer("Z04");
-        z4.setStadtbezirk("Bogenhausen");
         z4.setLatitude(4D);
         z4.setLongitude(4D);
         z4.setSichtbarDatenportal(true);
@@ -397,7 +393,6 @@ public class SucheServiceSpringTests {
         ZaehlstelleEntity z5 = new ZaehlstelleEntity();
         z5.setId(ZAEHLSTELLE_5_ID);
         z5.setNummer("Z05");
-        z5.setStadtbezirk("Moosach");
         z5.setLatitude(5D);
         z5.setLongitude(5D);
 

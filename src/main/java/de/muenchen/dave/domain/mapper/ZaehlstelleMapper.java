@@ -15,9 +15,9 @@ import de.muenchen.dave.domain.dtos.suche.SucheZaehlstelleSuggestDTO;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.StadtbezirkService;
-import de.muenchen.dave.util.SuchwortUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Set;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -59,19 +59,16 @@ public interface ZaehlstelleMapper {
     @Mapping(target = "zaehlungen", ignore = true)
     LadeZaehlstelleVisumDTO bean2ladeVisumDto(final ZaehlstelleEntity bean);
 
-    ZaehlstelleEntity bearbeiteDto2bean(final BearbeiteZaehlstelleDTO dto, @Context final StadtbezirkService stadtbezirkService);
+    ZaehlstelleEntity bearbeiteDto2bean(final BearbeiteZaehlstelleDTO dto);
 
     @AfterMapping
-    default void toZaehlstelle(@MappingTarget final ZaehlstelleEntity bean, final BearbeiteZaehlstelleDTO dto,
-            @Context final StadtbezirkService stadtbezirkService) {
+    default void toZaehlstelle(@MappingTarget final ZaehlstelleEntity bean, final BearbeiteZaehlstelleDTO dto) {
 
         bean.setLatitude(dto.getLat());
         bean.setLongitude(dto.getLng());
 
-        bean.setStadtbezirk(stadtbezirkService.getStadtbezirkName(bean.getStadtbezirkNummer()));
-
         // Suchworte setzen
-        final Set<String> generatedSuchwoerter = SuchwortUtil.generateSuchworteOfZaehlstelle(bean);
+        final Set<String> generatedSuchwoerter = new HashSet<>();
 
         if (CollectionUtils.isEmpty(bean.getSuchwoerter())) {
             bean.setSuchwoerter(new ArrayList<>());
@@ -84,11 +81,12 @@ public interface ZaehlstelleMapper {
         }
     }
 
-    SucheZaehlstelleSuggestDTO bean2SucheZaehlstelleSuggestDto(final ZaehlstelleEntity bean);
+    SucheZaehlstelleSuggestDTO bean2SucheZaehlstelleSuggestDto(final ZaehlstelleEntity bean, @Context final StadtbezirkService stadtbezirkService);
 
     @AfterMapping
-    default void toSucheZaehlstelleSuggestDto(@MappingTarget final SucheZaehlstelleSuggestDTO dto, final ZaehlstelleEntity bean) {
-        dto.setText(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk());
+    default void toSucheZaehlstelleSuggestDto(@MappingTarget final SucheZaehlstelleSuggestDTO dto, final ZaehlstelleEntity bean,
+            @Context final StadtbezirkService stadtbezirkService) {
+        dto.setText(bean.getNummer() + StringUtils.SPACE + stadtbezirkService.getStadtbezirkName(bean.getStadtbezirkNummer()));
     }
 
     LeseZaehlstelleDTO bean2LeseZaehlstelleDto(final ZaehlstelleEntity bean);

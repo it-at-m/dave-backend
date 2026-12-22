@@ -1,14 +1,9 @@
 package de.muenchen.dave.domain.mapper;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasProperty;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 import static org.mockito.ArgumentMatchers.any;
 
-import com.google.common.base.Splitter;
 import de.muenchen.dave.domain.dtos.BearbeiteZaehlstelleDTORandomFactory;
 import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.dtos.LeseZaehlstelleDTO;
@@ -21,9 +16,7 @@ import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.StadtbezirkService;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
@@ -37,16 +30,10 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testBearbeiteDto2bean() {
         BearbeiteZaehlstelleDTO dto = BearbeiteZaehlstelleDTORandomFactory.getOne();
-        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
-        Mockito.when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
-        ZaehlstelleEntity bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkService);
+        ZaehlstelleEntity bean = this.mapper.bearbeiteDto2bean(dto);
 
-        final Set<String> stadtbezirke = new HashSet<>(Splitter.on("-").omitEmptyStrings().trimResults().splitToList(bean.getStadtbezirk()));
         final List<String> expected = new ArrayList<>(dto.getCustomSuchwoerter());
-        if (stadtbezirke.size() > 1) {
-            expected.addAll(stadtbezirke);
-        }
-        expected.add(bean.getStadtbezirk());
+
         assertThat(bean, hasProperty("nummer", equalTo(dto.getNummer())));
         assertThat(bean, hasProperty("stadtbezirkNummer", equalTo(dto.getStadtbezirkNummer())));
 
@@ -55,7 +42,7 @@ public class ZaehlstelleMapperTests {
         assertThat(bean, hasProperty("longitude", equalTo(dto.getPunkt().getLon())));
 
         dto.setPunkt(null);
-        bean = this.mapper.bearbeiteDto2bean(dto, stadtbezirkService);
+        bean = this.mapper.bearbeiteDto2bean(dto);
         var punkt = new GeoPointDTOAdapter(dto.getLat(), dto.getLng());
         assertThat(bean, hasProperty("latitude", equalTo(punkt.getLat())));
         assertThat(bean, hasProperty("longitude", equalTo(punkt.getLon())));
@@ -70,14 +57,10 @@ public class ZaehlstelleMapperTests {
         final BearbeiteZaehlstelleDTO dto = new BearbeiteZaehlstelleDTO();
         dto.setStadtbezirkNummer(12);
         dto.setCustomSuchwoerter(List.of("Eigener Suchbegriff"));
-        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
-        Mockito.when(stadtbezirkService.getStadtbezirkName(12)).thenReturn("Schwabing-West");
 
-        final ZaehlstelleEntity bean = mapper.bearbeiteDto2bean(dto, stadtbezirkService);
+        final ZaehlstelleEntity bean = mapper.bearbeiteDto2bean(dto);
 
-        assertThat(bean.getStadtbezirk(), is("Schwabing-West"));
-        assertThat(bean.getSuchwoerter(), containsInAnyOrder("Schwabing", "West", "Schwabing-West", "Eigener Suchbegriff"));
-        Mockito.verify(stadtbezirkService).getStadtbezirkName(12);
+        assertThat(bean.getSuchwoerter(), containsInAnyOrder("Eigener Suchbegriff"));
     }
 
     @Test
@@ -100,10 +83,13 @@ public class ZaehlstelleMapperTests {
     @Test
     public void testToSucheCounterSuggestDto() {
         ZaehlstelleEntity bean = ZaehlstelleRandomFactory.getOne();
-        SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean);
+        final StadtbezirkService stadtbezirkService = Mockito.mock(StadtbezirkService.class);
+        Mockito.when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing-West");
+
+        SucheZaehlstelleSuggestDTO dto = this.mapper.bean2SucheZaehlstelleSuggestDto(bean, stadtbezirkService);
 
         assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
-        assertThat(dto, hasProperty("text", equalTo(bean.getNummer() + StringUtils.SPACE + bean.getStadtbezirk())));
+        assertThat(dto, hasProperty("text", startsWith(bean.getNummer() + StringUtils.SPACE)));
     }
 
     @Test

@@ -49,7 +49,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 @Slf4j
-public class ZaehlstelleIndexServiceSpringTest {
+public class ZaehlstelleServiceSpringTest {
 
     // Necessary for initialization migration beans of the test
     @MockitoBean
@@ -130,7 +130,7 @@ public class ZaehlstelleIndexServiceSpringTest {
         final ZaehlstelleEntity zaehlstelle1 = ZaehlstelleRandomFactory.getOne();
 
         when(stadtbezirkService.getStadtbezirkName(any())).thenReturn("Schwabing");
-        when(zaehlstelleMapper.bearbeiteDto2bean(dto, stadtbezirkService)).thenReturn(zaehlstelle1);
+        when(zaehlstelleMapper.bearbeiteDto2bean(dto)).thenReturn(zaehlstelle1);
         when(zaehlstellenRepository.save(any())).thenReturn(zaehlstelle1);
 
         UUID id = this.zaehlstelleService.erstelleZaehlstelle(dto);

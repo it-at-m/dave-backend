@@ -30,9 +30,6 @@ public class ZaehlstelleEntity extends BaseEntity {
     @Column(name = "nummer", nullable = false)
     private String nummer;
 
-    @Column(name = "stadtbezirk")
-    private String stadtbezirk;
-
     @Column(name = "stadtbezirk_nummer")
     private Integer stadtbezirkNummer;
 

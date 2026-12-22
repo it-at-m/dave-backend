@@ -17,12 +17,8 @@ import java.util.UUID;
 public class ZaehlstelleRandomFactory {
     private final static FakeValuesService service = new FakeValuesService(new Locale.Builder().setLanguage("test").build(), new RandomService());
     private final static String BEZIRKNUMMER = "bezirknummer";
-    private final static String BEZIRK = "bezirk";
     private final static String LAT = "lat";
     private final static String LNG = "lng";
-    private final static String NAME = "name";
-    private final static String STRASSEN = "strassen";
-    private final static String GEO = "geo";
 
     /**
      * Creates a random "zaehlstelle". You can find the data under /test/resources/test.yml.
@@ -34,7 +30,6 @@ public class ZaehlstelleRandomFactory {
         ZaehlstelleEntity z = new ZaehlstelleEntity();
         z.setId(UUID.randomUUID());
         z.setNummer(Faker.instance().number().digits(10));
-        z.setStadtbezirk(x.get(BEZIRK));
         z.setStadtbezirkNummer(Ints.tryParse(x.get(BEZIRKNUMMER)));
         z.setLatitude(Doubles.tryParse(x.get(LAT)));
         z.setLongitude(Doubles.tryParse(x.get(LNG)));

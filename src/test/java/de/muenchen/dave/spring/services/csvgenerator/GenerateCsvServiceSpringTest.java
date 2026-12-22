@@ -125,7 +125,6 @@ public class GenerateCsvServiceSpringTest {
         ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         zaehlstelle.setId(UUID.fromString("abcd0000-ef12-4000-8000-000000003456"));
         zaehlstelle.setNummer("133301");
-        zaehlstelle.setStadtbezirk("Bogenhausen");
         zaehlstelle.setStadtbezirkNummer(13);
         zaehlstelle.setLetzteZaehlungMonatNummer(11);
         zaehlstelle.setLetzteZaehlungMonat("November");
