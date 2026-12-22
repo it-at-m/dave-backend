@@ -176,7 +176,7 @@ public class SucheService {
             final List<SucheZaehlstelleSuggestDTO> sucheZaehlstelleSuggestDTOS = this
                     .filterZaehlungenForEachZaehlstelle(zaehlstellen.toList(), isForAdminportal)
                     .stream()
-                    .map(this.zaehlstelleMapper::bean2SucheZaehlstelleSuggestDto)
+                    .map(z -> this.zaehlstelleMapper.bean2SucheZaehlstelleSuggestDto(z, stadtbezirkService))
                     .collect(Collectors.toList());
 
             dto.setZaehlstellenSuggests(sucheZaehlstelleSuggestDTOS);

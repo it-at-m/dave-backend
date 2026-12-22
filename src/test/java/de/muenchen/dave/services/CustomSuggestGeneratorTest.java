@@ -26,7 +26,6 @@ class CustomSuggestGeneratorTest {
         zaehlstelle.setKommentar("Brücke Isar");
         zaehlstelle.setCustomSuchwoerter(List.of("Freitext", "Freitext"));
         // Folgende Felder sind NICHT Teil der Suggestions:
-        zaehlstelle.setStadtbezirk("Altstadt-Lehel");
         zaehlstelle.setSuchwoerter(List.of("Altstadt", "Lehel"));
 
         assertThat(CustomSuggestGenerator.forZaehlstelle(zaehlstelle))

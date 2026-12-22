@@ -33,7 +33,6 @@ public interface ZaehlstellenRepository extends JpaRepository<ZaehlstelleEntity,
                     SELECT z.*
                     FROM {h-schema}zaehlstelle z
                     WHERE z.nummer ILIKE '%' || :query || '%'
-                       OR z.stadtbezirk ILIKE '%' || :query || '%'
                        OR array_to_string(z.suchwoerter, ' ') ILIKE '%' || :query || '%'
                        OR array_to_string(z.custom_suchwoerter, ' ') ILIKE '%' || :query || '%'
                        OR EXISTS (
@@ -50,7 +49,6 @@ public interface ZaehlstellenRepository extends JpaRepository<ZaehlstelleEntity,
                     SELECT count(*)
                     FROM {h-schema}zaehlstelle z
                     WHERE z.nummer ILIKE '%' || :query || '%'
-                       OR z.stadtbezirk ILIKE '%' || :query || '%'
                        OR array_to_string(z.suchwoerter, ' ') ILIKE '%' || :query || '%'
                        OR array_to_string(z.custom_suchwoerter, ' ') ILIKE '%' || :query || '%'
                        OR EXISTS (

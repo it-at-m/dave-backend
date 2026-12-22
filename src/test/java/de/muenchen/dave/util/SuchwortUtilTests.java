@@ -6,7 +6,6 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
 import java.time.LocalDate;
@@ -21,15 +20,6 @@ import org.junit.jupiter.api.Test;
 
 @Slf4j
 public class SuchwortUtilTests {
-
-    @Test
-    public void testGenerateSuchworteOfZaehlstelle() {
-        final ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
-        zaehlstelle.setStadtbezirk("Pasing-Obermenzing");
-        final List<String> expected = Arrays.asList("Pasing", "Obermenzing", "Pasing-Obermenzing");
-        final Set<String> suchworte = SuchwortUtil.generateSuchworteOfZaehlstelle(zaehlstelle);
-        assertThat(suchworte, containsInAnyOrder(expected.toArray(new String[0])));
-    }
 
     @Test
     public void testGenerateSuchworteOfZaehlung() {

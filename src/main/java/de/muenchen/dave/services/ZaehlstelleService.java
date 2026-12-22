@@ -55,7 +55,6 @@ public class ZaehlstelleService {
     private final ZaehlstelleMapper zaehlstelleMapper;
     private final ZeitauswahlService zeitauswahlService;
     private final ChatMessageService messageService;
-    private final StadtbezirkService stadtbezirkService;
     private final SanitizationService sanitizationService;
     private final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService;
     private final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService;
@@ -68,7 +67,6 @@ public class ZaehlstelleService {
             final ZaehlstellenRepository zaehlstellenRepository,
             // @Lazy prevents circular dependency
             @Lazy final ChatMessageService messageService,
-            final StadtbezirkService stadtbezirkService,
             final SanitizationService sanitizationService,
             final BewegungsbeziehungSynchronisierungsService bewegungsbeziehungSynchronisierungsService,
             final KnotenarmSynchronisierungsService knotenarmSynchronisierungsService,
@@ -80,7 +78,6 @@ public class ZaehlstelleService {
         this.zaehlungMapper = zaehlungMapper;
         this.zaehlstellenRepository = zaehlstellenRepository;
         this.messageService = messageService;
-        this.stadtbezirkService = stadtbezirkService;
         this.sanitizationService = sanitizationService;
         this.bewegungsbeziehungSynchronisierungsService = bewegungsbeziehungSynchronisierungsService;
         this.knotenarmSynchronisierungsService = knotenarmSynchronisierungsService;
@@ -134,8 +131,10 @@ public class ZaehlstelleService {
     @Transactional(rollbackFor = BrokenInfrastructureException.class)
     public UUID erstelleZaehlstelle(final BearbeiteZaehlstelleDTO zdto) throws BrokenInfrastructureException {
 
-        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
-        zaehlstelle.setId(UUID.randomUUID());
+        final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto);
+        //        zaehlstelle.setId(UUID.randomUUID());
+        //        zaehlstelle.setVersion(0L);
+        //        zaehlstelle.setCreatedTime(LocalDateTime.now());
         zaehlstelle.setZaehlungen(new ArrayList<>());
         customSuggestService.createSuggestionsForZaehlstelle(zaehlstelle);
         this.speichereZaehlstelleInDatenbank(zaehlstelle);
@@ -158,9 +157,10 @@ public class ZaehlstelleService {
             throws BrokenInfrastructureException, DataNotFoundException {
         final Optional<ZaehlstelleEntity> zsto = this.zaehlstellenRepository.findById(zaehlstelleId);
         if (zsto.isPresent()) {
-            final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto, stadtbezirkService);
+            final ZaehlstelleEntity zaehlstelle = this.zaehlstelleMapper.bearbeiteDto2bean(zdto);
             // ID muss erhalten bleiben
             zaehlstelle.setId(zaehlstelleId);
+            zaehlstelle.setVersion(zsto.get().getVersion());
             // Die Zählungen müssen erhalten bleiben
             zaehlstelle.setZaehlungen(zsto.get().getZaehlungen());
             this.updateZaehlstelleWithLetzteZaehlung(zaehlstelle);
@@ -509,10 +509,10 @@ public class ZaehlstelleService {
                         if (StringUtils.isNotEmpty(zaehlstelle.getNummer())) {
                             zaehlung.setZaehlstelleNummer(zaehlstelle.getNummer());
                         }
-                        //                        if (StringUtils.isNotEmpty(zaehlstelle.getStadtbezirk())) {
-                        //                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirk());
-                        //                        }
                         zaehlung.setZaehlstellePunkt(externalZaehlstelle.getPunkt());
+                        if (zaehlstelle.getStadtbezirkNummer() != null) {
+                            zaehlung.setZaehlstelleStadtbezirkNummer(zaehlstelle.getStadtbezirkNummer());
+                        }
                         zaehlungen.add(zaehlung);
                     }
                 });

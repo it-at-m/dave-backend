@@ -208,7 +208,6 @@ class V18MigrateZaehlstellenIntegrationTest {
             try (var resultSet = statement.executeQuery()) {
                 assertThat(resultSet.next()).isTrue();
                 assertThat(resultSet.getString("nummer")).isEqualTo("Z-100");
-                assertThat(resultSet.getString("stadtbezirk")).isEqualTo("Altstadt-Lehel");
                 assertThat(resultSet.getInt("stadtbezirk_nummer")).isEqualTo(1);
                 assertThat(resultSet.getString("kommentar")).isEqualTo("Zählstelle am Marienplatz");
                 assertThat(resultSet.getDouble("latitude")).isEqualTo(48.137154);

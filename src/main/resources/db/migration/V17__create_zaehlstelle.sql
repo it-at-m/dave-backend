@@ -70,7 +70,6 @@ create table zaehlstelle (
                                    kommentar varchar(255),
                                    letzte_zaehlung_monat varchar(255),
                                    nummer varchar(255) not null,
-                                   stadtbezirk varchar(255),
                                    custom_suchwoerter text[],
                                    suchwoerter text[],
                                    primary key (id)

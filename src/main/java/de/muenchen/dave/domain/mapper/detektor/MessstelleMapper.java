@@ -138,8 +138,8 @@ public interface MessstelleMapper {
 
     @AfterMapping
     default void bean2overviewDtoAftermapping(@MappingTarget final MessstelleOverviewDTO dto, final MessstelleEntity bean) {
-        dto.setStadtbezirkNummer(String.valueOf(bean.getStadtbezirkNummer()));
-        dto.setStadtbezirkNummer(String.valueOf(bean.getStadtbezirkNummer()));
+        dto.setStadtbezirkNummer(bean.getStadtbezirkNummer());
+        dto.setStadtbezirkNummer(bean.getStadtbezirkNummer());
     }
 
     List<MessstelleAuswertungDTO> bean2auswertungDto(final List<MessstelleEntity> bean);

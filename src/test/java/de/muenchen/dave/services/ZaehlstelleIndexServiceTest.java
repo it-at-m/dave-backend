@@ -24,7 +24,6 @@ public class ZaehlstelleIndexServiceTest {
             null,
             null,
             null,
-            null,
             null);
 
     public ZaehlstelleIndexServiceTest() throws BrokenInfrastructureException {

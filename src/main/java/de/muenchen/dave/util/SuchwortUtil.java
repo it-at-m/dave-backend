@@ -5,7 +5,6 @@ import de.muenchen.dave.domain.enums.Wetter;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.messtellen.MessstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
-import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
 import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
 import de.muenchen.dave.services.StadtbezirkService;
@@ -32,18 +31,6 @@ public final class SuchwortUtil {
     public static final String SUCHWORT_SONDERZAEHLUNG = "Sonderzählung";
 
     public static final String SUCHWORT_KREISVERKEHR = "Kreisverkehr";
-
-    public static Set<String> generateSuchworteOfZaehlstelle(final ZaehlstelleEntity bean) {
-        final Set<String> suchwoerter = new HashSet<>();
-        if (StringUtils.isNotEmpty(bean.getStadtbezirk())) {
-            final Set<String> stadtbezirke = new HashSet<>(Splitter.on("-").omitEmptyStrings().trimResults().splitToList(bean.getStadtbezirk()));
-            suchwoerter.addAll(stadtbezirke);
-            if (CollectionUtils.isNotEmpty(stadtbezirke) && stadtbezirke.size() > 1) {
-                suchwoerter.add(bean.getStadtbezirk());
-            }
-        }
-        return suchwoerter;
-    }
 
     public static Set<String> generateSuchworteOfZaehlung(final ZaehlungEntity bean) {
         final Set<String> suchwoerter = new HashSet<>();
