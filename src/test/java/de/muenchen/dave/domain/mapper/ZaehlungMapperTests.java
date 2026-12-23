@@ -6,16 +6,24 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import de.muenchen.dave.domain.dtos.BearbeiteZaehlungDTORandomFactory;
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
+import de.muenchen.dave.domain.dtos.PkwEinheitDTO;
 import de.muenchen.dave.domain.dtos.bearbeiten.BearbeiteZaehlungDTO;
 import de.muenchen.dave.domain.dtos.suche.SucheZaehlungSuggestDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
-import de.muenchen.dave.domain.elasticsearch.ZaehlungRandomFactory;
 import de.muenchen.dave.domain.enums.Wetter;
+import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.Zaehldauer;
+import de.muenchen.dave.domain.testdatafactories.ZaehlungRandomFactory;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.services.IndexServiceUtils;
 import de.muenchen.dave.util.DaveConstants;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -24,7 +32,6 @@ import java.util.Locale;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Slf4j
 public class ZaehlungMapperTests {
@@ -32,12 +39,58 @@ public class ZaehlungMapperTests {
     private final ZaehlungMapper mapper = new ZaehlungMapperImpl();
 
     @Test
+    public void pkwEinheitWirdAlsUnabhaengigeKopieGespeichertUndZurueckgelesen() {
+        final var dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        final var pkwEinheit = new PkwEinheitDTO();
+        pkwEinheit.setPkw(new BigDecimal("1.00"));
+        pkwEinheit.setLkw(new BigDecimal("2.00"));
+        pkwEinheit.setLastzuege(new BigDecimal("4.00"));
+        pkwEinheit.setBusse(new BigDecimal("3.50"));
+        pkwEinheit.setKraftraeder(new BigDecimal("0.50"));
+        pkwEinheit.setFahrradfahrer(new BigDecimal("0.30"));
+        pkwEinheit.setFussgaenger(new BigDecimal("0.10"));
+        dto.setPkwEinheit(pkwEinheit);
+
+        final var zaehlung = mapper.bearbeiteDto2bean(dto);
+        final var zaehlstelle = new ZaehlstelleEntity();
+        zaehlstelle.setLatitude(48.0);
+        zaehlstelle.setLongitude(11.0);
+        zaehlstelle.setZaehlungen(List.of(zaehlung));
+        final var zurueckgelesen = new ZaehlstelleMapperImpl()
+                .bean2bearbeiteDto(zaehlstelle).getZaehlungen().getFirst().getPkwEinheit();
+
+        assertEquals(pkwEinheit, zurueckgelesen);
+        assertNotSame(pkwEinheit, zurueckgelesen);
+        pkwEinheit.setPkw(BigDecimal.TEN);
+        assertEquals(new BigDecimal("1.00"), zaehlung.getPkwEinheit().getPkw());
+    }
+
+    @Test
+    public void pkwEinheitBleibtBeimUpdateOhnePkwEinheitErhalten() {
+        final var dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        final var pkwEinheit = new PkwEinheitDTO();
+        pkwEinheit.setPkw(BigDecimal.ONE);
+        dto.setPkwEinheit(pkwEinheit);
+        final var zaehlung = mapper.bearbeiteDto2bean(dto);
+
+        dto.setPkwEinheit(null);
+        mapper.updateEntity(dto, zaehlung);
+        assertEquals(BigDecimal.ONE, zaehlung.getPkwEinheit().getPkw());
+
+        pkwEinheit.setPkw(BigDecimal.TEN);
+        dto.setPkwEinheit(pkwEinheit);
+        mapper.updateEntity(dto, zaehlung);
+        assertEquals(BigDecimal.TEN, zaehlung.getPkwEinheit().getPkw());
+        assertNull(zaehlung.getPkwEinheit().getLkw());
+    }
+
+    @Test
     public void testBearbeiteDto2bean() {
         BearbeiteZaehlungDTO dto = BearbeiteZaehlungDTORandomFactory.getOne();
-        Zaehlung bean = this.mapper.bearbeiteDto2bean(dto);
+        ZaehlungEntity bean = this.mapper.bearbeiteDto2bean(dto);
 
         assertThat(bean, hasProperty("datum", equalTo(dto.getDatum())));
-        assertThat(bean, hasProperty("zaehlart", equalTo(dto.getZaehlart())));
+        assertThat(bean, hasProperty("zaehlart", equalTo(Zaehlart.valueOf(dto.getZaehlart()))));
         assertThat(bean, hasProperty("tagesTyp", equalTo("Wochenende")));
         assertThat(bean, hasProperty("projektNummer", equalTo(dto.getProjektNummer())));
         assertThat(bean, hasProperty("projektName", equalTo(dto.getProjektName())));
@@ -45,14 +98,15 @@ public class ZaehlungMapperTests {
         assertThat(bean, hasProperty("zaehlsituation", equalTo(dto.getZaehlsituation())));
         assertThat(bean, hasProperty("zaehlsituationErweitert", equalTo(dto.getZaehlsituationErweitert())));
         assertThat(bean, hasProperty("zaehlIntervall", equalTo(dto.getZaehlIntervall())));
-        assertThat(bean, hasProperty("wetter", equalTo(dto.getWetter())));
-        assertThat(bean, hasProperty("punkt", equalTo(dto.getPunkt())));
+        assertThat(bean, hasProperty("wetter", equalTo(Wetter.valueOf(dto.getWetter()))));
+        assertThat(bean, hasProperty("latitude", equalTo(dto.getPunkt().getLat())));
+        assertThat(bean, hasProperty("longitude", equalTo(dto.getPunkt().getLon())));
 
-        assertThat(bean, hasProperty("zaehldauer", equalTo(dto.getZaehldauer())));
+        assertThat(bean, hasProperty("zaehldauer", equalTo(Zaehldauer.valueOf(dto.getZaehldauer()))));
         assertThat(bean, hasProperty("schulZeiten", equalTo(dto.getSchulZeiten())));
         final List<String> expected = new ArrayList<>(dto.getCustomSuchwoerter());
-        expected.addAll(Wetter.valueOf(bean.getWetter()).getSuchwoerter());
-        expected.addAll(Zaehldauer.valueOf(bean.getZaehldauer()).getSuchwoerter());
+        expected.addAll(bean.getWetter().getSuchwoerter());
+        expected.addAll(bean.getZaehldauer().getSuchwoerter());
         expected.addAll(bean.getGeographie());
         expected.add(bean.getJahreszeit());
         expected.add(bean.getProjektName());
@@ -78,38 +132,29 @@ public class ZaehlungMapperTests {
 
         dto.setPunkt(null);
         bean = this.mapper.bearbeiteDto2bean(dto);
-        assertThat(bean, hasProperty("punkt", equalTo(new GeoPoint(dto.getLat(), dto.getLng()))));
+        assertThat(bean, hasProperty("latitude", equalTo(dto.getLat())));
+        assertThat(bean, hasProperty("longitude", equalTo(dto.getLng())));
     }
 
     @Test
-    public void testBean2BearbeiteDto() {
-        Zaehlung bean = ZaehlungRandomFactory.getOne();
-        BearbeiteZaehlungDTO dto = this.mapper.bean2BearbeiteDto(bean);
+    public void testBearbeiteDto2bean_punktHasPriorityOverLatLng() {
+        final BearbeiteZaehlungDTO dto = BearbeiteZaehlungDTORandomFactory.getOne();
+        dto.setLat(48.0);
+        dto.setLng(11.0);
+        dto.setPunkt(new GeoPointDTOAdapter(48.1, 11.1));
 
-        assertThat(dto, hasProperty("datum", equalTo(bean.getDatum())));
-        assertThat(dto, hasProperty("zaehlart", equalTo(bean.getZaehlart())));
-        assertThat(dto, hasProperty("punkt", equalTo(bean.getPunkt())));
-        assertThat(dto, hasProperty("tagesTyp", equalTo("Wochenende")));
-        assertThat(dto, hasProperty("projektNummer", equalTo(bean.getProjektNummer())));
-        assertThat(dto, hasProperty("projektName", equalTo(bean.getProjektName())));
-        assertThat(dto, hasProperty("kategorien", containsInAnyOrder(bean.getKategorien().toArray())));
-        assertThat(dto, hasProperty("zaehlsituation", equalTo(bean.getZaehlsituation())));
-        assertThat(dto, hasProperty("zaehlsituationErweitert", equalTo(bean.getZaehlsituationErweitert())));
-        assertThat(dto, hasProperty("zaehlIntervall", equalTo(bean.getZaehlIntervall())));
-        assertThat(dto, hasProperty("wetter", equalTo(bean.getWetter())));
-        assertThat(dto, hasProperty("zaehldauer", equalTo(bean.getZaehldauer())));
-        assertThat(dto, hasProperty("schulZeiten", equalTo(bean.getSchulZeiten())));
-        assertThat(dto, hasProperty("customSuchwoerter", equalTo(bean.getCustomSuchwoerter())));
+        final ZaehlungEntity bean = this.mapper.bearbeiteDto2bean(dto);
 
-        assertThat(dto, hasProperty("sonderzaehlung", is(bean.getSonderzaehlung())));
+        assertThat(bean, hasProperty("latitude", equalTo(dto.getPunkt().getLat())));
+        assertThat(bean, hasProperty("longitude", equalTo(dto.getPunkt().getLon())));
     }
 
     @Test
     public void testBean2SucheZaehlungsSuggestDto() {
-        Zaehlung bean = ZaehlungRandomFactory.getOne();
+        ZaehlungEntity bean = ZaehlungRandomFactory.getOne();
         SucheZaehlungSuggestDTO dto = this.mapper.bean2SucheZaehlungSuggestDto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
         assertThat(dto, hasProperty("text",
                 equalTo(bean.getDatum().format(DateTimeFormatter.ofPattern(DaveConstants.DATE_FORMAT)) + StringUtils.SPACE + bean.getProjektName())));
     }

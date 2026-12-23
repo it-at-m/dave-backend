@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -91,13 +92,15 @@ public class GeneratePdfController {
         try {
             final byte[] pdf;
             if (TYPE_BELASTUNGSPLAN.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateBelastungsplanPdf(zaehlungId, options, chartAsBase64Png, department);
+                pdf = generatePdfService.generateBelastungsplanPdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, department);
             } else if (TYPE_GANGLINIE.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateGangliniePdf(zaehlungId, options, chartAsBase64Png, schematischeUebersichtAsBase64Png, department);
+                pdf = generatePdfService.generateGangliniePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png,
+                        department);
             } else if (TYPE_DATENTABELLE.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateDatentabellePdf(zaehlungId, options, schematischeUebersichtAsBase64Png, department);
+                pdf = generatePdfService.generateDatentabellePdf(UUID.fromString(zaehlungId), options, schematischeUebersichtAsBase64Png, department);
             } else if (TYPE_ZEITREIHE.equalsIgnoreCase(charttype)) {
-                pdf = generatePdfService.generateZeitreihePdf(zaehlungId, options, chartAsBase64Png, schematischeUebersichtAsBase64Png, department);
+                pdf = generatePdfService.generateZeitreihePdf(UUID.fromString(zaehlungId), options, chartAsBase64Png, schematischeUebersichtAsBase64Png,
+                        department);
             } else {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, charttype + " nicht implementiert.");
             }
@@ -209,7 +212,7 @@ public class GeneratePdfController {
         }
     }
 
-    HttpHeaders getHttpHeadersForPdfFile(int fileLength) {
+    HttpHeaders getHttpHeadersForPdfFile(final int fileLength) {
         final HttpHeaders headers = new HttpHeaders();
 
         headers.setContentLength(fileLength);

@@ -2,6 +2,7 @@ package de.muenchen.dave.domain.dtos.external;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import de.muenchen.dave.configuration.json.EmptyListSerializer;
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.Quelle;
 import de.muenchen.dave.domain.enums.Status;
@@ -11,19 +12,19 @@ import de.muenchen.dave.domain.enums.Zaehldauer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import lombok.Data;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Data
 public class ExternalZaehlungDTO {
 
-    String id;
+    UUID id;
 
     LocalDate datum;
 
     Zaehlart zaehlart;
 
-    GeoPoint punkt;
+    GeoPointDTOAdapter punkt;
 
     String projektNummer;
 
@@ -72,7 +73,7 @@ public class ExternalZaehlungDTO {
 
     Integer zaehlstelleStadtbezirkNummer;
 
-    GeoPoint zaehlstellePunkt;
+    GeoPointDTOAdapter zaehlstellePunkt;
 
     String zaehlstelleKommentar;
 

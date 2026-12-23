@@ -22,7 +22,7 @@ public class ConfigurationService {
             @Value("${dave.tenant.city:#{null}}") final String city,
             @Value("${dave.tenant.datenportal-header:Datenportal}") final String datenportalHeader,
             @Value("${dave.zaehlstelle.link-documentation-csv-file-for-upload-zaehlung}") final String linkDocumentationCsvFileForUploadZaehlung,
-            MapConfigProperties mapProperties) {
+            final MapConfigProperties mapProperties) {
         final var zaehlstelleConfig = new ZaehlstelleConfigurationDTO(
                 zaehlstelleAutomaticNumberAssignment,
                 linkDocumentationCsvFileForUploadZaehlung);

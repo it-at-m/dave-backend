@@ -81,7 +81,7 @@ public class ZeitintervallSummationService {
      * @param map Liste an Zeitintervallen je Bewegungsbeziehung
      * @return Liste an Zeitintervallen je Viertelstunde/Blocksumme/Spitzenstunde
      */
-    private Map<Integer, List<Zeitintervall>> invertMap(Map<Bewegungsbeziehung, List<Zeitintervall>> map) {
+    private Map<Integer, List<Zeitintervall>> invertMap(final Map<Bewegungsbeziehung, List<Zeitintervall>> map) {
         return map
                 .values()
                 .stream()

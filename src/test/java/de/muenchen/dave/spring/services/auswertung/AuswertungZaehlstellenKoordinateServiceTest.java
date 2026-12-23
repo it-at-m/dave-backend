@@ -7,13 +7,14 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.DaveBackendApplication;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.dtos.laden.LadeAuswertungZaehlstelleKoordinateDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.auswertung.AuswertungZaehlstellenKoordinateService;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -22,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -47,33 +47,38 @@ class AuswertungZaehlstellenKoordinateServiceTest {
     private CustomSuggestIndex customSuggestIndex;
 
     @MockitoBean
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
+
+    @MockitoBean
+    private PkwEinheit pkwEinheit;
 
     @Test
     void getAuswertungZaehlstellenKoordinate() {
-        final List<Zaehlstelle> zaehlstellen = new ArrayList<>();
+        final List<ZaehlstelleEntity> zaehlstellen = new ArrayList<>();
 
-        Zaehlstelle zaehlstelle = new Zaehlstelle();
+        ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         zaehlstelle.setZaehlungen(new ArrayList<>());
         zaehlstelle.setNummer("654321");
         zaehlstelle.setKommentar("Ein Kommentar");
-        zaehlstelle.setPunkt(new GeoPoint(40.1234567, 9.1234567));
-        Zaehlung zaehlung = new Zaehlung();
+        zaehlstelle.setLatitude(40.1234567);
+        zaehlstelle.setLongitude(9.1234567);
+        ZaehlungEntity zaehlung = new ZaehlungEntity();
         zaehlung.setDatum(LocalDate.of(2018, 1, 1));
         zaehlstelle.getZaehlungen().add(zaehlung);
         zaehlstellen.add(zaehlstelle);
 
-        zaehlstelle = new Zaehlstelle();
+        zaehlstelle = new ZaehlstelleEntity();
         zaehlstelle.setZaehlungen(new ArrayList<>());
         zaehlstelle.setNummer("123456");
         zaehlstelle.setKommentar("Ein Kommentar");
-        zaehlstelle.setPunkt(new GeoPoint(48.1234567, 10.1234567));
-        zaehlung = new Zaehlung();
+        zaehlstelle.setLatitude(48.1234567);
+        zaehlstelle.setLongitude(10.1234567);
+        zaehlung = new ZaehlungEntity();
         zaehlung.setDatum(LocalDate.of(2019, 1, 1));
         zaehlstelle.getZaehlungen().add(zaehlung);
         zaehlstellen.add(zaehlstelle);
 
-        when(indexService.getAllZaehlstellen()).thenReturn(zaehlstellen);
+        when(zaehlstelleService.getAllZaehlstellen()).thenReturn(zaehlstellen);
 
         final List<LadeAuswertungZaehlstelleKoordinateDTO> resultList = auswertungZaehlstellenKoordinateService.getAuswertungZaehlstellenKoordinate();
         final List<LadeAuswertungZaehlstelleKoordinateDTO> expectedList = new ArrayList<>();

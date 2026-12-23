@@ -1,10 +1,10 @@
 package de.muenchen.dave.domain.dtos.bearbeiten;
 
+import de.muenchen.dave.domain.dtos.GeoPointDTOAdapter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.Data;
-import org.springframework.data.elasticsearch.core.geo.GeoPoint;
 
 @Data
 public class BearbeiteZaehlstelleDTO {
@@ -15,8 +15,8 @@ public class BearbeiteZaehlstelleDTO {
 
     Integer stadtbezirkNummer;
 
-    GeoPoint punkt;
     @NotNull
+    GeoPointDTOAdapter punkt = new GeoPointDTOAdapter();
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     double lat;

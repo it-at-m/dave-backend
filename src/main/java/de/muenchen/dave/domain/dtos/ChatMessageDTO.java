@@ -4,21 +4,20 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.Data;
 
 // Definition of getter, setter, ...
 @Data
 public class ChatMessageDTO implements Serializable {
 
-    private String id;
-    @NotNull
-    private String zaehlungId;
-    @NotNull
+    private UUID id;
+    private UUID zaehlungId;
     private String content;
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     private int participantId;
-    private LocalDateTime timestamp;
     @NotNull
+    private LocalDateTime timestamp;
     private String type;
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     private boolean uploaded;

@@ -7,10 +7,9 @@ import static org.hamcrest.Matchers.hasProperty;
 import de.muenchen.dave.domain.ChatMessage;
 import de.muenchen.dave.domain.dtos.ChatMessageDTO;
 import de.muenchen.dave.domain.dtos.ChatMessageDTORandomFactory;
-import de.muenchen.dave.domain.relationaldb.ChatMessageRandomFactory;
+import de.muenchen.dave.domain.testdatafactories.ChatMessageRandomFactory;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +24,8 @@ public class ChatMessageMapperTests {
         ChatMessageDTO dto = ChatMessageDTORandomFactory.getOne();
         ChatMessage bean = this.mapper.dto2bean(dto);
 
-        assertThat(bean, hasProperty("id", equalTo(UUID.fromString(dto.getId()))));
-        assertThat(bean, hasProperty("zaehlungId", equalTo(UUID.fromString(dto.getZaehlungId()))));
+        assertThat(bean, hasProperty("id", equalTo(dto.getId())));
+        assertThat(bean, hasProperty("zaehlungId", equalTo(dto.getZaehlungId())));
         assertThat(bean, hasProperty("content", equalTo(dto.getContent())));
         assertThat(bean, hasProperty("type", equalTo(dto.getType())));
         assertThat(bean, hasProperty("participantId", equalTo(dto.getParticipantId())));
@@ -50,8 +49,8 @@ public class ChatMessageMapperTests {
         ChatMessage bean = ChatMessageRandomFactory.getOne();
         ChatMessageDTO dto = this.mapper.bean2Dto(bean);
 
-        assertThat(dto, hasProperty("id", equalTo(bean.getId().toString())));
-        assertThat(dto, hasProperty("zaehlungId", equalTo(bean.getZaehlungId().toString())));
+        assertThat(dto, hasProperty("id", equalTo(bean.getId())));
+        assertThat(dto, hasProperty("zaehlungId", equalTo(bean.getZaehlungId())));
         assertThat(dto, hasProperty("content", equalTo(bean.getContent())));
         assertThat(dto, hasProperty("type", equalTo(bean.getType())));
         assertThat(dto, hasProperty("participantId", equalTo(bean.getParticipantId())));

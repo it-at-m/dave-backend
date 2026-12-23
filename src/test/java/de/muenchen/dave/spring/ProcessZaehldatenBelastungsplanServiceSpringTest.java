@@ -14,21 +14,21 @@ import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.AbstractLadeBelastungsplanDTO;
 import de.muenchen.dave.domain.dtos.laden.BelastungsplanDataDTO;
-import de.muenchen.dave.domain.elasticsearch.Knotenarm;
-import de.muenchen.dave.domain.elasticsearch.PkwEinheit;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.TypeZeitintervall;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.repositories.ZaehlstellenRepository;
+import de.muenchen.dave.repositories.ZeitintervallRepository;
 import de.muenchen.dave.repositories.elasticsearch.CustomSuggestIndex;
 import de.muenchen.dave.repositories.elasticsearch.MessstelleIndex;
 import de.muenchen.dave.repositories.elasticsearch.ZaehlstelleIndex;
-import de.muenchen.dave.repositories.relationaldb.ZeitintervallRepository;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenBelastungsplanService;
 import de.muenchen.dave.util.DaveConstants;
@@ -39,6 +39,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -51,7 +52,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(
         classes = { DaveBackendApplication.class }, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE" }
+                "spring.datasource.url=jdbc:h2:mem:dave;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS DAVE" }
 )
 @ActiveProfiles(profiles = { SPRING_TEST_PROFILE, SPRING_NO_SECURITY_PROFILE })
 public class ProcessZaehldatenBelastungsplanServiceSpringTest {
@@ -66,6 +67,9 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
     private ZaehlstelleIndex zaehlstelleIndex;
 
     @MockitoBean
+    private ZaehlstellenRepository zaehlstellenRepository;
+
+    @MockitoBean
     private MessstelleIndex messstelleIndex;
 
     @MockitoBean
@@ -73,6 +77,9 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
 
     @MockitoBean
     private LadeZaehldatenService ladeZaehldatenService;
+
+    @MockitoBean
+    private de.muenchen.dave.domain.PkwEinheit pkwEinheit;
 
     @Test
     public void ladeProcessedZaehldatenBelastungsplanKreuzung() throws DataNotFoundException {
@@ -125,24 +132,24 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         zeitintervall.getVerkehrsbeziehung().setNach(5);
         zeitintervalle.add(zeitintervall);
 
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setId(zaehlungId.toString());
-        Knotenarm knotenarm2 = new Knotenarm();
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setId(zaehlungId);
+        KnotenarmEntity knotenarm2 = new KnotenarmEntity();
         knotenarm2.setNummer(2);
         knotenarm2.setStrassenname("knotenarm_2");
-        Knotenarm knotenarm5 = new Knotenarm();
+        KnotenarmEntity knotenarm5 = new KnotenarmEntity();
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P, Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
-        zaehlung.setZaehlart(Zaehlart.N.toString());
+        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
-        zaehlung.setPkwEinheit(new PkwEinheit());
 
-        Zaehlstelle zaehlstelle = new Zaehlstelle();
+        ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         zaehlstelle.setZaehlungen(List.of(zaehlung));
 
-        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId.toString())).thenReturn(Optional.ofNullable(zaehlstelle));
+        when(zaehlstellenRepository.findByZaehlungenId(zaehlungId)).thenReturn(Optional.of(zaehlstelle));
         when(zeitintervallRepository
                 .findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndTypeInOrderBySortingIndexAsc(
                         zaehlungId,
@@ -152,7 +159,7 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
                 .thenReturn(zeitintervalle);
 
         AbstractLadeBelastungsplanDTO<?> ladeBelastungsplan = processZaehldatenBelastungsplanService
-                .ladeProcessedZaehldatenBelastungsplan(zaehlungId.toString(), options);
+                .ladeProcessedZaehldatenBelastungsplan(zaehlungId, options);
 
         assertThat(((BelastungsplanDataDTO) ladeBelastungsplan.getValue1()).getValues()[4][1], is(BigDecimal.valueOf(15)));
         assertThat(((BelastungsplanDataDTO) ladeBelastungsplan.getValue2()).getValues()[4][1], is(BigDecimal.valueOf(9)));
@@ -247,24 +254,24 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         zeitintervall.getVerkehrsbeziehung().setNach(5);
         zeitintervalle.add(zeitintervall);
 
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setId(zaehlungId.toString());
-        Knotenarm knotenarm2 = new Knotenarm();
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setId(zaehlungId);
+        KnotenarmEntity knotenarm2 = new KnotenarmEntity();
         knotenarm2.setNummer(2);
         knotenarm2.setStrassenname("knotenarm_2");
-        Knotenarm knotenarm5 = new Knotenarm();
+        KnotenarmEntity knotenarm5 = new KnotenarmEntity();
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P, Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
-        zaehlung.setZaehlart(Zaehlart.N.toString());
+        zaehlung.setKategorien(Set.of(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(true);
-        zaehlung.setPkwEinheit(new PkwEinheit());
 
-        Zaehlstelle zaehlstelle = new Zaehlstelle();
+        ZaehlstelleEntity zaehlstelle = new ZaehlstelleEntity();
         zaehlstelle.setZaehlungen(List.of(zaehlung));
 
-        when(zaehlstelleIndex.findByZaehlungenId(zaehlungId.toString())).thenReturn(Optional.ofNullable(zaehlstelle));
+        when(zaehlstellenRepository.findByZaehlungenId(zaehlungId)).thenReturn(Optional.of(zaehlstelle));
         when(zeitintervallRepository
                 .findByZaehlungIdAndStartUhrzeitGreaterThanEqualAndEndeUhrzeitLessThanEqualAndTypeInOrderBySortingIndexAsc(
                         zaehlungId,
@@ -274,7 +281,7 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
                 .thenReturn(zeitintervalle);
 
         AbstractLadeBelastungsplanDTO<?> ladeBelastungsplan = processZaehldatenBelastungsplanService
-                .ladeProcessedZaehldatenBelastungsplan(zaehlungId.toString(), options);
+                .ladeProcessedZaehldatenBelastungsplan(zaehlungId, options);
 
         System.err.println(ladeBelastungsplan);
 
@@ -330,17 +337,18 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         options.setSchwerverkehrsanteilProzent(false);
         options.setGueterverkehrsanteilProzent(false);
 
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setId(zaehlungId.toString());
-        Knotenarm knotenarm2 = new Knotenarm();
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setId(zaehlungId);
+        KnotenarmEntity knotenarm2 = new KnotenarmEntity();
         knotenarm2.setNummer(2);
         knotenarm2.setStrassenname("knotenarm_2");
-        Knotenarm knotenarm5 = new Knotenarm();
+        KnotenarmEntity knotenarm5 = new KnotenarmEntity();
         knotenarm5.setNummer(5);
         knotenarm5.setStrassenname("knotenarm_5");
         zaehlung.setKnotenarme(Arrays.asList(knotenarm2, knotenarm5));
-        zaehlung.setKategorien(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P, Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS));
-        zaehlung.setZaehlart(Zaehlart.N.toString());
+        zaehlung.setKategorien(new HashSet<>(Arrays.asList(Fahrzeug.KFZ, Fahrzeug.SV, Fahrzeug.GV, Fahrzeug.SV_P,
+                Fahrzeug.GV_P, Fahrzeug.RAD, Fahrzeug.FUSS)));
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 
         Zeitintervall spitzenstunde = new Zeitintervall();
@@ -362,6 +370,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
         spitzenstunde.setSortingIndex(ZeitintervallSortingIndexUtil.getSortingIndexWithinBlock(spitzenstunde));
         List<Zeitintervall> spitzenstunden = new ArrayList<>();
         spitzenstunden.add(spitzenstunde);
+        when(ladeZaehldatenService.extractZeitintervalleSpitzenstundeFor15MinuteIntervals(
+                zaehlungId, Zaehlart.N, false, options)).thenReturn(spitzenstunden);
 
         List<Zeitintervall> zeitintervalle = new ArrayList<>();
         LocalDateTime startTime = LocalDateTime.of(DaveConstants.DEFAULT_LOCALDATE, LocalTime.of(8, 15));
@@ -417,8 +427,8 @@ public class ProcessZaehldatenBelastungsplanServiceSpringTest {
                         Set.of(TypeZeitintervall.STUNDE_VIERTEL)))
                 .thenReturn(zeitintervalle);
 
-        final List<Zeitintervall> result = processZaehldatenBelastungsplanService.extractZeitintervalleSpitzenstundeForEachBewegungsbeziehung(zaehlung,
-                options);
+        final List<Zeitintervall> result = new ArrayList<>(
+                processZaehldatenBelastungsplanService.extractZeitintervalleSpitzenstundeForEachBewegungsbeziehung(zaehlung, options));
 
         result.sort(Comparator.comparingInt(Zeitintervall::getPkw));
 

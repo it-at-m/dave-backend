@@ -11,11 +11,11 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface DienstleisterMapper {
 
-    Dienstleister dto2bean(DienstleisterDTO dto);
+    Dienstleister dto2bean(final DienstleisterDTO dto);
 
-    DienstleisterDTO bean2Dto(Dienstleister bean);
+    DienstleisterDTO bean2Dto(final Dienstleister bean);
 
-    List<DienstleisterDTO> beanList2DtoList(List<Dienstleister> bean);
+    List<DienstleisterDTO> beanList2DtoList(final List<Dienstleister> bean);
 
     @AfterMapping
     default void bean2Dto(@MappingTarget final DienstleisterDTO dto, final Dienstleister bean) {

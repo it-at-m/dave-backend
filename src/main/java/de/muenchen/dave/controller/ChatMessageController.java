@@ -7,6 +7,7 @@ import de.muenchen.dave.services.ChatMessageService;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,16 +25,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/chat-message")
 public class ChatMessageController {
 
     private static final String REQUEST_PARAMETER_ZAEHLUNG_ID = "zaehlungId";
     private static final String CALLING_PARTICIPANT_ID = "callingParticipantId";
     private final ChatMessageService chatMessageService;
-
-    public ChatMessageController(final ChatMessageService chatMessageService) {
-        this.chatMessageService = chatMessageService;
-    }
 
     /**
      * Rest-Endpunkt für das Laden von Chat Nachrichten zu einer Zählung (für das Upload- und
@@ -48,7 +46,7 @@ public class ChatMessageController {
     )
     @GetMapping(value = "/all-chat-messages-by-zaehlung-id", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
-    public ResponseEntity<List<ChatMessageDTO>> getAllChatMessagesByZaehlungId(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) String zaehlungId) {
+    public ResponseEntity<List<ChatMessageDTO>> getAllChatMessagesByZaehlungId(@RequestParam(value = REQUEST_PARAMETER_ZAEHLUNG_ID) final String zaehlungId) {
         log.debug("Lade ChatMessages zur Zaehlung ID: {}", zaehlungId);
         try {
             return ResponseEntity.ok(chatMessageService.loadChatMessages(UUID.fromString(zaehlungId)));
@@ -102,7 +100,7 @@ public class ChatMessageController {
             @RequestParam(value = CALLING_PARTICIPANT_ID) final Integer participantId) {
         log.debug("Update der unread Messages in Zählung {} für Participant {}", zaehlungId, participantId);
         try {
-            chatMessageService.updateUnreadMessages(zaehlungId, participantId);
+            chatMessageService.updateUnreadMessages(UUID.fromString(zaehlungId), participantId);
             return ResponseEntity.noContent().build();
         } catch (BrokenInfrastructureException brokenInfrastructureException) {
             log.error("Fehler im ChatMessageController, UnreadMessages Status konnte nicht gesetzt werden: {}", zaehlungId, brokenInfrastructureException);

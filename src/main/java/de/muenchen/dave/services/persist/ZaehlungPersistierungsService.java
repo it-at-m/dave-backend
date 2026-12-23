@@ -10,24 +10,23 @@ import de.muenchen.dave.domain.dtos.bearbeiten.UpdateStatusDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalBewegungsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.elasticsearch.Bewegungsbeziehung;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.enums.Status;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
+import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.exceptions.PlausibilityException;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import de.muenchen.dave.util.dataimport.ZeitintervallBaseUtil;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -46,7 +45,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public abstract class ZaehlungPersistierungsService {
 
-    protected final ZaehlstelleIndexService indexService;
+    protected final ZaehlstelleService zaehlstelleService;
 
     protected final ZeitintervallPersistierungsService zeitintervallPersistierungsService;
 
@@ -56,12 +55,12 @@ public abstract class ZaehlungPersistierungsService {
 
     protected final AuthorizationService authorizationService;
 
-    public ZaehlungPersistierungsService(final ZaehlstelleIndexService indexService,
+    public ZaehlungPersistierungsService(final ZaehlstelleService zaehlstelleService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final ZeitintervallMapper zeitintervallMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.zeitintervallPersistierungsService = zeitintervallPersistierungsService;
         this.zeitintervallMapper = zeitintervallMapper;
         this.sanitizationService = sanitizationService;
@@ -72,40 +71,40 @@ public abstract class ZaehlungPersistierungsService {
      * Methode zum Aktualiseren des Status einer Zählung
      *
      * @param updateStatusDto enthält die Id und den neuen Status
-     * @return Id der aktualiserten Zaehlung
-     * @throws BrokenInfrastructureException Beim Speichern der Zaehlstelle
-     * @throws DataNotFoundException Beim Laden der Zaehlstelle
+     * @return Id der aktualiserten ZaehlungEntity
+     * @throws BrokenInfrastructureException Beim Speichern der ZaehlstelleEntity
+     * @throws DataNotFoundException Beim Laden der ZaehlstelleEntity
      * @throws PlausibilityException Beim Pruefen der Daten
      * @throws AccessDeniedException Wenn der Nutzer nicht berechtigt ist, die Zählung zu bearbeiten
      */
     public BackendIdDTO updateStatus(final UpdateStatusDTO updateStatusDto)
             throws BrokenInfrastructureException, DataNotFoundException, PlausibilityException, AccessDeniedException {
-        final Zaehlstelle zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(updateStatusDto.getZaehlungId());
+        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.zaehlstelleService.getZaehlstelleByZaehlungId(updateStatusDto.getZaehlungId());
 
         // Prüfen, ob der Dienstleister berechtigt ist, die Zählung zu bearbeiten
         authorizationService.assertCanModifyZaehlung(updateStatusDto.getZaehlungId());
 
-        for (final Zaehlung zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
-            if (zaehlung.getId().equalsIgnoreCase(updateStatusDto.getZaehlungId())) {
+        for (final ZaehlungEntity zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
+            if (zaehlung.getId().equals(updateStatusDto.getZaehlungId())) {
                 zaehlung.setStatus(updateStatusDto.getStatus());
-                // WIrd eine Zaehlung beauftragt, so wird die dienstleiserkennung gespeichert
-                if (zaehlung.getStatus().equalsIgnoreCase(Status.INSTRUCTED.name())) {
+                // WIrd eine ZaehlungEntity beauftragt, so wird die dienstleiserkennung gespeichert
+                if (Objects.equals(zaehlung.getStatus(), Status.INSTRUCTED)) {
                     zaehlung.setDienstleisterkennung(sanitizationService.sanitizeAllowedHtml(updateStatusDto.getDienstleisterkennung()));
-                } else if (zaehlung.getStatus().equalsIgnoreCase(Status.ACCOMPLISHED.name())) {
-                    // Wird eine Zaehlung abgeschlossen, dann die Zeitintervalle auslesen und alle Werte berechnen
+                } else if (Objects.equals(zaehlung.getStatus(), Status.ACCOMPLISHED)) {
+                    // Wird eine ZaehlungEntity abgeschlossen, dann die Zeitintervalle auslesen und alle Werte berechnen
                     this.zeitintervallPersistierungsService.aufbereitenUndPersistierenZeitintervalleWhenNumberOfZeitintervalleIsPlausible(
                             zaehlung,
                             this.getNumberOfNecessaryZeitintervalle(zaehlung));
-                } else if (zaehlung.getStatus().equalsIgnoreCase(Status.CORRECTION.name())) {
+                } else if (Objects.equals(zaehlung.getStatus(), Status.CORRECTION)) {
                     // Wird eine Zaehlung korrigert, dann alle Zeitintervalle zu den Verkehrsbeziehungen löschen, die keine bewegungsbeziehungId enthalten
-                    this.zeitintervallPersistierungsService.deleteZeitintervalleForCorrection(zaehlung.getId());
+                    this.zeitintervallPersistierungsService.deleteZeitintervalleForCorrection(String.valueOf(zaehlung.getId()));
                     // Alle Filenames aus den Knotenarmen löschen
                     zaehlung.getKnotenarme().forEach(arm -> arm.setFilename(""));
                 }
                 break;
             }
         }
-        this.indexService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
+        this.zaehlstelleService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
 
         final BackendIdDTO backendIdDto = new BackendIdDTO();
 
@@ -114,11 +113,11 @@ public abstract class ZaehlungPersistierungsService {
         return backendIdDto;
     }
 
-    public int getNumberOfNecessaryZeitintervalle(final Zaehlung zaehlung) {
-        final int intervalCount = Zaehldauer.valueOf(zaehlung.getZaehldauer()).getAnzahlZeitintervalle();
+    public int getNumberOfNecessaryZeitintervalle(final ZaehlungEntity zaehlung) {
+        final int intervalCount = zaehlung.getZaehldauer().getAnzahlZeitintervalle();
         final int totalRelationships = CollectionUtils.emptyIfNull(zaehlung.getVerkehrsbeziehungen()).size()
-                + CollectionUtils.emptyIfNull(zaehlung.getLaengsverkehr()).size()
-                + CollectionUtils.emptyIfNull(zaehlung.getQuerungsverkehr()).size();
+                + CollectionUtils.emptyIfNull(zaehlung.getLaengsverkehre()).size()
+                + CollectionUtils.emptyIfNull(zaehlung.getQuerungsverkehre()).size();
         return intervalCount * totalRelationships;
     }
 
@@ -151,18 +150,24 @@ public abstract class ZaehlungPersistierungsService {
             hochrechnung.setFaktorSv(BigDecimal.ZERO);
             hochrechnung.setFaktorGv(BigDecimal.ZERO);
         } else if (Objects.nonNull(hochrechnungsfaktor)) {
-            hochrechnung.setFaktorKfz(BigDecimal.valueOf(hochrechnungsfaktor.getKfz()));
-            hochrechnung.setFaktorSv(BigDecimal.valueOf(hochrechnungsfaktor.getSv()));
-            hochrechnung.setFaktorGv(BigDecimal.valueOf(hochrechnungsfaktor.getGv()));
+            if (hochrechnungsfaktor.getKfz() != null)
+                hochrechnung.setFaktorKfz(BigDecimal.valueOf(hochrechnungsfaktor.getKfz()));
+            if (hochrechnungsfaktor.getSv() != null)
+                hochrechnung.setFaktorSv(BigDecimal.valueOf(hochrechnungsfaktor.getSv()));
+            if (hochrechnungsfaktor.getGv() != null)
+                hochrechnung.setFaktorGv(BigDecimal.valueOf(hochrechnungsfaktor.getGv()));
         } else {
             // Kein Hochrechnungsfaktor in Parameter gegeben.
             hochrechnung.setFaktorKfz(BigDecimal.ONE);
             hochrechnung.setFaktorSv(BigDecimal.ONE);
             hochrechnung.setFaktorGv(BigDecimal.ONE);
         }
-        hochrechnung.setHochrechnungKfz(ladeZaehldatumDTO.getKfz().multiply(hochrechnung.getFaktorKfz()));
-        hochrechnung.setHochrechnungGv(ladeZaehldatumDTO.getGueterverkehr().multiply(hochrechnung.getFaktorGv()));
-        hochrechnung.setHochrechnungSv(ladeZaehldatumDTO.getSchwerverkehr().multiply(hochrechnung.getFaktorSv()));
+        if (hochrechnung.getFaktorKfz() != null)
+            hochrechnung.setHochrechnungKfz(ladeZaehldatumDTO.getKfz().multiply(hochrechnung.getFaktorKfz()));
+        if (hochrechnung.getFaktorGv() != null)
+            hochrechnung.setHochrechnungGv(ladeZaehldatumDTO.getGueterverkehr().multiply(hochrechnung.getFaktorGv()));
+        if (hochrechnung.getFaktorSv() != null)
+            hochrechnung.setHochrechnungSv(ladeZaehldatumDTO.getSchwerverkehr().multiply(hochrechnung.getFaktorSv()));
         return hochrechnung;
     }
 
@@ -173,7 +178,7 @@ public abstract class ZaehlungPersistierungsService {
      * @param zeitintervalle zur Ermittlung der Fahrzeugklassen und Fahrzeugkategorien.
      * @return die Fahrzeugklassen und Fahrzeugkategorien abhängig von den {@link Zeitintervall}en.
      */
-    public List<Fahrzeug> getFahrzeugKategorienAndFahrzeugklassen(final List<Zeitintervall> zeitintervalle) {
+    public Set<Fahrzeug> getFahrzeugKategorienAndFahrzeugklassen(final List<Zeitintervall> zeitintervalle) {
         final Set<Fahrzeug> fahrzeugkategorien = new HashSet<>();
         zeitintervalle.forEach(zeitintervall -> {
             if (ObjectUtils.isNotEmpty(zeitintervall.getPkw())) {
@@ -198,7 +203,7 @@ public abstract class ZaehlungPersistierungsService {
                 fahrzeugkategorien.add(Fahrzeug.FUSS);
             }
         });
-        return getFahrzeugklassen(fahrzeugkategorien);
+        return getFahrzeugklassen(new HashSet<>(fahrzeugkategorien));
     }
 
     /**
@@ -207,7 +212,7 @@ public abstract class ZaehlungPersistierungsService {
      * @param fahrzeugkategorien zur Ermittlung der Fahrzeugklassen.
      * @return die Fahrzeugkategorien und Fahrzeugklassen als gemeinsame Liste.
      */
-    public List<Fahrzeug> getFahrzeugklassen(final Set<Fahrzeug> fahrzeugkategorien) {
+    public Set<Fahrzeug> getFahrzeugklassen(final Set<Fahrzeug> fahrzeugkategorien) {
         if (fahrzeugkategorien.contains(Fahrzeug.LKW) || fahrzeugkategorien.contains(Fahrzeug.LZ)) {
             fahrzeugkategorien.add(Fahrzeug.GV);
         }
@@ -227,15 +232,15 @@ public abstract class ZaehlungPersistierungsService {
                 || fahrzeugkategorien.contains(Fahrzeug.BUS) || fahrzeugkategorien.contains(Fahrzeug.KRAD) || fahrzeugkategorien.contains(Fahrzeug.RAD)) {
             fahrzeugkategorien.add(Fahrzeug.PKW_EINHEIT);
         }
-        return new ArrayList<>(fahrzeugkategorien);
+        return new HashSet<>(fahrzeugkategorien);
     }
 
     public void updateStatusIfDateIsInThePast(final UpdateStatusDTO updateStatusDto, final Status newStatus)
             throws BrokenInfrastructureException, DataNotFoundException {
-        final Zaehlung zaehlung = this.indexService.getZaehlung(updateStatusDto.getZaehlungId());
+        final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(updateStatusDto.getZaehlungId());
         // Wenn Das Datum der Zählung <= LocalDate.now() ist, dann Status ändern
         if (zaehlung.getDatum().isBefore(LocalDate.now()) || zaehlung.getDatum().isEqual(LocalDate.now())) {
-            this.indexService.updateStatusOfZaehlung(updateStatusDto.getZaehlungId(), newStatus);
+            this.zaehlstelleService.updateStatusOfZaehlung(updateStatusDto.getZaehlungId(), newStatus);
         }
     }
 
@@ -255,8 +260,8 @@ public abstract class ZaehlungPersistierungsService {
                 .collect(Collectors.toList());
     }
 
-    public List<Bewegungsbeziehung> getAllBewegungsbeziehungenFromZaehlung(final Zaehlung zaehlung) {
-        return Stream.of(zaehlung.getLaengsverkehr(), zaehlung.getQuerungsverkehr(), zaehlung.getVerkehrsbeziehungen())
+    public List<? extends MappedBewegungsbeziehung> getAllBewegungsbeziehungenFromZaehlung(final ZaehlungEntity zaehlung) {
+        return Stream.of(zaehlung.getLaengsverkehre(), zaehlung.getQuerungsverkehre(), zaehlung.getVerkehrsbeziehungen())
                 .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
                 .filter(Objects::nonNull)

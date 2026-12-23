@@ -138,7 +138,7 @@ public final class ZeitintervallBaseUtil {
      * @param zeitintervalle Die Zeitintervalle zur extraktion der Bewegungsbeziehungen.
      * @return Die möglichen Bewegungsbeziehungen aller Zeitintervalle.
      */
-    public static Set<Bewegungsbeziehung> getAllPossibleBewegungsbeziehungen(List<Zeitintervall> zeitintervalle) {
+    public static Set<Bewegungsbeziehung> getAllPossibleBewegungsbeziehungen(final List<Zeitintervall> zeitintervalle) {
         return zeitintervalle.stream()
                 .flatMap(zeitintervall -> Stream.of(zeitintervall.getVerkehrsbeziehung(), zeitintervall.getLaengsverkehr(), zeitintervall.getQuerungsverkehr()))
                 .filter(Objects::nonNull)

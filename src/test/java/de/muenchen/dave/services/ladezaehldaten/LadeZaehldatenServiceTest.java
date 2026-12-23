@@ -11,19 +11,19 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.dave.domain.Hochrechnung;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumTageswertDTO;
-import de.muenchen.dave.domain.elasticsearch.PkwEinheit;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.TypeZeitintervall;
 import de.muenchen.dave.domain.enums.Zaehlart;
 import de.muenchen.dave.domain.enums.ZaehldatenIntervall;
 import de.muenchen.dave.domain.enums.Zaehldauer;
 import de.muenchen.dave.domain.enums.Zeitblock;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
+import de.muenchen.dave.services.ZaehlstelleService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,34 +38,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class LadeZaehldatenServiceTest {
 
     @Mock
-    private ZaehlstelleIndexService indexService;
+    private ZaehlstelleService zaehlstelleService;
 
     @Mock
     private ZaehldatenExtractorService zaehldatenExtractorService;
+
+    @Mock
+    PkwEinheit pkwEinheit;
 
     private LadeZaehldatenService service;
 
     @BeforeEach
     void setUp() {
-        service = new LadeZaehldatenService(indexService, zaehldatenExtractorService);
+        service = new LadeZaehldatenService(zaehlstelleService, zaehldatenExtractorService, pkwEinheit);
     }
 
     @Test
     void testLadeZaehldaten_normalPath_mapsToLadeZaehldatum() throws Exception {
         final UUID zaehlungId = UUID.randomUUID();
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setZaehlart(Zaehlart.N.name());
-        final PkwEinheit pkwEinheit = new PkwEinheit();
-        pkwEinheit.setPkw(BigDecimal.ONE);
-        pkwEinheit.setLkw(BigDecimal.ONE);
-        pkwEinheit.setLastzuege(BigDecimal.ONE);
-        pkwEinheit.setBusse(BigDecimal.ONE);
-        pkwEinheit.setKraftraeder(BigDecimal.ONE);
-        pkwEinheit.setFahrradfahrer(BigDecimal.ONE);
-        zaehlung.setPkwEinheit(pkwEinheit);
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setZaehlart(Zaehlart.N);
+
         zaehlung.setKreisverkehr(false);
 
-        when(indexService.getZaehlung(eq(zaehlungId.toString()))).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(eq(zaehlungId))).thenReturn(zaehlung);
 
         final OptionsDTO options = new OptionsDTO();
         options.setZeitauswahl("None");
@@ -90,6 +86,13 @@ class LadeZaehldatenServiceTest {
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet()))
                 .thenReturn(List.of(zi));
 
+        when(pkwEinheit.getPkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLkw()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getLastzuege()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getBusse()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getKraftraeder()).thenReturn(BigDecimal.ONE);
+        when(pkwEinheit.getFahrradfahrer()).thenReturn(BigDecimal.ONE);
+
         final LadeZaehldatenTableDTO result = service.ladeZaehldaten(zaehlungId, options);
 
         assertEquals(1, result.getZaehldaten().size());
@@ -99,21 +102,20 @@ class LadeZaehldatenServiceTest {
         // pkwEinheiten = sum of counts * 1 (pkwEinheit values are 1)
         assertEquals(10 + 2 + 1 + 1 + 1 + 5, dto.getPkwEinheiten().intValue());
 
-        verify(indexService, times(1)).getZaehlung(eq(zaehlungId.toString()));
+        verify(zaehlstelleService, times(1)).getZaehlung(eq(zaehlungId));
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalle(eq(zaehlungId), eq(Zaehlart.N), eq(options.getZeitblock().getStart()),
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test
     void testLadeZaehldaten_spitzenstundePath_usesSpitzenstundeExtractorAndMaps() throws Exception {
         final UUID zaehlungId = UUID.randomUUID();
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setZaehlart(Zaehlart.N.name());
-        zaehlung.setPkwEinheit(new PkwEinheit());
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setZaehlart(Zaehlart.N);
         zaehlung.setKreisverkehr(false);
 
-        when(indexService.getZaehlung(eq(zaehlungId.toString()))).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(eq(zaehlungId))).thenReturn(zaehlung);
 
         final OptionsDTO options = new OptionsDTO();
         options.setZeitauswahl(LadeZaehldatenService.ZEITAUSWAHL_SPITZENSTUNDE);
@@ -144,24 +146,23 @@ class LadeZaehldatenServiceTest {
 
         assertEquals(2, result.getZaehldaten().size());
 
-        verify(indexService, times(1)).getZaehlung(eq(zaehlungId.toString()));
+        verify(zaehlstelleService, times(1)).getZaehlung(eq(zaehlungId));
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalleSpitzenstundeFor15MinuteIntervals(eq(zaehlungId), eq(Zaehlart.N),
                 eq(options.getZeitblock().getStart()),
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test
     void testLadeZaehldaten_tageswertMapping_producesTageswertDto() throws Exception {
         final UUID zaehlungId = UUID.randomUUID();
-        final Zaehlung zaehlung = new Zaehlung();
-        zaehlung.setZaehlart(Zaehlart.N.name());
+        final ZaehlungEntity zaehlung = new ZaehlungEntity();
+        zaehlung.setZaehlart(Zaehlart.N);
         final PkwEinheit pkwEinheit = new PkwEinheit();
         pkwEinheit.setPkw(BigDecimal.ONE);
-        zaehlung.setPkwEinheit(pkwEinheit);
         zaehlung.setKreisverkehr(false);
 
-        when(indexService.getZaehlung(eq(zaehlungId.toString()))).thenReturn(zaehlung);
+        when(zaehlstelleService.getZaehlung(eq(zaehlungId))).thenReturn(zaehlung);
 
         final OptionsDTO options = new OptionsDTO();
         options.setZeitauswahl("None");
@@ -196,10 +197,10 @@ class LadeZaehldatenServiceTest {
         assertEquals(new BigDecimal("20"), tageswert.getSchwerverkehr());
         assertEquals(42, tageswert.getFahrradfahrer().intValue());
 
-        verify(indexService, times(1)).getZaehlung(eq(zaehlungId.toString()));
+        verify(zaehlstelleService, times(1)).getZaehlung(eq(zaehlungId));
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalle(eq(zaehlungId), eq(Zaehlart.N), eq(options.getZeitblock().getStart()),
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test
@@ -249,7 +250,7 @@ class LadeZaehldatenServiceTest {
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet());
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalle(eq(zaehlungId), eq(Zaehlart.N), eq(sp2.getStartUhrzeit()), eq(sp2.getEndeUhrzeit()),
                 eq(false), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test
@@ -299,7 +300,7 @@ class LadeZaehldatenServiceTest {
                 eq(options.getZeitblock().getEnd()), eq(false), eq(options), anySet());
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalle(eq(zaehlungId), eq(Zaehlart.N), eq(sp2.getStartUhrzeit()), eq(sp2.getEndeUhrzeit()),
                 eq(false), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test
@@ -317,7 +318,7 @@ class LadeZaehldatenServiceTest {
         verify(zaehldatenExtractorService, times(1)).extractZeitintervalleSpitzenstundeFor15MinuteIntervals(eq(zaehlungId), eq(Zaehlart.N),
                 eq(options.getZeitblock().getStart()),
                 eq(options.getZeitblock().getEnd()), eq(true), eq(options), anySet());
-        verifyNoMoreInteractions(indexService, zaehldatenExtractorService);
+        verifyNoMoreInteractions(zaehlstelleService, zaehldatenExtractorService);
     }
 
     @Test

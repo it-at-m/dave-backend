@@ -9,6 +9,7 @@ import de.muenchen.dave.services.messstelle.GenerateCsvMstService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -50,7 +51,7 @@ public class GenerateCsvController {
             @Valid @RequestBody @NotNull final OptionsDTO options) {
         try {
             log.info("GenerateCSV für Zaehlung {} aufgerufen", zaehlungId);
-            final CsvDTO dto = generateCsvService.generateDatentabelleCsv(zaehlungId, options);
+            final CsvDTO dto = generateCsvService.generateDatentabelleCsv(UUID.fromString(zaehlungId), options);
             log.info("CSV wurde erstellt");
             return new ResponseEntity<>(dto, HttpStatus.OK);
         } catch (final DataNotFoundException exception) {

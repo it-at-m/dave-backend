@@ -1,16 +1,22 @@
 package de.muenchen.dave.services.processzaehldaten;
 
 import de.muenchen.dave.configuration.CachingConfiguration;
+import de.muenchen.dave.domain.PkwEinheit;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.OptionsDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenZeitreiheDTO;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatumDTO;
-import de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
-import de.muenchen.dave.domain.enums.*;
+import de.muenchen.dave.domain.enums.Fahrzeug;
+import de.muenchen.dave.domain.enums.Status;
+import de.muenchen.dave.domain.enums.Zaehlart;
+import de.muenchen.dave.domain.enums.Zaehldauer;
+import de.muenchen.dave.domain.enums.Zeitauswahl;
+import de.muenchen.dave.domain.enums.Zeitblock;
+import de.muenchen.dave.domain.zaehlstellen.VerkehrsbeziehungEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.ZeitauswahlService;
 import de.muenchen.dave.services.ladezaehldaten.LadeZaehldatenService;
 import de.muenchen.dave.services.ladezaehldaten.ZaehldatenExtractorService;
@@ -18,7 +24,14 @@ import de.muenchen.dave.services.pdfgenerator.FillPdfBeanService;
 import de.muenchen.dave.util.ChartLegendUtil;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -38,9 +51,11 @@ public class ProcessZaehldatenZeitreiheService {
 
     private final ZaehldatenExtractorService zaehldatenExtractorService;
 
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
 
     private final ZeitauswahlService zeitauswahlService;
+
+    private final PkwEinheit pkwEinheit;
 
     /**
      * Hier wird überprüft, ob die mitgegebene Zählung die in den mitgegebenen Optionen ausgewählte
@@ -56,20 +71,20 @@ public class ProcessZaehldatenZeitreiheService {
      * @param currentZaehlung die aktuelle Zählung
      * @return true, wenn Check erfolgreich, sonst false
      */
-    static boolean checkBewegungsbeziehung(final Zaehlung zaehlung, final OptionsDTO options, final Zaehlung currentZaehlung) {
+    static boolean checkBewegungsbeziehung(final ZaehlungEntity zaehlung, final OptionsDTO options, final ZaehlungEntity currentZaehlung) {
 
         // Im Fall der Zaehlart FJS, QU und QJS müssen die Bewegungsbeziehungen identisch sein
-        if (List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart())) {
+        if (List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart())) {
             return hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(zaehlung, currentZaehlung);
-        } else if (options.getFussverkehr() && zaehlung.getKategorien().contains(Fahrzeug.FUSS) && !zaehlung.getKreisverkehr()
+        } else if (Boolean.TRUE.equals(options.getFussverkehr()) && zaehlung.getKategorien().contains(Fahrzeug.FUSS) && !zaehlung.getKreisverkehr()
                 && !hasEqualVerkehrsbeziehungen(zaehlung, currentZaehlung)) {
                     // Wenn Fußverkehr ausgewählt ist, müssen die Verkehrsbeziehungen identisch sein
                     return false;
                 }
 
-        final List<Verkehrsbeziehung> verkehrsbeziehungList;
+        final List<VerkehrsbeziehungEntity> verkehrsbeziehungList;
         if (zaehlung.getKreisverkehr()) {
-            // Bei Kreisverkehr: Prüfe auf Knotenarm
+            // Bei Kreisverkehr: Prüfe auf KnotenarmEntity
             verkehrsbeziehungList = zaehlung.getVerkehrsbeziehungen()
                     .stream()
                     .filter(verkehrsbeziehung -> Objects.equals(verkehrsbeziehung.getKnotenarm(), options.getVonKnotenarm())
@@ -101,7 +116,7 @@ public class ProcessZaehldatenZeitreiheService {
             final OptionsDTO options,
             final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreiheDTO,
             final LadeZaehldatumDTO ladeZaehldatumDTO,
-            final List<Fahrzeug> kategorien) {
+            final Set<Fahrzeug> kategorien) {
         if (options.getKraftfahrzeugverkehr()) {
             // Wenn Kategorie KFZ nicht vorhanden ist, null liefern statt 0
             ladeZaehldatenZeitreiheDTO.getKfz().add(kategorien.contains(Fahrzeug.KFZ)
@@ -171,12 +186,13 @@ public class ProcessZaehldatenZeitreiheService {
      * @param options Optionen aus dem Frontend
      * @return ältestes Datum
      */
-    static LocalDate calculateOldestDate(final Zaehlstelle zaehlstelle, final String currentZaehlungId, final OptionsDTO options) {
+    static LocalDate calculateOldestDate(final ZaehlstelleEntity zaehlstelle, final UUID currentZaehlungId, final OptionsDTO options) {
         LocalDate oldestDate;
 
         if (options.getIdVergleichszaehlungZeitreihe() != null) {
-            final Zaehlung oldestZaehlung = zaehlstelle.getZaehlungen().stream()
-                    .filter(zaehlung -> options.getIdVergleichszaehlungZeitreihe().equals(zaehlung.getId()))
+            final ZaehlungEntity oldestZaehlung = zaehlstelle.getZaehlungen().stream()
+                    .filter(zaehlung -> zaehlung.getId() != null
+                            && options.getIdVergleichszaehlungZeitreihe().equalsIgnoreCase(zaehlung.getId().toString()))
                     .findFirst()
                     .get();
             oldestDate = oldestZaehlung.getDatum();
@@ -184,13 +200,13 @@ public class ProcessZaehldatenZeitreiheService {
             // Es wurde kein Datum ausgewählt, wir versuchen die letzten drei Zählungen zu laden
             // Aktuell ausgewählte Zählung laden, index innerhalb der sortierten Liste bestimmen und mit 2 subtrahieren
             // um den Index der drittletzten Zählung zu erhalten
-            final Zaehlung currentZaehlung = zaehlstelle.getZaehlungen().stream()
+            final ZaehlungEntity currentZaehlung = zaehlstelle.getZaehlungen().stream()
                     .filter(zaehlung -> currentZaehlungId.equals(zaehlung.getId()))
                     .findFirst()
                     .get();
-            final List<Zaehlung> filteredZaehlungen = zaehlstelle.getZaehlungen().stream()
+            final List<ZaehlungEntity> filteredZaehlungen = zaehlstelle.getZaehlungen().stream()
                     .filter(zaehlung -> !zaehlung.getDatum().equals(currentZaehlung.getDatum()) || zaehlung.getId().equals(currentZaehlungId))
-                    .sorted(Comparator.comparing(Zaehlung::getDatum))
+                    .sorted(Comparator.comparing(ZaehlungEntity::getDatum))
                     // Bei QJS, FJS und QU müssen neben der Zählart auch noch alle Bewegungsbeziehungen übereinstimmen
                     .filter(zaehlung -> zaehlung.getZaehlart().equals(currentZaehlung.getZaehlart())
                             && hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(zaehlung, currentZaehlung))
@@ -209,17 +225,17 @@ public class ProcessZaehldatenZeitreiheService {
         return oldestDate;
     }
 
-    private static boolean hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(final Zaehlung zaehlung, final Zaehlung currentZaehlung) {
-        // Bei QU: Prüfe auf Knotenarm und Richtung
-        if (zaehlung.getZaehlart().equals(Zaehlart.QU.toString())) {
-            final var currentKeys = currentZaehlung.getQuerungsverkehr() != null
-                    ? currentZaehlung.getQuerungsverkehr()
+    private static boolean hasEqualBewegungsbeziehungenInCaseOfFjsQjsQu(final ZaehlungEntity zaehlung, final ZaehlungEntity currentZaehlung) {
+        // Bei QU: Prüfe auf KnotenarmEntity und Richtung
+        if (zaehlung.getZaehlart().equals(Zaehlart.QU)) {
+            final var currentKeys = currentZaehlung.getQuerungsverkehre() != null
+                    ? currentZaehlung.getQuerungsverkehre()
                             .stream()
                             .map(qv -> Arrays.asList(qv.getKnotenarm(), qv.getRichtung()))
                             .collect(Collectors.toSet())
                     : Collections.emptySet();
-            final var keys = zaehlung.getQuerungsverkehr() != null
-                    ? zaehlung.getQuerungsverkehr()
+            final var keys = zaehlung.getQuerungsverkehre() != null
+                    ? zaehlung.getQuerungsverkehre()
                             .stream()
                             .map(qv -> Arrays.asList(qv.getKnotenarm(), qv.getRichtung()))
                             .collect(Collectors.toSet())
@@ -227,16 +243,16 @@ public class ProcessZaehldatenZeitreiheService {
             return currentKeys.equals(keys);
         }
 
-        // Bei FJS: Prüfe auf Knotenarm, Richtung und Straßenseite
-        if (zaehlung.getZaehlart().equals(Zaehlart.FJS.toString())) {
-            final var currentKeys = currentZaehlung.getLaengsverkehr() != null
-                    ? currentZaehlung.getLaengsverkehr()
+        // Bei FJS: Prüfe auf KnotenarmEntity, Richtung und Straßenseite
+        if (zaehlung.getZaehlart().equals(Zaehlart.FJS)) {
+            final var currentKeys = currentZaehlung.getLaengsverkehre() != null
+                    ? currentZaehlung.getLaengsverkehre()
                             .stream()
                             .map(lv -> Arrays.asList(lv.getKnotenarm(), lv.getRichtung(), lv.getStrassenseite()))
                             .collect(Collectors.toSet())
                     : Collections.emptySet();
-            final var keys = zaehlung.getLaengsverkehr() != null
-                    ? zaehlung.getLaengsverkehr()
+            final var keys = zaehlung.getLaengsverkehre() != null
+                    ? zaehlung.getLaengsverkehre()
                             .stream()
                             .map(lv -> Arrays.asList(lv.getKnotenarm(), lv.getRichtung(), lv.getStrassenseite()))
                             .collect(Collectors.toSet())
@@ -245,7 +261,7 @@ public class ProcessZaehldatenZeitreiheService {
         }
 
         // Bei QJS: Prüfe auf Von, Nach und Straßenseite
-        if (zaehlung.getZaehlart().equals(Zaehlart.QJS.toString())) {
+        if (zaehlung.getZaehlart().equals(Zaehlart.QJS)) {
             final var currentKeys = currentZaehlung.getVerkehrsbeziehungen() != null
                     ? currentZaehlung.getVerkehrsbeziehungen()
                             .stream()
@@ -271,14 +287,14 @@ public class ProcessZaehldatenZeitreiheService {
      * @param currentZaehlungId Die ID der im Frontend ausgewählten Zählung
      * @param options Optionen aus dem Frontend
      * @return Zeitreihendaten als LadeZaehldatenZeitreiheDTO
-     * @throws DataNotFoundException wenn keine Zaehlstelle/Zaehlung geladen werden konnte
+     * @throws DataNotFoundException wenn keine ZaehlstelleEntity/ZaehlungEntity geladen werden konnte
      */
     @Cacheable(value = CachingConfiguration.LADE_ZAEHLDATEN_ZEITREIHE_DTO, key = "{#p0, #p1}")
-    public LadeZaehldatenZeitreiheDTO getZeitreiheDTO(final String currentZaehlungId, final OptionsDTO options)
+    public LadeZaehldatenZeitreiheDTO getZeitreiheDTO(final UUID currentZaehlungId, final OptionsDTO options)
             throws DataNotFoundException {
         log.debug(String.format("Zugriff auf #getZeitreiheDTO mit %s und %s", currentZaehlungId, options.toString()));
-        final Zaehlstelle zaehlstelle = indexService.getZaehlstelleByZaehlungId(currentZaehlungId);
-        final Zaehlung currentZaehlung = indexService.getZaehlung(currentZaehlungId);
+        final ZaehlstelleEntity zaehlstelle = zaehlstelleService.getZaehlstelleByZaehlungId(currentZaehlungId);
+        final ZaehlungEntity currentZaehlung = zaehlstelleService.getZaehlung(currentZaehlungId);
 
         final LadeZaehldatenZeitreiheDTO ladeZaehldatenZeitreihe = new LadeZaehldatenZeitreiheDTO();
 
@@ -289,15 +305,15 @@ public class ProcessZaehldatenZeitreiheService {
                     // wenn checkBewegungsbeziehung bei einer Standard-Zählung (nicht QU, QJS oder FJS) false liefert,
                     // handelt es sich um eine Zählung mit selektiertem Fussverkehr und nicht vorhandenen Verkehrsbeziehungen:
                     boolean isFussSelectedAndVerkehrsbeziehungNotPresent = (!hasValidBewegungsbeziehungen
-                            && !List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart()));
+                            && !List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart()));
                     if (hasValidBewegungsbeziehungen || isFussSelectedAndVerkehrsbeziehungNotPresent) {
                         // Setzen der Zähldauer anhand der aktuellen Zählung nötig, da es ansonsten zu einem Fehler kommt wenn die Basiszählung,
                         // auf der die Optionen basieren, eine 24-Std.-Zählung ist, diese allerdings mit 2x4-Std.-Zählungen verglichen wird
-                        options.setZaehldauer(Zaehldauer.valueOf(zaehlung.getZaehldauer()));
+                        options.setZaehldauer(zaehlung.getZaehldauer());
 
-                        final var zaehlart = Zaehlart.valueOf(zaehlung.getZaehlart());
+                        final var zaehlart = zaehlung.getZaehlart();
                         zeitintervalle = zaehldatenExtractorService.extractZeitintervalle(
-                                UUID.fromString(zaehlung.getId()),
+                                zaehlung.getId(),
                                 zaehlart,
                                 options.getZeitblock().getStart(),
                                 options.getZeitblock().getEnd(),
@@ -313,7 +329,7 @@ public class ProcessZaehldatenZeitreiheService {
 
                     if (CollectionUtils.isNotEmpty(zeitintervalle)) {
                         final Zeitintervall zeitintervall = zeitintervalle.getFirst();
-                        final LadeZaehldatumDTO ladeZaehldatum = LadeZaehldatenService.mapToZaehldatum(zeitintervalle.getFirst(), zaehlung.getPkwEinheit(),
+                        final LadeZaehldatumDTO ladeZaehldatum = LadeZaehldatenService.mapToZaehldatum(zeitintervalle.getFirst(), this.pkwEinheit,
                                 options);
 
                         // separate Meldung erzeugen, falls Werte in einer Zählung fehlen
@@ -335,7 +351,7 @@ public class ProcessZaehldatenZeitreiheService {
                         fillLadeZaehldatenZeitreiheDTO(options, ladeZaehldatenZeitreihe, ladeZaehldatum, zaehlung.getKategorien());
                     } else {
                         // Wenn Zeitintervalle nicht vorhanden, ein leeres Objekt zurückgeben wenn kein QU, FJS oder QJS
-                        if (!List.of(Zaehlart.QU.toString(), Zaehlart.FJS.toString(), Zaehlart.QJS.toString()).contains(zaehlung.getZaehlart())) {
+                        if (!List.of(Zaehlart.QU, Zaehlart.FJS, Zaehlart.QJS).contains(zaehlung.getZaehlart())) {
                             final var ladeZaehldatum = getEmptyLadeZaehldatumDTO();
 
                             ladeZaehldatenZeitreihe.getDatum()
@@ -350,14 +366,15 @@ public class ProcessZaehldatenZeitreiheService {
     }
 
     /**
-     * Überprüft, ob zwei {@link Zaehlung}-Objekte gleiche Verkehrsbeziehungen haben.
+     * Überprüft, ob zwei {@link ZaehlungEntity}-Objekte gleiche Verkehrsbeziehungen haben.
      *
-     * @param zaehlung das erste {@link Zaehlung}-Objekt zum Vergleich
-     * @param currentZaehlung das zweite {@link Zaehlung}-Objekt zum Vergleich
-     * @return true, wenn beide {@link Zaehlung}-Objekte gleiche Verkehrsbeziehungen haben, andernfalls
+     * @param zaehlung das erste {@link ZaehlungEntity}-Objekt zum Vergleich
+     * @param currentZaehlung das zweite {@link ZaehlungEntity}-Objekt zum Vergleich
+     * @return true, wenn beide {@link ZaehlungEntity}-Objekte gleiche Verkehrsbeziehungen haben,
+     *         andernfalls
      *         false
      */
-    private static boolean hasEqualVerkehrsbeziehungen(final Zaehlung zaehlung, final Zaehlung currentZaehlung) {
+    private static boolean hasEqualVerkehrsbeziehungen(final ZaehlungEntity zaehlung, final ZaehlungEntity currentZaehlung) {
         return collectVerkehrsbeziehungKeys(currentZaehlung.getVerkehrsbeziehungen()).equals(collectVerkehrsbeziehungKeys(zaehlung.getVerkehrsbeziehungen()));
     }
 
@@ -368,7 +385,7 @@ public class ProcessZaehldatenZeitreiheService {
      * @param verkehrsbeziehungen Liste der Verkehrsbeziehungen; {@code null} ergibt ein leeres Set
      * @return Set von 2‑elementigen Listen [von, nach]
      */
-    private static Set<?> collectVerkehrsbeziehungKeys(final List<Verkehrsbeziehung> verkehrsbeziehungen) {
+    private static Set<?> collectVerkehrsbeziehungKeys(final List<VerkehrsbeziehungEntity> verkehrsbeziehungen) {
         return verkehrsbeziehungen != null
                 ? verkehrsbeziehungen
                         .stream()
@@ -384,7 +401,7 @@ public class ProcessZaehldatenZeitreiheService {
      * @param kategorien beauftragte Fahrzeugkategorien
      * @return Nicht-vorhanden-Nachricht
      */
-    private static String getMissingValuesMessage(final OptionsDTO options, final List<Fahrzeug> kategorien) {
+    private static String getMissingValuesMessage(final OptionsDTO options, final Set<Fahrzeug> kategorien) {
         int missing = 0;
         if (options.getRadverkehr() && !kategorien.contains(Fahrzeug.RAD)) {
             missing++;
@@ -453,7 +470,8 @@ public class ProcessZaehldatenZeitreiheService {
     }
 
     /**
-     * Filtert die Zaehlungen aus der Zaehlstelle heraus, die in der Zeitreihe angezeigt werden sollen
+     * Filtert die Zaehlungen aus der ZaehlstelleEntity heraus, die in der Zeitreihe angezeigt werden
+     * sollen
      * und gibt diese als Stream zurück. Die Zaehlungen werden
      * anhand der aktuellen Zählung und der in den Optionen gewählten Vergleichszählung gefiltert.
      * Gewählte Zählungen müssen alle der folgenden Kriterien
@@ -470,8 +488,8 @@ public class ProcessZaehldatenZeitreiheService {
      * @param options Optionen aus dem Frontend
      * @return Stream der gefilterten Zählungen
      */
-    public Stream<Zaehlung> getFilteredAndSortedZaehlungenForZeitreihe(final Zaehlstelle zaehlstelle,
-            final Zaehlung currentZaehlung,
+    public Stream<ZaehlungEntity> getFilteredAndSortedZaehlungenForZeitreihe(final ZaehlstelleEntity zaehlstelle,
+            final ZaehlungEntity currentZaehlung,
             final OptionsDTO options) {
         final LocalDate currentDate = currentZaehlung.getDatum();
         final LocalDate oldestDateToSearchFor = calculateOldestDate(zaehlstelle, currentZaehlung.getId(), options);
@@ -479,8 +497,8 @@ public class ProcessZaehldatenZeitreiheService {
         // Zählungen sortieren und nach Datum filtern (Zählung muss nach oder am OldestDate und vor CurrentDate stattgefunden haben)
         return zaehlstelle.getZaehlungen()
                 .stream()
-                .sorted(Comparator.comparing(Zaehlung::getDatum))
-                .filter(zaehlung -> zaehlung.getStatus().equalsIgnoreCase(Status.ACTIVE.name()))
+                .sorted(Comparator.comparing(ZaehlungEntity::getDatum))
+                .filter(zaehlung -> zaehlung.getStatus().equals(Status.ACTIVE))
                 .filter(zaehlung -> zaehlung.getDatum().isAfter(oldestDateToSearchFor) || zaehlung.getDatum().isEqual(oldestDateToSearchFor))
                 .filter(zaehlung -> zaehlung.getDatum().isBefore(currentDate) || zaehlung.getId().equals(currentZaehlung.getId()))
                 .filter(zaehlung -> zaehlung.getZaehlart().equals(currentZaehlung.getZaehlart()))
@@ -499,7 +517,7 @@ public class ProcessZaehldatenZeitreiheService {
     private static List<Fahrzeug> getNichtVorhandeneTageswerte(
             final OptionsDTO options,
             final Zeitintervall zeitintervall,
-            final List<Fahrzeug> kategorien) {
+            final Set<Fahrzeug> kategorien) {
         final List<Fahrzeug> result = new ArrayList<>();
 
         final boolean isTageswert = Zeitauswahl.TAGESWERT.getCapitalizedName()

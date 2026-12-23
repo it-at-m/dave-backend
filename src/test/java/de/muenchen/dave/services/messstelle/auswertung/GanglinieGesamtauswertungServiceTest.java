@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 class GanglinieGesamtauswertungServiceTest {
 
-    private GanglinieGesamtauswertungService ganglinieGesamtauswertungService = new GanglinieGesamtauswertungService();
+    private final GanglinieGesamtauswertungService ganglinieGesamtauswertungService = new GanglinieGesamtauswertungService();
 
     @Test
     void createGanglinieForSingleMessstelle() {

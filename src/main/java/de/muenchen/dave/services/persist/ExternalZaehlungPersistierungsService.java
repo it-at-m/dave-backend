@@ -3,50 +3,56 @@ package de.muenchen.dave.services.persist;
 import de.muenchen.dave.domain.Hochrechnung;
 import de.muenchen.dave.domain.Laengsverkehr;
 import de.muenchen.dave.domain.Querungsverkehr;
+import de.muenchen.dave.domain.Verkehrsbeziehung;
 import de.muenchen.dave.domain.Zeitintervall;
 import de.muenchen.dave.domain.dtos.bearbeiten.BackendIdDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalBewegungsbeziehungDTO;
+import de.muenchen.dave.domain.dtos.external.ExternalKnotenarmDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalLaengsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalQuerungsverkehrDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalVerkehrsbeziehungDTO;
 import de.muenchen.dave.domain.dtos.external.ExternalZaehlungDTO;
-import de.muenchen.dave.domain.elasticsearch.Verkehrsbeziehung;
-import de.muenchen.dave.domain.elasticsearch.Zaehlstelle;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.FahrbewegungKreisverkehr;
 import de.muenchen.dave.domain.enums.Zaehlart;
-import de.muenchen.dave.domain.mapper.KnotenarmMapper;
 import de.muenchen.dave.domain.mapper.ZeitintervallMapper;
+import de.muenchen.dave.domain.zaehlstellen.KnotenarmEntity;
+import de.muenchen.dave.domain.zaehlstellen.MappedBewegungsbeziehung;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlstelleEntity;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.BrokenInfrastructureException;
 import de.muenchen.dave.exceptions.DataNotFoundException;
+import de.muenchen.dave.exceptions.InvalidExternalZaehlungException;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.security.AuthorizationService;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
 public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierungsService {
 
-    private final KnotenarmMapper knotenarmMapper;
-
     public ExternalZaehlungPersistierungsService(
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final ZeitintervallPersistierungsService zeitintervallPersistierungsService,
             final ZeitintervallMapper zeitintervallMapper,
-            final KnotenarmMapper knotenarmMapper,
             final SanitizationService sanitizationService,
             final AuthorizationService authorizationService) {
-        super(indexService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
-        this.knotenarmMapper = knotenarmMapper;
+        super(zaehlstelleService, zeitintervallPersistierungsService, zeitintervallMapper, sanitizationService, authorizationService);
     }
 
     /**
@@ -58,25 +64,25 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @throws DataNotFoundException beim Laden der Zaehlstelle im Index
      * @throws AccessDeniedException Wenn der Nutzer nicht berechtigt ist, die Zählung zu bearbeiten
      */
+    @Transactional(rollbackFor = { DataNotFoundException.class, BrokenInfrastructureException.class })
     public BackendIdDTO saveZaehlung(final ExternalZaehlungDTO zaehlungDto) throws DataNotFoundException, BrokenInfrastructureException, AccessDeniedException {
         log.debug("saveZaehlung");
 
         // Prüfen, ob der Dienstleister berechtigt ist, die Zählung zu bearbeiten / zu speichern
         authorizationService.assertCanModifyZaehlung(zaehlungDto.getId());
 
-        final Zaehlstelle zaehlstelleByZaehlungId = this.indexService.getZaehlstelleByZaehlungId(zaehlungDto.getId());
-        for (final Zaehlung zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
-            if (zaehlung.getId().equalsIgnoreCase(zaehlungDto.getId())) {
+        final ZaehlstelleEntity zaehlstelleByZaehlungId = this.zaehlstelleService.getZaehlstelleByZaehlungId(zaehlungDto.getId());
+        for (final ZaehlungEntity zaehlung : zaehlstelleByZaehlungId.getZaehlungen()) {
+            if (zaehlung.getId().equals(zaehlungDto.getId())) {
+                final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen = getAllBewegungsbeziehungenFromZaehlung(zaehlungDto);
+                validateBewegungsbeziehungen(zaehlung, bewegungsbeziehungen);
+                aktualisiereKnotenarmDateinamen(zaehlung, zaehlungDto.getKnotenarme());
                 // Datum, Zählart, Wetter, Zaehlsituation und ZaehlsituationErweitert koennen vom Dienstleister berarbeitet werden.
                 zaehlung.setDatum(zaehlungDto.getDatum());
-                zaehlung.setZaehlart(zaehlungDto.getZaehlart().name());
-                zaehlung.setWetter(zaehlungDto.getWetter().name());
+                zaehlung.setZaehlart(zaehlungDto.getZaehlart());
+                zaehlung.setWetter(zaehlungDto.getWetter());
                 zaehlung.setZaehlsituation(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituation()));
                 zaehlung.setZaehlsituationErweitert(sanitizationService.sanitizeAllowedHtml(zaehlungDto.getZaehlsituationErweitert()));
-
-                // Aktualisieren der Knotenarme mit den Filenames
-                zaehlung.setKnotenarme(this.knotenarmMapper.externalDtoList2beanList(zaehlungDto.getKnotenarme()));
-                final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen = getAllBewegungsbeziehungenFromZaehlung(zaehlungDto);
 
                 // Verkehrsbeziehungen werden nach Zeitintervallen durchsucht
                 if (CollectionUtils.isNotEmpty(bewegungsbeziehungen)) {
@@ -104,11 +110,11 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
                         zaehlung.setKategorien(this.getFahrzeugKategorienAndFahrzeugklassen(zeitintervalleToPersist));
                     }
                 }
-                // For-Schleife beenden, da Zaehlung bereits gefunden und bearbeitet wurde
+                // For-Schleife beenden, da ZaehlungEntity bereits gefunden und bearbeitet wurde
                 break;
             }
         }
-        this.indexService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
+        this.zaehlstelleService.erneuereZaehlstelle(zaehlstelleByZaehlungId);
 
         // Rückgabe der ZaehlungsId
         final var backendIdDto = new BackendIdDTO();
@@ -116,18 +122,55 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         return backendIdDto;
     }
 
+    private void aktualisiereKnotenarmDateinamen(final ZaehlungEntity zaehlung, final List<ExternalKnotenarmDTO> knotenarmDtos) {
+        final Map<Integer, KnotenarmEntity> knotenarme = zaehlung.getKnotenarme().stream()
+                .collect(Collectors.toMap(KnotenarmEntity::getNummer, Function.identity()));
+        final Set<Integer> nummern = new HashSet<>();
+        for (final ExternalKnotenarmDTO dto : CollectionUtils.emptyIfNull(knotenarmDtos)) {
+            if (dto == null || !nummern.add(dto.getNummer()) || !knotenarme.containsKey(dto.getNummer())) {
+                throw new InvalidExternalZaehlungException("Unbekannter oder mehrfach übermittelter Knotenarm.");
+            }
+        }
+        for (final ExternalKnotenarmDTO dto : CollectionUtils.emptyIfNull(knotenarmDtos)) {
+            knotenarme.get(dto.getNummer()).setFilename(dto.getFilename());
+        }
+    }
+
+    private void validateBewegungsbeziehungen(final ZaehlungEntity zaehlung, final List<ExternalBewegungsbeziehungDTO> bewegungsbeziehungen) {
+        final Set<UUID> ids = getAllBewegungsbeziehungenFromZaehlung(zaehlung).stream()
+                .map(MappedBewegungsbeziehung::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        for (final ExternalBewegungsbeziehungDTO beziehung : bewegungsbeziehungen) {
+            final UUID id;
+            try {
+                id = UUID.fromString(beziehung.getId());
+            } catch (final IllegalArgumentException | NullPointerException exception) {
+                throw new InvalidExternalZaehlungException("Ungültige Bewegungsbeziehungs-ID.", exception);
+            }
+            if (!ids.contains(id)) {
+                throw new InvalidExternalZaehlungException("Die Bewegungsbeziehung gehört nicht zur Zählung: " + id);
+            }
+        }
+    }
+
     public List<ExternalZaehlungDTO> getZaehlungenForExternal(final String dienstleisterKennung, final boolean isFachadmin)
             throws BrokenInfrastructureException {
-        return this.indexService.getZaehlungenForExternal(dienstleisterKennung, isFachadmin);
+        return this.zaehlstelleService.getZaehlungenForExternal(dienstleisterKennung, isFachadmin);
     }
 
     /**
      * Diese Methode setzt zusätzliche Informationen in den {@link Zeitintervall}.
      * <p>
-     * - Die UUID der {@link Zaehlung}
+     * - Die UUID der {@link ZaehlungEntity}
      * - Die UUID der {@link Verkehrsbeziehung}
      * - Die {@link Hochrechnung}
      * - Die {@link de.muenchen.dave.domain.Verkehrsbeziehung}
+     * <p>
+     * Für die Berechnung wird die gespeicherte Faktorkopie der zur Zählung
+     * gehörenden Bewegungsbeziehung verwendet (und nicht die per DTO vom Frontend übermitelte);
+     * der im DTO übermittelte Faktor wird ignoriert.
+     * Unterschiedliche Werte können daher zu abweichenden Hochrechnungsergebnissen führen.
      *
      * @param zeitintervall in welchem die zusätzlichen Informationen gesetzt werden sollen.
      * @param zaehlung zum Setzen der zusätzlichen Daten.
@@ -136,19 +179,24 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
      */
     public Zeitintervall setAdditionalDataToZeitintervall(
             final Zeitintervall zeitintervall,
-            final Zaehlung zaehlung,
+            final ZaehlungEntity zaehlung,
             final ExternalBewegungsbeziehungDTO externalBewegungsbeziehung) {
-        zeitintervall.setZaehlungId(UUID.fromString(zaehlung.getId()));
+        zeitintervall.setZaehlungId(zaehlung.getId());
         zeitintervall.setBewegungsbeziehungId(UUID.fromString(externalBewegungsbeziehung.getId()));
+
+        final var bewegungsbeziehung = getAllBewegungsbeziehungenFromZaehlung(zaehlung).stream()
+                .filter(beziehung -> zeitintervall.getBewegungsbeziehungId().equals(beziehung.getId()))
+                .findFirst()
+                .orElseThrow(() -> new InvalidExternalZaehlungException("Bewegungsbeziehung nicht in der Zählung gefunden."));
 
         final Hochrechnung hochrechnung = this.createHochrechnung(
                 zeitintervall,
-                externalBewegungsbeziehung.getHochrechnungsfaktor(),
-                zaehlung.getZaehldauer());
+                bewegungsbeziehung.getHochrechnungsfaktor() == null ? null : bewegungsbeziehung.getHochrechnungsfaktor().asDto(),
+                String.valueOf(zaehlung.getZaehldauer()));
         zeitintervall.setHochrechnung(hochrechnung);
 
         // Setzen der Bewegungsbeziehung im Zeitintervall
-        final var zaehlart = Zaehlart.valueOf(zaehlung.getZaehlart());
+        final var zaehlart = zaehlung.getZaehlart();
         if (Zaehlart.FJS.equals(zaehlart)) {
             final var externalLaengsverkehrToMap = (ExternalLaengsverkehrDTO) externalBewegungsbeziehung;
             final Laengsverkehr laengsverkehrForZeitintervall = this.createLaengsverkehrForZeitintervall(externalLaengsverkehrToMap);
@@ -160,7 +208,7 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
         } else {
             // alle anderen Zählarten
             final var externalVerkehrsbeziehungToMap = (ExternalVerkehrsbeziehungDTO) externalBewegungsbeziehung;
-            final de.muenchen.dave.domain.Verkehrsbeziehung verkehrsbeziehungForZeitintervall = this.createVerkehrsbeziehungForZeitintervall(
+            final Verkehrsbeziehung verkehrsbeziehungForZeitintervall = this.createVerkehrsbeziehungForZeitintervall(
                     zaehlart,
                     externalVerkehrsbeziehungToMap);
             zeitintervall.setVerkehrsbeziehung(verkehrsbeziehungForZeitintervall);
@@ -180,10 +228,10 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
      * @return die {@link de.muenchen.dave.domain.Verkehrsbeziehung} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
-    public de.muenchen.dave.domain.Verkehrsbeziehung createVerkehrsbeziehungForZeitintervall(
+    public Verkehrsbeziehung createVerkehrsbeziehungForZeitintervall(
             final Zaehlart zaehlart,
             final ExternalVerkehrsbeziehungDTO externalVerkehrsbeziehung) {
-        final var verkehrsbeziehung = new de.muenchen.dave.domain.Verkehrsbeziehung();
+        final var verkehrsbeziehung = new Verkehrsbeziehung();
         if (BooleanUtils.isTrue(externalVerkehrsbeziehung.getIsKreuzung()) || Zaehlart.QJS.equals(zaehlart)) {
             verkehrsbeziehung.setVon(externalVerkehrsbeziehung.getVon());
             verkehrsbeziehung.setNach(externalVerkehrsbeziehung.getNach());
@@ -201,32 +249,32 @@ public class ExternalZaehlungPersistierungsService extends ZaehlungPersistierung
     }
 
     /**
-     * Diese Methode erstellt die {@link de.muenchen.dave.domain.Querungsverkehr} zum Anfügen
+     * Diese Methode erstellt die {@link Querungsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param externalQuerungsverkehr aus dem die {@link de.muenchen.dave.domain.Querungsverkehr}
+     * @param externalQuerungsverkehr aus dem die {@link Querungsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link de.muenchen.dave.domain.Querungsverkehr} zum Anfügen an einen
+     * @return die {@link Querungsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
-    public de.muenchen.dave.domain.Querungsverkehr createQuerungsverkehrForZeitintervall(final ExternalQuerungsverkehrDTO externalQuerungsverkehr) {
-        final var querungsverkehr = new de.muenchen.dave.domain.Querungsverkehr();
+    public Querungsverkehr createQuerungsverkehrForZeitintervall(final ExternalQuerungsverkehrDTO externalQuerungsverkehr) {
+        final var querungsverkehr = new Querungsverkehr();
         querungsverkehr.setRichtung(externalQuerungsverkehr.getRichtung());
         querungsverkehr.setKnotenarm(externalQuerungsverkehr.getKnotenarm());
         return querungsverkehr;
     }
 
     /**
-     * Diese Methode erstellt die {@link de.muenchen.dave.domain.Laengsverkehr} zum Anfügen
+     * Diese Methode erstellt die {@link Laengsverkehr} zum Anfügen
      * an einen {@link Zeitintervall}.
      *
-     * @param externalLaengsverkehr aus dem die {@link de.muenchen.dave.domain.Laengsverkehr}
+     * @param externalLaengsverkehr aus dem die {@link Laengsverkehr}
      *            zum Anfügen an einen {@link Zeitintervall} erstellt werden soll.
-     * @return die {@link de.muenchen.dave.domain.Laengsverkehr} zum Anfügen an einen
+     * @return die {@link Laengsverkehr} zum Anfügen an einen
      *         {@link Zeitintervall}
      */
-    public de.muenchen.dave.domain.Laengsverkehr createLaengsverkehrForZeitintervall(final ExternalLaengsverkehrDTO externalLaengsverkehr) {
-        final var laengsverkehr = new de.muenchen.dave.domain.Laengsverkehr();
+    public Laengsverkehr createLaengsverkehrForZeitintervall(final ExternalLaengsverkehrDTO externalLaengsverkehr) {
+        final var laengsverkehr = new Laengsverkehr();
         laengsverkehr.setRichtung(externalLaengsverkehr.getRichtung());
         laengsverkehr.setStrassenseite(externalLaengsverkehr.getStrassenseite());
         laengsverkehr.setKnotenarm(externalLaengsverkehr.getKnotenarm());

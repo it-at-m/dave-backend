@@ -4,17 +4,22 @@ import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
 import de.muenchen.dave.domain.dtos.laden.LadeZaehldatenTableDTO;
-import de.muenchen.dave.domain.elasticsearch.Zaehlung;
 import de.muenchen.dave.domain.enums.AssetType;
 import de.muenchen.dave.domain.enums.Fahrzeug;
 import de.muenchen.dave.domain.mapper.LadeZaehldatumMapper;
-import de.muenchen.dave.domain.pdf.assets.*;
+import de.muenchen.dave.domain.pdf.assets.BaseAsset;
+import de.muenchen.dave.domain.pdf.assets.DatatableAsset;
+import de.muenchen.dave.domain.pdf.assets.ImageAsset;
+import de.muenchen.dave.domain.pdf.assets.MessstelleDatatableAsset;
+import de.muenchen.dave.domain.pdf.assets.TextAsset;
+import de.muenchen.dave.domain.pdf.assets.ZaehlungskenngroessenAsset;
 import de.muenchen.dave.domain.pdf.helper.DatentabellePdfZaehldaten;
 import de.muenchen.dave.domain.pdf.helper.ZaehlungskenngroessenData;
 import de.muenchen.dave.domain.pdf.templates.ReportPdf;
+import de.muenchen.dave.domain.zaehlstellen.ZaehlungEntity;
 import de.muenchen.dave.exceptions.DataNotFoundException;
 import de.muenchen.dave.services.SanitizationService;
-import de.muenchen.dave.services.ZaehlstelleIndexService;
+import de.muenchen.dave.services.ZaehlstelleService;
 import de.muenchen.dave.services.processzaehldaten.ProcessZaehldatenService;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
@@ -47,7 +52,7 @@ public class ReportService {
     private final GeneratePdfService generatePdfService;
     private final FillPdfBeanService fillPdfBeanService;
     private final ProcessZaehldatenService processZaehldatenService;
-    private final ZaehlstelleIndexService indexService;
+    private final ZaehlstelleService zaehlstelleService;
     private final LadeZaehldatumMapper ladeZaehldatumMapper;
     private final ReportLogoService reportLogoService;
     private final SanitizationService sanitizationService;
@@ -71,14 +76,14 @@ public class ReportService {
     public ReportService(final GeneratePdfService generatePdfService,
             final FillPdfBeanService fillPdfBeanService,
             final ProcessZaehldatenService processZaehldatenService,
-            final ZaehlstelleIndexService indexService,
+            final ZaehlstelleService zaehlstelleService,
             final LadeZaehldatumMapper ladeZaehldatumMapper,
             final ReportLogoService reportLogoService,
             final SanitizationService sanitizationService) {
         this.fillPdfBeanService = fillPdfBeanService;
         this.generatePdfService = generatePdfService;
         this.processZaehldatenService = processZaehldatenService;
-        this.indexService = indexService;
+        this.zaehlstelleService = zaehlstelleService;
         this.ladeZaehldatumMapper = ladeZaehldatumMapper;
         this.reportLogoService = reportLogoService;
         this.sanitizationService = sanitizationService;
@@ -179,7 +184,7 @@ public class ReportService {
             } else if (asset.getType().equals(AssetType.ZAEHLUNGSKENNGROESSEN)) {
                 final ZaehlungskenngroessenAsset zaehlungskenngroessenAsset = (ZaehlungskenngroessenAsset) asset;
                 try {
-                    final Zaehlung zaehlung = this.indexService.getZaehlung(zaehlungskenngroessenAsset.getZaehlungId());
+                    final ZaehlungEntity zaehlung = this.zaehlstelleService.getZaehlung(zaehlungskenngroessenAsset.getZaehlungId());
                     zaehlungskenngroessenAsset.setPrintFuss(zaehlung.getKategorien().contains(Fahrzeug.FUSS));
                     zaehlungskenngroessenAsset.setPrintRad(zaehlung.getKategorien().contains(Fahrzeug.RAD));
                     zaehlungskenngroessenAsset.setPrintKfz(zaehlung.getKategorien().contains(Fahrzeug.KFZ));
